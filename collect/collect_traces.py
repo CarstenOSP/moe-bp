@@ -4,6 +4,7 @@ For every token and every MoE layer we record:
   * full router logits (float16)                       -> offline top-k, margins, entropy
   * "cross-layer" heuristic predictions: the router input x of layer l pushed
     through the router weights of layers l+1..l+H (Fate/HOBBIT-style) -> top-2k ids and their logits
+    (with --full-xlayer, also the heuristic's logits for all experts, as xlayer_full)
   * token id, sequence id, position, phase (0 = prefill, 1 = decode)
 
 Decode is a manual greedy loop at batch size 1 so each forward pass == one token
@@ -34,11 +35,12 @@ def find_routers(model, num_experts):
 
 
 class Recorder:
-    def __init__(self, routers, horizon, topk2):
+    def __init__(self, routers, horizon, topk2, full=False):
         self.routers = routers          # list of (layer_idx, name, module)
         self.L = len(routers)
         self.H = horizon
         self.topk2 = topk2
+        self.full = full                # also keep the heuristic's logits for every expert
         self.W = [r[2].weight.detach() for r in routers]  # [E, hidden] each
         self.reset()
 
@@ -46,6 +48,7 @@ class Recorder:
         self.step_logits = [None] * self.L
         self.step_xlayer = [None] * self.L
         self.step_xvals = [None] * self.L
+        self.step_xfull = [None] * self.L
 
     def make_hook(self, li):
         def hook(mod, inp, out):
@@ -70,26 +73,32 @@ class Recorder:
                 self._checked = True
             xl = torch.full((x2.shape[0], self.H, self.topk2), -1, dtype=torch.int16)
             xv = torch.full((x2.shape[0], self.H, self.topk2), float("-inf"), dtype=torch.float16)
+            xf = torch.full((x2.shape[0], self.H, E), float("-inf"), dtype=torch.float16) if self.full else None
             for d in range(1, self.H + 1):
                 if li + d < self.L:
                     lg = x2.float() @ self.W[li + d].float().T
                     top = lg.topk(self.topk2, dim=-1)
                     xl[:, d - 1, :] = top.indices.to(torch.int16).cpu()
                     xv[:, d - 1, :] = top.values.to(torch.float16).cpu()
+                    if self.full:
+                        xf[:, d - 1, :] = lg.to(torch.float16).cpu()
             self.step_xlayer[li] = xl
             self.step_xvals[li] = xv
+            self.step_xfull[li] = xf
         return hook
 
     def attach(self):
         self.handles = [r[2].register_forward_hook(self.make_hook(i)) for i, r in enumerate(self.routers)]
 
     def pop(self):
-        """Return (logits [T,L,E], xlayer ids [T,L,H,2k], xlayer logits [T,L,H,2k]) for the last forward and clear."""
+        """Return (logits [T,L,E], xlayer ids [T,L,H,2k], xlayer logits [T,L,H,2k], full xlayer logits [T,L,H,E] or None)
+        for the last forward and clear."""
         lg = torch.stack(self.step_logits, dim=1)
         xl = torch.stack(self.step_xlayer, dim=1)
         xv = torch.stack(self.step_xvals, dim=1)
+        xf = torch.stack(self.step_xfull, dim=1) if self.full else None
         self.reset()
-        return lg, xl, xv
+        return lg, xl, xv, xf
 
 
 def load_prompts(workload, n, tok, max_prompt_tokens):
@@ -136,6 +145,8 @@ def main():
     ap.add_argument("--horizon", type=int, default=8)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--full-xlayer", action="store_true",
+                    help="also store the heuristic's logits for all experts (xlayer_full [N, L, H, E]); files grow ~3x")
     args = ap.parse_args()
 
     from transformers import AutoModelForCausalLM, AutoTokenizer, AutoConfig
@@ -146,28 +157,28 @@ def main():
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16).to(args.device).eval()
     routers = find_routers(model, E)
     print(f"model={args.model} experts={E} topk={K} moe_layers={len(routers)} first={routers[0][1]}")
-    rec = Recorder(routers, args.horizon, 2 * K)
+    rec = Recorder(routers, args.horizon, 2 * K, full=args.full_xlayer)
     rec.attach()
 
     prompts = load_prompts(args.workload, args.n_prompts, tok, args.max_prompt_tokens)
     print(f"workload={args.workload} prompts={len(prompts)}")
 
-    all_logits, all_xl, all_xv, tok_ids, seq_ids, pos_ids, phases = [], [], [], [], [], [], []
+    all_logits, all_xl, all_xv, all_xf, tok_ids, seq_ids, pos_ids, phases = [], [], [], [], [], [], [], []
     t0 = time.time()
     with torch.no_grad():
         for si, p in enumerate(prompts):
             ids = tok(p, return_tensors="pt").input_ids.to(args.device)
             out = model(input_ids=ids, use_cache=True)
-            lg, xl, xv = rec.pop()
+            lg, xl, xv, xf = rec.pop()
             T = ids.shape[1]
-            all_logits.append(lg); all_xl.append(xl); all_xv.append(xv)
+            all_logits.append(lg); all_xl.append(xl); all_xv.append(xv); all_xf.append(xf)
             tok_ids.append(ids[0].cpu()); seq_ids.append(torch.full((T,), si)); pos_ids.append(torch.arange(T)); phases.append(torch.zeros(T, dtype=torch.int8))
             past = out.past_key_values
             nxt = out.logits[:, -1].argmax(-1)
             for t in range(args.decode_tokens):
                 out = model(input_ids=nxt[:, None], past_key_values=past, use_cache=True)
-                lg, xl, xv = rec.pop()
-                all_logits.append(lg); all_xl.append(xl); all_xv.append(xv)
+                lg, xl, xv, xf = rec.pop()
+                all_logits.append(lg); all_xl.append(xl); all_xv.append(xv); all_xf.append(xf)
                 tok_ids.append(nxt.cpu()); seq_ids.append(torch.tensor([si])); pos_ids.append(torch.tensor([T + t])); phases.append(torch.ones(1, dtype=torch.int8))
                 past = out.past_key_values
                 nxt = out.logits[:, -1].argmax(-1)
@@ -182,12 +193,13 @@ def main():
     xlayer_logits = torch.cat(all_xv).numpy()
     meta = dict(model=args.model, workload=args.workload, num_experts=int(E), topk=int(K), num_moe_layers=len(routers),
                 horizon=args.horizon, n_prompts=len(prompts), decode_tokens=args.decode_tokens,
-                router_names=[r[1] for r in routers], n_tokens=int(logits.shape[0]))
+                router_names=[r[1] for r in routers], n_tokens=int(logits.shape[0]), full_xlayer=bool(args.full_xlayer))
+    extra = dict(xlayer_full=torch.cat(all_xf).numpy()) if args.full_xlayer else {}
     out_path = args.out or f"traces/{args.model.split('/')[-1]}__{args.workload}.npz"
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     np.savez_compressed(out_path, logits=logits, xlayer=xlayer, xlayer_logits=xlayer_logits,
                         token_id=torch.cat(tok_ids).numpy().astype(np.int32), seq_id=torch.cat(seq_ids).numpy().astype(np.int32),
-                        pos=torch.cat(pos_ids).numpy().astype(np.int32), phase=torch.cat(phases).numpy(), meta=json.dumps(meta))
+                        pos=torch.cat(pos_ids).numpy().astype(np.int32), phase=torch.cat(phases).numpy(), meta=json.dumps(meta), **extra)
     print(f"saved {out_path} tokens={logits.shape[0]} layers={logits.shape[1]} experts={logits.shape[2]} in {time.time()-t0:.0f}s")
 
 

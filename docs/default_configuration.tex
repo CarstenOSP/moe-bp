@@ -1,0 +1,681 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb{R}}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{The default predictor configuration in \code{moe-bp}}
+\author{}
+\date{21 November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+\section{Summary}
+
+The default configuration is what \code{python predictors/combiner.py} runs with no options. It predicts,
+for one token, which experts a later MoE layer will use, so that their weights can be fetched before the
+layer runs. It has three parts:
+
+\begin{enumerate}\itemsep0.1em
+  \item the \textbf{heuristic}: the published cross-layer heuristic, used as it is;
+  \item \textbf{summed vote tables}: seven tables of per-expert counters indexed by different pieces of
+        routing history (\code{predictors/votes.py});
+  \item a \textbf{per-expert combiner}: a small logistic model per layer that merges the two into one score
+        per expert (\code{predictors/combiner.py}).
+\end{enumerate}
+
+The tables and the combiner are learned online while the model generates, with no offline training.
+Predicting one layer ahead, the default names 88\% of the needed experts on OLMoE and 83\% on
+DeepSeek-V2-Lite, against 82\% and 80\% for the heuristic alone. Eight layers ahead it names 80\% and 66\%,
+against 46\% and 50\%. Those figures are for the layers that have a hidden state $d$ layers earlier. The
+first $d$ layers of each token do not, and are predicted from the previous token by a small second set of
+tables (Section~\ref{sec:all}); over all layers, the default names 88\% and 82\% one layer ahead and 77\%
+and 63\% eight layers ahead. Figure~\ref{fig:pipeline} shows the data flow.
+
+Three further sections cover what is not in the default. Section~\ref{sec:corrector} describes the optional
+heuristic corrector, which adds 1.0 to 2.2 points but is not a table method. Section~\ref{sec:ladder} describes
+the ladder tables, the fixed-memory alternative to the vote tables. Section~\ref{sec:2k} lists the
+prefetch-$2k$ recall of every configuration with a result file in the repository.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=5pt, font=\small},
+    lab/.style={font=\footnotesize, align=center},
+    >={Stealth[length=2mm]}, node distance=7mm and 11mm]
+  \node[box] (heur) {Heuristic\\$h = W_T\,x_{T-d}$};
+  \node[box, right=of heur] (comb) {Combiner\\$s_e = w_{T,e}^\top x_e + b_{T,e}$};
+  \node[box, right=of comb] (out) {Prefetch set\\top $k$ or $2k$};
+  \node[box, below=10mm of heur] (votes) {Vote tables\\7 tables, one counter per expert};
+  \node[box, below=10mm of out] (truth) {Layer $T$ runs:\\true set $S_T$};
+  \draw[->] (heur) -- (comb);
+  \draw[->] (comb) -- (out);
+  \draw[->] (votes.east) -| (comb.south);
+  \draw[->] (out) -- (truth);
+  \draw[->, dashed] (truth.south) -- ++(0,-5mm) -| node[lab, pos=0.25, below] {updates} (votes.south);
+  \draw[->, dashed] (truth.north west) -- (comb.south east);
+\end{tikzpicture}
+\caption{The default configuration for one prediction. Solid arrows: prediction, made $d$ layers before
+layer $T$ runs. Dashed arrows: updates, made once layer $T$ has run and the truth is known.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Setting and notation}
+
+A model has $L$ MoE layers, each with $E$ experts, of which $k$ are used per token. At layer $T$ the router
+computes logits $r_T = W_T\,x_T \in \R^{E}$ from its input $x_T$, and the true set $S_T$ is the top $k$ of
+$r_T$. OLMoE-1B-7B has $L=16$, $E=64$, $k=8$; DeepSeek-V2-Lite has $L=26$, $E=64$, $k=6$.
+
+A prediction for layer $T$ at \emph{lookahead} $d$ is made when layer $T-d$ of the same token runs, so it
+may use anything known at that point: the router input $x_{T-d}$, the experts used at layer $T-d$, the token
+id, and everything about earlier tokens. Each lookahead $d \in \{1,2,4,8\}$ has its own independent copy of
+every component below, and predicts layers $T = d, \dots, L-1$.
+
+The metric is \textbf{recall@$k$}: the share of $S_T$ contained in the predicted set, averaged over decode
+tokens. With ``prefetch $2k$'' the predicted set has $2k$ experts and recall is still measured against the
+$k$ true ones.
+
+\section{Component 1: the heuristic}
+
+Fate and HOBBIT predict layer $T$'s experts by pushing an earlier layer's router input through layer $T$'s
+router:
+\begin{equation}
+  h = W_T\,x_{T-d} \in \R^{E}.
+\end{equation}
+It needs no state and nothing is learned. It is accurate one layer ahead and decays quickly with $d$, because
+the hidden state changes between layer $T-d$ and layer $T$. The default uses it unchanged.
+
+\paragraph{Scaling.} Before it enters the combiner, $h$ is standardised with the mean and standard deviation
+of its own $2k$ largest entries, so that the experts near the decision boundary are on a comparable scale
+from one prediction to the next:
+\begin{equation}
+  \phi(h) = \frac{h - \operatorname{mean}_{\text{top }2k}(h)}{\operatorname{std}_{\text{top }2k}(h) + \epsilon}.
+\end{equation}
+
+\section{Component 2: summed vote tables}
+
+Each table is indexed by a different feature of the lookup. A row holds one counter per expert. A lookup
+reads one row from each table (two of the tables sum several rows), divides it by its largest counter, and
+passes the result to the combiner as one input column. Table~\ref{tab:votes} lists the seven tables.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Table & Row index for target layer $T$ & Uses \\
+\midrule
+\code{pairwise}     & each expert in $S_{T-d}$ (rows summed) & this token's earlier layer \\
+\code{token}        & token id & token only \\
+\code{token+top1}   & token id, top-1 expert at layer $T-d$ & token and earlier layer \\
+\code{token+top2}   & token id, top-2 experts at layer $T-d$ & token and earlier layer \\
+\code{token+prev}   & token id, previous token id & two tokens \\
+\code{prev-experts} & each expert the previous token used at layer $T$ (rows summed) & previous token \\
+\code{prev-token}   & previous token id & previous token \\
+\bottomrule
+\end{tabular}
+\caption{The vote tables. Every row index also includes the target layer $T$. The last three tables and
+\code{token} need nothing from the current token's layers.}
+\label{tab:votes}
+\end{table}
+
+\paragraph{Update.} After layer $T$ runs, every row that was read gets $+1$ on the counters of the experts in
+$S_T$. When any counter in a row reaches 7 the whole row is halved, so recent behaviour outweighs old
+behaviour and a counter fits in 3 bits. Of the caps tried (3, 7, 15, 31, 127), 7 was best: up to 1.1 points
+above 31 at $d=8$. Every table is updated on every lookup. A row that has never been seen contributes zeros.
+
+\paragraph{Relation to branch predictors.} This is the structure of perceptron and GEHL predictors: several
+tables of small counters indexed by different histories, summed to a decision. It differs from the TAGE-style
+tables in \code{predictors/tage.py}, which store one expert set per entry and let the longest matching entry
+answer alone.
+
+\paragraph{Size.} Rows are created on demand and never evicted, so the tables are unbounded. On the current
+traces they hold 70{,}000 to 275{,}000 rows per keyed table.
+
+\section{Component 3: the per-expert combiner}
+\label{sec:combiner}
+
+For each expert $e$ the combiner forms an input vector $x_e \in \R^{8}$: the seven normalised vote columns
+and $\phi(h)_e$. Every expert has its own weight vector $w_{T,e} \in \R^{8}$ and bias $b_{T,e}$ at each
+layer:
+\begin{equation}
+  s_e = w_{T,e}^\top x_e + b_{T,e},
+\end{equation}
+and the predicted set is the $k$ (or $2k$) experts with the largest $s_e$. Weights start at 1 and biases at 0.
+
+After layer $T$ runs, let $y_e = 1$ if $e \in S_T$ and 0 otherwise, and $p_e = \sigma(s_e)$. One gradient
+step on the logistic loss follows, with $\eta_w = 0.05$ and $\eta_b = 0.02$:
+\begin{equation}
+  w_{T,e} \leftarrow w_{T,e} - \eta_w\,(p_e - y_e)\,x_e, \qquad
+  b_{T,e} \leftarrow b_{T,e} - \eta_b\,(p_e - y_e).
+\end{equation}
+Because every expert is scored separately, the combiner can reorder experts near the top-$k$ boundary using
+all the evidence at once. Giving each expert its own weights, and not one vector shared by all experts of a
+layer, is worth 0.3 to 0.7 points (\code{-{}-weights shared} restores the shared form).
+Table~\ref{tab:weights} shows what is learned: the heuristic carries most of the weight one layer ahead and
+much less eight layers ahead, where the tables have gained.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Input & $d=1$ & $d=2$ & $d=4$ & $d=8$ \\
+\midrule
+Heuristic             & 3.30 & 2.44 & 1.54 & 0.88 \\
+\code{token+top2}     & 0.92 & 1.00 & 1.09 & 1.19 \\
+\code{pairwise}       & 0.87 & 0.95 & 1.08 & 1.03 \\
+\code{token+prev}     & 0.79 & 0.89 & 0.98 & 1.04 \\
+\code{token+top1}     & 0.70 & 0.78 & 0.89 & 1.05 \\
+\code{prev-experts}   & 0.68 & 0.76 & 0.87 & 0.80 \\
+\code{prev-token}     & 0.64 & 0.67 & 0.72 & 0.79 \\
+\code{token}          & 0.47 & 0.56 & 0.76 & 1.20 \\
+\bottomrule
+\end{tabular}
+\caption{Mean learned combiner weights on OLMoE, averaged over experts, layers and decode tokens.}
+\label{tab:weights}
+\end{table}
+
+\section{Order of operations}
+
+For each token, in sequence order, the first $d$ layers are predicted as described in
+Section~\ref{sec:all}. Then, for each target layer $T \ge d$:
+\begin{enumerate}\itemsep0.1em
+  \item Compute $h$ and the seven vote columns.
+  \item Score all $E$ experts with the combiner and take the top $k$ (or $2k$).
+  \item If the token is a decode token, record recall against $S_T$.
+  \item Update the combiner, then the vote tables, using $S_T$.
+\end{enumerate}
+Prediction always comes before the update for the same lookup, so nothing is scored on data it has already
+seen. Prefill tokens go through the same steps and update everything, but are not scored. No state is reset
+between sequences or workloads; the only per-sequence rule is that the first token of a sequence has no
+previous token, so the cross-token tables contribute nothing for it.
+
+\section{State}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Component & State per lookahead & Notes \\
+\midrule
+Heuristic  & none & reuses the model's router weights \\
+Vote tables & about 18 MB / 21 MB at $d=1$ & 3 bits per counter; unbounded \\
+Early-layer tables & about 4 MB / 3 MB at $d=8$ & 3 bits per counter; unbounded \\
+Combiner   & 576 numbers per layer & 8 weights and 1 bias for each of 64 experts \\
+\bottomrule
+\end{tabular}
+\caption{State held by one lookahead distance on the current traces. The two vote-table sizes are for OLMoE and DeepSeek-V2-Lite.}
+\end{table}
+
+\section{Results}
+
+Traces: three workloads (WikiText-103, GSM8K, HumanEval), greedy decoding at batch 1; 51{,}598 tokens for
+OLMoE (28{,}800 decode) and 30{,}596 for DeepSeek-V2-Lite (15{,}254 decode). One run of the default
+configuration scores the three predictors in Table~\ref{tab:results} side by side, each with its own online
+weights, so the table doubles as the ablation.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Predictor & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Heuristic alone               & 0.822 & 0.756 & 0.637 & 0.461 & 0.801 & 0.728 & 0.628 & 0.502 \\
+Vote tables alone             & 0.822 & 0.817 & 0.807 & 0.791 & 0.681 & 0.672 & 0.654 & 0.628 \\
+\textbf{Default (heuristic + vote tables)} & \textbf{0.882} & \textbf{0.856} & \textbf{0.826} & \textbf{0.796} & \textbf{0.833} & \textbf{0.783} & \textbf{0.722} & \textbf{0.655} \\
+\midrule
+Heuristic, prefetch $2k$      & 0.959 & 0.921 & 0.828 & 0.653 & 0.955 & 0.907 & 0.818 & 0.684 \\
+Default, prefetch $2k$        & 0.986 & 0.976 & 0.958 & 0.935 & 0.973 & 0.944 & 0.894 & 0.827 \\
+\bottomrule
+\end{tabular}
+\caption{Recall on decode tokens, from \code{results/combiner\_<model>.json}.}
+\label{tab:results}
+\end{table}
+
+Three observations follow from the table. The vote tables are nearly flat in $d$, while the heuristic
+decays. The tables alone pass the heuristic from $d=2$ on OLMoE and from $d=4$ on DeepSeek-V2-Lite, with no
+hidden-state input at all. And the two are complementary: together they beat either alone at every lookahead
+on both models, although at $d=8$ on OLMoE the heuristic adds only 0.5 points to the tables.
+
+\section{Optional: the heuristic corrector}
+\label{sec:corrector}
+
+The option \code{-{}-correct lms} (or \code{rls}) inserts a learned correction between the heuristic and the
+combiner (\code{predictors/corrector.py}). It is off by default because it is a learned linear model on a
+signal taken from the hidden state, not a table of observed history.
+
+Within the text being generated, the heuristic's error is locally predictable from $h$ itself, so $h$ can
+be mapped to a better estimate of the true logits $r_T$ by a map that is re-fitted continually. The gain
+comes from that adaptation and not from a fixed property of the model: a map fitted on two workloads and
+then frozen gives no gain on the third (Table~\ref{tab:corrcheck}). For each layer $T$ the corrector keeps a matrix $D_T \in \R^{E \times (E+1)}$, initially zero, and a
+running mean $m_T$ and variance $v_T$ of $h$ per expert. With $z = (h - m_T)/\sqrt{v_T + \epsilon}$ taken
+elementwise,
+\begin{equation}
+  \hat h = h + D_T \begin{bmatrix} z \\ 1 \end{bmatrix},
+\end{equation}
+and $\phi(\hat h)$ replaces $\phi(h)$ as the combiner's heuristic input. An untrained corrector returns the
+raw heuristic. Once layer $T$ has run, $r_T$ is known and serves as a free label. The update is normalised
+least-mean-squares with step $\mu = 0.2$, followed by the running statistics with rate $\rho = 0.01$:
+\begin{align}
+  D_T &\leftarrow D_T + \mu\,\frac{(r_T - \hat h)\,[z;1]^\top}{\epsilon + \lVert [z;1] \rVert^2}, \\
+  m_T &\leftarrow m_T + \rho\,(h - m_T), \qquad
+  v_T \leftarrow v_T + \rho\,\bigl((h - m_T)^2 - v_T\bigr).
+\end{align}
+It is updated after the combiner and before the vote tables. Its state is 4{,}288 numbers per layer (one
+$64 \times 65$ matrix plus the mean and variance). The \code{rls} variant adds a covariance matrix with
+forgetting, which doubles the state.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Predictor & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Heuristic alone                    & 0.822 & 0.756 & 0.637 & 0.461 & 0.801 & 0.728 & 0.628 & 0.502 \\
+Corrected heuristic alone          & 0.873 & 0.839 & 0.792 & 0.726 & 0.845 & 0.788 & 0.711 & 0.615 \\
+Default (heuristic + vote tables)  & 0.882 & 0.856 & 0.826 & 0.796 & 0.833 & 0.783 & 0.722 & 0.655 \\
+Corrected heuristic + vote tables  & 0.892 & 0.868 & 0.839 & 0.806 & 0.850 & 0.804 & 0.744 & 0.676 \\
+Same, with \code{-{}-correct rls}  & 0.895 & 0.872 & 0.843 & 0.809 & 0.852 & 0.807 & 0.748 & 0.680 \\
+\bottomrule
+\end{tabular}
+\caption{The effect of the corrector, from \code{results/combiner\_<model>\_lms.json} and \code{\_rls.json}.}
+\label{tab:corrector}
+\end{table}
+
+On top of the default the corrector adds 1.0 to 1.3 points on OLMoE and 1.7 to 2.2 on DeepSeek-V2-Lite. On
+its own, the corrected heuristic is behind the default at every lookahead on OLMoE, by 0.9 points at $d=1$
+and 7.0 at $d=8$. On DeepSeek-V2-Lite it is ahead at $d=1$ and $d=2$ and behind from $d=4$.
+
+\paragraph{Where the gain comes from.} Table~\ref{tab:corrcheck} scores the corrected heuristic alone on the
+last workload in the stream (WikiText), with the corrector's updates delayed or stopped. The gain survives a
+32-token delay, shrinks with a 256-token delay, and disappears when the map is frozen before that workload:
+a frozen least-squares fit is slightly worse than the raw heuristic, and a frozen LMS map much worse. The
+corrector is therefore a learner of recent routing in linear form. It depends on the stream being local,
+as it is here with one sequence at a time.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Corrected heuristic alone, WikiText & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Raw heuristic (no corrector)        & 0.832 & 0.772 & 0.664 & 0.519 & 0.832 & 0.766 & 0.677 & 0.554 \\
+Online LMS (as in the repo)         & 0.879 & 0.843 & 0.793 & 0.726 & 0.869 & 0.819 & 0.753 & 0.669 \\
+LMS, updates delayed 32 tokens      & 0.869 & 0.830 & 0.775 & 0.709 & 0.859 & 0.805 & 0.732 & 0.639 \\
+LMS, updates delayed 256 tokens     & 0.843 & 0.793 & 0.724 & 0.649 & 0.844 & 0.784 & 0.701 & 0.597 \\
+LMS, frozen before WikiText         & 0.732 & 0.594 & 0.411 & 0.296 & 0.783 & 0.694 & 0.568 & 0.432 \\
+Least squares, frozen before WikiText & 0.823 & 0.744 & 0.620 & 0.498 & 0.826 & 0.754 & 0.652 & 0.526 \\
+\bottomrule
+\end{tabular}
+\caption{The corrector's gain depends on continual updating. Scored on WikiText decode tokens; the stream
+order is GSM8K, HumanEval, WikiText. This run was not saved under \code{results/}.}
+\label{tab:corrcheck}
+\end{table}
+
+\section{Predicting every layer}
+\label{sec:all}
+
+\paragraph{The gap.} A prediction $d$ layers ahead of layer $T$ is made when layer $T-d$ of the same token
+runs. For the first $d$ layers of a token there is no such layer: to have the same lead, the prediction must
+be made while the \emph{previous} token is still running. At that point the new token's id is not yet
+known, it has no hidden state, and none of its experts have been chosen. The heuristic and the same-token
+tables therefore cannot predict these layers at any lead. They are $d/L$ of all lookups: a quarter of
+OLMoE's layers at $d=4$ and half at $d=8$.
+
+\paragraph{Early-layer tables.} What is known during the previous token is its id, the token before it, and
+its own experts at every layer. Three vote tables use exactly that (\code{EarlyTables} in
+\code{predictors/votes.py}), with the same counters and update rule as the main tables:
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Table & Row index for target layer $T < d$ \\
+\midrule
+\code{prev-token}      & previous token id \\
+\code{prev-two-tokens} & previous token id and the one before it \\
+\code{prev-experts}    & each expert the previous token used at layer $T$ (rows summed) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Their votes go through a combiner of the same form as in Section~\ref{sec:combiner}, with its own weights and biases, and no
+heuristic input. For comparison the script also scores two alternatives on the same layers: popularity only
+(the learned per-expert bias with no inputs), and a non-table predictor, an online linear map from the
+previous token's router logits at layer $T$ to the new token's, fitted like the corrector.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Predictor for layers $T<d$ & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Share of all lookups              & 6\% & 12\% & 25\% & 50\% & 4\% & 8\% & 15\% & 31\% \\
+\midrule
+Popularity only                   & 0.313 & 0.318 & 0.335 & 0.396 & 0.191 & 0.179 & 0.187 & 0.206 \\
+Linear map (non-table)            & 0.597 & 0.578 & 0.584 & 0.623 & 0.394 & 0.431 & 0.437 & 0.448 \\
+\textbf{Early-layer tables}       & \textbf{0.791} & \textbf{0.764} & \textbf{0.739} & \textbf{0.734} & \textbf{0.599} & \textbf{0.625} & \textbf{0.613} & \textbf{0.587} \\
+Early-layer tables + linear map   & 0.794 & 0.766 & 0.745 & 0.746 & 0.578 & 0.610 & 0.603 & 0.588 \\
+\bottomrule
+\end{tabular}
+\caption{Recall on the first $d$ layers of each decode token, predicted from the previous token only.}
+\label{tab:early}
+\end{table}
+
+\paragraph{Recall over all layers.} Table~\ref{tab:all} counts every layer of every decode token at a true
+lead of $d$ layers. Each predictor is paired with an early-layer predictor of its own kind: the heuristic
+alone with popularity only; the corrected heuristic alone with the linear map; anything that uses tables with
+the early-layer tables (plus the linear map when the corrector is on).
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+All layers, exact $k$ & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Heuristic alone                    & 0.791 & 0.701 & 0.561 & 0.429 & 0.777 & 0.686 & 0.560 & 0.411 \\
+Corrected heuristic alone          & 0.856 & 0.806 & 0.740 & 0.674 & 0.828 & 0.760 & 0.669 & 0.563 \\
+Vote tables alone                  & 0.820 & 0.810 & 0.790 & 0.763 & 0.678 & 0.669 & 0.648 & 0.615 \\
+Raw heuristic + ladder             & 0.863 & 0.827 & 0.782 & 0.746 & 0.818 & 0.758 & 0.685 & 0.608 \\
+\textbf{Default (heuristic + vote tables)} & \textbf{0.876} & \textbf{0.844} & \textbf{0.804} & \textbf{0.765} & \textbf{0.824} & \textbf{0.771} & \textbf{0.705} & \textbf{0.634} \\
+Corrected heuristic + vote tables  & 0.886 & 0.856 & 0.816 & 0.776 & 0.840 & 0.789 & 0.722 & 0.649 \\
+Same, with \code{-{}-correct rls}  & 0.889 & 0.858 & 0.818 & 0.778 & 0.842 & 0.792 & 0.725 & 0.652 \\
+\midrule
+All layers, prefetch $2k$ & & & & & & & & \\
+\midrule
+Heuristic alone                    & 0.930 & 0.867 & 0.749 & 0.617 & 0.931 & 0.861 & 0.742 & 0.579 \\
+Corrected heuristic alone          & 0.973 & 0.948 & 0.908 & 0.865 & 0.963 & 0.925 & 0.853 & 0.755 \\
+Vote tables alone                  & 0.942 & 0.936 & 0.923 & 0.904 & 0.832 & 0.825 & 0.807 & 0.779 \\
+Raw heuristic + ladder             & 0.977 & 0.958 & 0.928 & 0.895 & 0.962 & 0.925 & 0.861 & 0.782 \\
+\textbf{Default (heuristic + vote tables)} & \textbf{0.982} & \textbf{0.965} & \textbf{0.937} & \textbf{0.907} & \textbf{0.965} & \textbf{0.931} & \textbf{0.874} & \textbf{0.803} \\
+Corrected heuristic + vote tables  & 0.986 & 0.973 & 0.950 & 0.924 & 0.973 & 0.946 & 0.895 & 0.827 \\
+Same, with \code{-{}-correct rls}  & 0.987 & 0.974 & 0.951 & 0.926 & 0.974 & 0.947 & 0.897 & 0.830 \\
+\bottomrule
+\end{tabular}
+\caption{Recall over all layers of every decode token at a lead of $d$ layers, from the \code{\_all} fields of
+\code{results/combiner\_<model>[\_tag].json}. The ladder row uses the early-layer tables for $T<d$, which are
+not bounded.}
+\label{tab:all}
+\end{table}
+
+Counting all layers changes the comparison with the corrected heuristic. On the layers $T \ge d$ alone it
+was within a point of the default at $d=1$ on OLMoE and ahead on DeepSeek-V2-Lite at $d=1$ and $d=2$. Over
+all layers the default is ahead on OLMoE at every lead, by 2.0 points at $d=1$ and 9.1 at $d=8$, and on
+DeepSeek-V2-Lite from $d=2$, by 7.1 points at $d=8$; at $d=1$ there it is 0.4 points behind. The reason is
+structural: the early layers can only be predicted from history, and the tables do that 11 to 21 points
+better than the non-table alternative.
+
+\section{The ladder tables (bounded alternative)}
+\label{sec:ladder}
+
+The TAGE-style predictor in \code{predictors/tage.py} replaces the vote tables when the option
+\code{-{}-history ladder} is given. It is what \code{tage.py} and \code{fusion.py} run by default, and it is the only
+history predictor here with a fixed memory budget: 64 KB of tagged tables plus a base table. It consists of a
+\emph{base} table that always has an answer and four \emph{tagged} tables, the tiers of the ladder, each
+keyed on more of the lookup than the one before (Figure~\ref{fig:ladder}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    tier/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, minimum width=29mm, inner sep=4pt, font=\small},
+    lab/.style={font=\footnotesize, align=center},
+    >={Stealth[length=2mm]}, node distance=5mm]
+  \node[tier] (t0) {Tier 0\\token};
+  \node[tier, right=of t0] (t1) {Tier 1\\token + top-1};
+  \node[tier, right=of t1] (t2) {Tier 2\\token + top-2};
+  \node[tier, right=of t2] (t3) {Tier 3\\token + top-4};
+  \node[tier, below=9mm of t0, minimum width=29mm] (base) {Base\\pairwise votes};
+  \draw[->] ([yshift=5mm]t0.north west) -- node[lab, above] {more specific key: fewer lookups match, each match more accurate} ([yshift=5mm]t3.north east);
+  \node[lab, right=6mm of base, anchor=west] (rule) {The most specific tier with a matching entry answers.\\If no tier matches, the base answers.};
+\end{tikzpicture}
+\caption{The ladder. ``Top-$m$'' means the $m$ experts with the highest router logits at the source layer
+$T-d$. Every key also includes the target layer $T$.}
+\label{fig:ladder}
+\end{figure}
+
+\paragraph{Base table.} One counter per (target layer, source expert, target expert). Each expert in
+$S_{T-d}$ votes for the experts that have followed it at layer $T$; the base predicts the $k$ experts with
+the most votes. It has the same structure as \code{pairwise} in Table~\ref{tab:votes}, but its rows are
+halved at 31, not 7. It
+is reported as 32 KB on OLMoE and 52 KB on DeepSeek-V2-Lite at 4 bits per counter; counters that saturate at
+31 need 5 bits, so 40 KB and 65 KB is the accurate figure.
+
+\paragraph{Keys and hashing.} The key of tier $i$ for target layer $T$ is the list
+\begin{equation}
+  \bigl(\,T,\ \ i,\ \ \text{token id},\ \ \text{the top-}m_i\text{ experts at layer }T-d\text{, sorted by id}\,\bigr),
+  \qquad m_i = 0, 1, 2, 4 .
+\end{equation}
+It is hashed to 64 bits with a per-tier salt. The entry index is the hash modulo the tier's size, and a 12-bit tag is taken
+from other bits of the same hash. Each tier is direct-mapped: one entry per index. A lookup matches when the
+stored tag equals the computed one; the full key is never stored.
+
+\paragraph{Entries.} An entry holds the 12-bit tag, one stored expert set ($k$ ids of 6 bits), a 2-bit
+confidence counter and a 2-bit useful counter: 64 bits on OLMoE and 52 on DeepSeek-V2-Lite. The 64 KB is split
+equally, giving 2{,}048 entries per tier on OLMoE and 2{,}520 on DeepSeek-V2-Lite.
+
+\paragraph{Prediction.} All four tiers are looked up. The most specific tier that matches is the
+\emph{provider}; the next match, or the base, is the \emph{alternate}. The answer is the provider's stored
+set, or the base's top $k$ if nothing matches. For prefetch $2k$, the $k$ best base-voted experts not already
+in the answer are added.
+
+\paragraph{Update,} after layer $T$ has run:
+\begin{itemize}\itemsep0.1em
+  \item \textbf{Confidence.} If the provider's set contains at least 75\% of $S_T$, its confidence goes up by
+        one (to at most 3). Otherwise it goes down by one; at zero, the stored set is replaced by $S_T$.
+  \item \textbf{Useful.} If provider and alternate predicted different sets, the provider's useful counter
+        goes up when it was the better of the two and down when it was the worse.
+  \item \textbf{Allocation.} If the answer contained less than 87.5\% of $S_T$, the least specific tier above
+        the provider whose entry has useful $=0$ is overwritten with the new tag and $S_T$. If no such entry
+        is free, the useful counters of those candidates are decremented.
+  \item \textbf{Aging.} Every 65{,}536 updates all useful counters are halved.
+  \item \textbf{Base.} Always updated.
+\end{itemize}
+Unlike the vote tables, only the provider's entry learns from a lookup, and a new entry appears only after a
+misprediction.
+
+\paragraph{Who answers.} Table~\ref{tab:tiers} shows how lookups divide between the tiers one layer ahead.
+The base still answers a fifth to a quarter of them, at much lower recall than any tier.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{OLMoE-1B-7B} & \multicolumn{2}{c}{DeepSeek-V2-Lite} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Answered by & Key & share & recall & share & recall \\
+\midrule
+Base   & source experts vote & 20\% & 0.65 & 26\% & 0.49 \\
+Tier 0 & token               & 17\% & 0.75 & 21\% & 0.54 \\
+Tier 1 & token + top-1       & 17\% & 0.78 & 18\% & 0.63 \\
+Tier 2 & token + top-2       & 20\% & 0.79 & 19\% & 0.67 \\
+Tier 3 & token + top-4       & 26\% & 0.80 & 15\% & 0.76 \\
+\bottomrule
+\end{tabular}
+\caption{Share of lookups each part answers at $d=1$, and its recall on those lookups.}
+\label{tab:tiers}
+\end{table}
+
+\paragraph{In the combiner.} The ladder supplies three inputs per expert in place of the seven vote columns:
+the base table's vote share, whether the expert is in the ladder's answer, and whether the previous token
+used the expert at layer $T$. The heuristic input, the bias and the update are as in the default.
+
+\paragraph{Results.} Table~\ref{tab:ladder} sets the ladder against the vote tables in the same three
+roles. With the raw heuristic the ladder is 1.4 to 3.9 points behind the vote tables on OLMoE and 0.7 to
+3.7 behind on DeepSeek-V2-Lite, using about 0.1 MB where the vote tables use 18 to 21 MB.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Predictor & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Ladder tables alone            & 0.757 & 0.755 & 0.746 & 0.732 & 0.601 & 0.594 & 0.579 & 0.557 \\
+Vote tables alone              & 0.822 & 0.817 & 0.807 & 0.791 & 0.681 & 0.672 & 0.654 & 0.628 \\
+\midrule
+Raw heuristic + ladder         & 0.868 & 0.836 & 0.796 & 0.757 & 0.826 & 0.770 & 0.698 & 0.618 \\
+Raw heuristic + vote tables (default) & 0.882 & 0.856 & 0.826 & 0.796 & 0.833 & 0.783 & 0.722 & 0.655 \\
+\midrule
+Corrected heuristic + ladder   & 0.883 & 0.856 & 0.821 & 0.781 & 0.847 & 0.797 & 0.730 & 0.652 \\
+Corrected heuristic + vote tables & 0.892 & 0.868 & 0.839 & 0.806 & 0.850 & 0.804 & 0.744 & 0.676 \\
+\bottomrule
+\end{tabular}
+\caption{The ladder tables against the vote tables. ``Ladder tables alone'' is the ladder's own answer, with
+no combiner.}
+\label{tab:ladder}
+\end{table}
+
+\paragraph{Why this layout.} The first version kept 1, 2 and 4 layers of history, with the top 4, 2 and 1
+experts of each. A breakdown of its errors showed that entries were accurate when they answered but answered
+too rarely: even with unlimited memory, the key (token, top-4 experts) had been seen before on only 72\% of
+lookups on OLMoE and 48\% on DeepSeek-V2-Lite. The ladder keeps one layer of history and varies how much of
+it the key demands. It beats the first layout by 2 to 3 points at the same size.
+
+\section{Prefetch \texorpdfstring{$2k$}{2k}: every configuration stored in \texorpdfstring{\code{results/}}{results/}}
+\label{sec:2k}
+
+Table~\ref{tab:2k} collects the prefetch-$2k$ recall of every predictor configuration that has a result
+file in the repository. In every case $2k$ experts are fetched and recall is measured against the $k$ true
+ones. How the $2k$ are chosen depends on the predictor: the heuristic and the corrected heuristic take
+their $2k$ largest logits; the pairwise table its $2k$ most-voted experts; the ladder its answer plus the
+$k$ best base-voted experts not in it; fusion and the combiner the $2k$ highest scores.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llcccc@{\hskip 1.2em}cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{OLMoE-1B-7B} & \multicolumn{4}{c}{DeepSeek-V2-Lite} \\
+\cmidrule(r{1.2em}){3-6}\cmidrule{7-10}
+Configuration & File & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Heuristic only}} \\
+Raw heuristic                         & H  & 0.959 & 0.921 & 0.828 & 0.653 & 0.955 & 0.907 & 0.818 & 0.684 \\
+Corrected heuristic (LMS)             & Cm & 0.984 & 0.973 & 0.950 & 0.907 & 0.979 & 0.951 & 0.895 & 0.806 \\
+Corrected heuristic (RLS)             & Cr & 0.987 & 0.977 & 0.959 & 0.925 & 0.981 & 0.954 & 0.902 & 0.818 \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Tables only}} \\
+Pairwise base table                   & H  & 0.858 & 0.855 & 0.847 & 0.812 & 0.725 & 0.715 & 0.693 & 0.658 \\
+Ladder, 16 KB                         & T  & 0.889 & 0.888 & 0.884 & 0.867 & 0.750 & 0.741 & 0.723 & 0.696 \\
+Ladder, 64 KB                         & T  & 0.904 & 0.902 & 0.896 & 0.880 & 0.772 & 0.764 & 0.746 & 0.720 \\
+Ladder, 256 KB                        & T  & 0.911 & 0.909 & 0.903 & 0.886 & 0.788 & 0.780 & 0.762 & 0.734 \\
+Fusion: base + ladder                 & F  & 0.902 & 0.900 & 0.896 & 0.880 & 0.772 & 0.764 & 0.746 & 0.720 \\
+Combiner: ladder inputs only          & Cl & 0.906 & 0.905 & 0.899 & 0.883 & 0.774 & 0.766 & 0.749 & 0.724 \\
+Combiner: votes only                  & C  & 0.944 & 0.942 & 0.939 & 0.929 & 0.835 & 0.829 & 0.815 & 0.792 \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Heuristic and tables}} \\
+Fusion: heuristic + base              & F  & 0.959 & 0.921 & 0.873 & 0.812 & 0.955 & 0.907 & 0.818 & 0.690 \\
+Fusion: heuristic + base + ladder     & F  & 0.967 & 0.943 & 0.914 & 0.880 & 0.957 & 0.911 & 0.829 & 0.751 \\
+Combiner: raw heuristic + ladder      & Cl & 0.982 & 0.968 & 0.946 & 0.911 & 0.970 & 0.937 & 0.878 & 0.797 \\
+\textbf{Combiner: raw heuristic + votes} & C & \textbf{0.986} & \textbf{0.976} & \textbf{0.958} & \textbf{0.935} & \textbf{0.973} & \textbf{0.944} & \textbf{0.894} & \textbf{0.827} \\
+Combiner: LMS-corrected + votes  & Cm & 0.991 & 0.984 & 0.971 & 0.952 & 0.983 & 0.961 & 0.919 & 0.858 \\
+Combiner: RLS-corrected + votes  & Cr & 0.991 & 0.985 & 0.974 & 0.955 & 0.983 & 0.962 & 0.922 & 0.861 \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Earlier table variants (OLMoE only)}} \\
+1:8, 2:4, 4:2, 64 KB                  & Tf & 0.864 & 0.861 & 0.854 & 0.823 & -- & -- & -- & -- \\
+1:8, 2:4, 4:2, 256 KB                 & Tf & 0.868 & 0.865 & 0.858 & 0.827 & -- & -- & -- & -- \\
+1:4, 2:2, 4:1, no token, 64 KB        & Tn & 0.870 & 0.867 & 0.860 & 0.831 & -- & -- & -- & -- \\
+1:4, 2:2, 4:1, no token, 256 KB       & Tn & 0.875 & 0.872 & 0.865 & 0.836 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Prefetch-$2k$ recall on decode tokens for every configuration with a file in \code{results/}:
+recall@8 with 16 experts fetched on OLMoE, recall@6 with 12 fetched on DeepSeek-V2-Lite. ``Votes'' are the
+vote tables; the bold row is the default. Files: H = \code{headroom\_<model>.json}; T = \code{tage\_<model>.json}, Tf and Tn its \code{\_fine} and
+\code{\_notoken} variants; F = \code{fusion\_<model>.json}; C = \code{combiner\_<model>.json}, and Cm, Cr,
+Cl its \code{\_lms}, \code{\_rls} and \code{\_ladder} variants. Fusion and the combiner use the
+64 KB ladder. The earlier variants are written as history length\,:\,experts kept per layer; they used
+an exact-set hit rule and let a new entry defer to the alternate.}
+\label{tab:2k}
+\end{table}
+
+\paragraph{Reading the table.} Fetching $2k$ narrows every gap. At $d=1$ the raw heuristic already reaches
+0.96 on both models, so the default adds about 2 points; at $d=8$ it adds 28 points on OLMoE and 14 on
+DeepSeek-V2-Lite. The vote tables alone stay above 0.92 on OLMoE at every lookahead. The 64 KB ladder with
+the raw heuristic is within 3 points of the vote tables with the raw heuristic at every lookahead on
+both models.
+
+\paragraph{Also stored.} Three further prefetch-$2k$ results exist that do not fit the table:
+\begin{itemize}\itemsep0.1em
+  \item \textbf{Next-token prediction} by the pairwise table (layer $T$ of a token from layer $T$ of the
+        previous one): 0.756 on OLMoE and 0.559 on DeepSeek-V2-Lite (file H).
+  \item \textbf{Per workload, OLMoE only} (\code{results/<workload>/headroom\_OLMoE-1B-7B-0924.json}),
+        Table~\ref{tab:2kwork}.
+  \item \textbf{A threshold sweep} in the fusion files, which fetches a variable number of experts
+        instead of exactly $2k$.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{\hskip 2em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Raw heuristic} & \multicolumn{4}{c}{Pairwise base table} \\
+\cmidrule(r{2em}){2-5}\cmidrule{6-9}
+Workload & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+GSM8K     & 0.961 & 0.924 & 0.821 & 0.629 & 0.869 & 0.868 & 0.863 & 0.830 \\
+HumanEval & 0.953 & 0.910 & 0.813 & 0.623 & 0.845 & 0.843 & 0.838 & 0.812 \\
+WikiText  & 0.964 & 0.931 & 0.849 & 0.706 & 0.859 & 0.854 & 0.841 & 0.795 \\
+\bottomrule
+\end{tabular}
+\caption{Prefetch-$2k$ recall per workload on OLMoE (recall@8, 16 fetched).}
+\label{tab:2kwork}
+\end{table}
+
+The corrected heuristic with the ladder (Table~\ref{tab:ladder}) is not listed because its run was not
+saved under \code{results/}; its prefetch-$2k$ recall was 0.988, 0.980, 0.966 and 0.941 on OLMoE and 0.981,
+0.957, 0.910 and 0.840 on DeepSeek-V2-Lite.
+
+\section{Other configurations}
+
+\begin{tabular}{@{}lp{0.72\textwidth}@{}}
+\code{-{}-correct lms}    & adds the heuristic corrector of Section~\ref{sec:corrector} \\
+\code{-{}-correct rls}    & the corrector with a covariance matrix; about 0.3 points above \code{lms}, twice the corrector state \\
+\code{-{}-weights shared}  & one combiner weight vector per layer shared by all experts (0.3 to 0.7 points lower) \\
+\code{-{}-history ladder} & the ladder tables of Section~\ref{sec:ladder} in place of the vote tables \\
+\code{-{}-no-full}        & heuristic from its top-$2k$ logits only; also disables the corrector \\
+\end{tabular}
+
+The default uses the heuristic's logits for all experts when the traces have them (collected with
+\code{-{}-full-xlayer}) and falls back to its top-$2k$ logits otherwise. The corrector requires them.
+
+\section{Limitations}
+
+\begin{itemize}\itemsep0.1em
+  \item \textbf{The vote tables are unbounded.} The numbers are a ceiling for that design, not a result at a
+        fixed memory budget. Experiments outside the repository (\code{findings.md}, section of 21 November
+        2026) put bounded tables of about 1 MB within 0.9 points of the default at every lookahead, and
+        measure a table lookup at 1 to 2 microseconds per layer for any table size up to 1 GB, against about
+        1 ms of compute per layer. Neither is part of the default configuration described here.
+  \item \textbf{These are recall figures, not speedups.} Lead time, link contention and cache capacity are not
+        modelled; \code{plan.md} describes the replay that will measure them.
+  \item \textbf{The early-layer numbers rest on a simplification.} Lead is counted in layers across the token
+        boundary, ignoring the time spent choosing the next token, and the non-table baseline for early layers is
+        one reasonable choice, not the strongest conceivable one.
+  \item \textbf{The design was chosen on the traces it is scored on.} Learning is online, so no labels leak, but
+        no held-out workload or third model has been tried.
+  \item \textbf{One sequence at a time.} The cross-token tables (and the optional corrector) adapt to the current sequence;
+        interleaved requests are untested.
+\end{itemize}
+
+\end{document}

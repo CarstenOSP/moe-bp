@@ -1,4 +1,6 @@
 traces/
+moe-bp/
 results/download_*.log
 __pycache__/
 *.pyc
+plan.md

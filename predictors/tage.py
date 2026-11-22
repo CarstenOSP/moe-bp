@@ -1,12 +1,16 @@
 """TAGE-style expert predictor, replayed over routing traces.
 
-Design (chosen 2025-11-06):
+Design (chosen 2025-11-06, default tables changed to the "ladder" 2026-11-13):
   * base predictor      : the pairwise vote table from analysis/headroom.py (source experts at layer T-d
                           vote for target experts at layer T; ~32 KB on OLMoE).
-  * tagged tables       : one per history length h in {1, 2, 4} layers. The key for target layer T at
-                          horizon d is (T, token id, the top-m experts at each of layers T-d, ..., T-d-h+1).
-                          m < k coarsens the history so long histories repeat. Each entry holds a tag, the
-                          stored top-k set, a 2-bit confidence and a 2-bit useful counter (~8-9 bytes).
+  * tagged tables       : one per (history length h, top_m) pair. The key for target layer T at horizon d
+                          is (T, token id, the top-m experts at each of layers T-d, ..., T-d-h+1); h = 0
+                          gives a token-only table. Each entry holds a tag, the stored top-k set, a 2-bit
+                          confidence and a 2-bit useful counter (~8-9 bytes).
+                          Default "ladder" 0:1,1:1,1:2,1:4 = token only, then token + top-1 / top-2 / top-4
+                          experts of the source layer: one layer of history at increasing specificity.
+                          It beats the original 1:4,2:2,4:1 (1/2/4 layers of history) by 2-3 points at
+                          the same size, because the exact (token, top-4) key recurs too rarely.
   * prediction          : longest matching table wins ("provider"); the next match or the base is the
                           alternate. CPU TAGE lets a confidence-0 (just allocated) provider defer to the
                           alternate; here that costs 3-4 points, so it is off unless --alt-on-na.
@@ -200,7 +204,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--traces", nargs="+", default=sorted(glob.glob("traces/OLMoE*__*.npz")))
     ap.add_argument("--sizes-kb", nargs="+", type=int, default=[16, 64, 256])
-    ap.add_argument("--tables", default="1:4,2:2,4:1", help="comma list of history_len:top_m, shortest first")
+    ap.add_argument("--tables", default="0:1,1:1,1:2,1:4",
+                    help="comma list of history_len:top_m, least specific first; history_len 0 = token-only table (original design: 1:4,2:2,4:1)")
     ap.add_argument("--no-token", action="store_true", help="do not fold the token id into the keys")
     ap.add_argument("--tag-bits", type=int, default=12)
     ap.add_argument("--alt-on-na", action="store_true", help="CPU-TAGE rule: a just-allocated (conf 0) provider defers to the alternate. Off by default: measured 3-4 points worse here")

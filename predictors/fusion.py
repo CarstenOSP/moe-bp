@@ -104,7 +104,7 @@ def main():
     ap.add_argument("--traces", nargs="+", default=sorted(glob.glob("traces/OLMoE*__*.npz")))
     ap.add_argument("--combos", nargs="+", default=["heur,base", "heur,base,tage", "base,tage"])
     ap.add_argument("--eta", type=float, default=0.1)
-    ap.add_argument("--tables", default="1:4,2:2,4:1")
+    ap.add_argument("--tables", default="0:1,1:1,1:2,1:4")
     ap.add_argument("--tage-kb", type=int, default=64)
     ap.add_argument("--horizons", nargs="+", type=int, default=HORIZONS)
     ap.add_argument("--workers", type=int, default=12)

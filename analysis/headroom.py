@@ -11,7 +11,8 @@ import numpy as np
 HORIZONS = [1, 2, 4, 8]
 
 
-def load(paths):
+def load(paths, extra=()):
+    """Concatenate traces. `extra` names optional arrays (e.g. "xlayer_full") to load when every file has them."""
     parts = []
     meta = None
     seq_off = 0
@@ -19,12 +20,12 @@ def load(paths):
         z = np.load(p, allow_pickle=False)
         m = json.loads(str(z["meta"]))
         meta = meta or m
-        d = {k: z[k] for k in ["logits", "xlayer", "token_id", "seq_id", "pos", "phase"] + [k for k in ["xlayer_logits"] if k in z]}
+        d = {k: z[k] for k in ["logits", "xlayer", "token_id", "seq_id", "pos", "phase"] + [k for k in ["xlayer_logits", *extra] if k in z]}
         d["seq_id"] = d["seq_id"] + seq_off
         seq_off = d["seq_id"].max() + 1
         d["workload"] = np.array([m["workload"]] * len(d["token_id"]))
         parts.append(d)
-    out = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+    out = {k: np.concatenate([p[k] for p in parts]) for k in parts[0] if all(k in p for p in parts)}
     return out, meta
 
 
