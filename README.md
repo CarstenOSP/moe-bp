@@ -32,6 +32,12 @@ Preliminary trace testing for the 828 project.
   ablation per horizon: heuristic alone, tables alone, heuristic + tables (and the corrected rows when a
   corrector is on), both on the layers T >= d and over all layers. The first d layers of a token have no
   hidden state d layers earlier and are predicted from the previous token (`EarlyTables` in `votes.py`).
+- `analysis/measure_timing.py` — measures the RAM→GPU copy time and (with `--ssd-file`) the SSD→RAM read
+  time for expert-sized blocks (`results/timing_transfer.json`).
+- `analysis/replay.py` — timing-aware replay: simulated clock with lead time, FIFO links and LRU caches.
+  Default is one tier (RAM→GPU): sweeps cache size, horizons acted on, experts fetched and link speed.
+  `--two-tier` adds the SSD below a RAM cache and sweeps both cache sizes and which horizons drive each
+  tier. Reports ms per token per predictor. Reads prediction dumps written by `combiner.py --dump-predictions`.
 - `docs/default_configuration.pdf` — write-up of the default configuration, the optional corrector, the
   ladder tables, and every stored prefetch-2k result (source: `docs/default_configuration.tex`).
 - `traces/` — collected traces (gitignored). `results/` — analysis JSON, plots, and text logs.
@@ -68,6 +74,15 @@ python predictors/combiner.py --traces traces/DeepSeek-V2-Lite__*.npz
 python predictors/combiner.py --correct lms --tag lms                # + online heuristic corrector: 1.0-2.2 points more
 python predictors/combiner.py --correct rls --tag rls                # RLS corrector: 0.2-0.4 points above lms, twice the corrector state
 python predictors/combiner.py --history ladder --tag ladder          # bounded alternative: 64 KB ladder TAGE + raw heuristic
+
+# timing-aware replay: dump predictions for each configuration, measure the link, then replay
+python predictors/combiner.py --dump-predictions                                     # -> traces/predictions/<model>__default.npz
+python predictors/combiner.py --dump-predictions --correct lms --tag lms
+python predictors/combiner.py --dump-predictions --history ladder --tag ladder
+python analysis/measure_timing.py --ssd-file traces/ssd_test.bin                     # needs a GPU; writes and removes a 4 GB test file; -> results/timing_transfer.json
+python analysis/replay.py                                                            # -> results/replay_OLMoE-1B-7B-0924.{json,png}
+python analysis/replay.py --two-tier                                                 # SSD -> RAM -> GPU; -> results/replay2_OLMoE-1B-7B-0924.{json,png}
+python analysis/replay.py --traces traces/DeepSeek-V2-Lite__*.npz                    # (dump DeepSeek predictions first, with --traces)
 ```
 Traces must contain `xlayer_logits` (collector versions from 2025-11-10 on) for `fusion.py` and `combiner.py`.
 `combiner.py` uses `xlayer_full` (collected with `--full-xlayer`) when the traces have it and falls back to the
@@ -75,7 +90,7 @@ heuristic's top-2k logits otherwise; the corrector requires it.
 Runs for different workloads are independent, so they can go on separate GPUs in parallel.
 Collected traces land in `traces/` (gitignored; ~220-380 MB per model-workload with `--full-xlayer`, ~70-120 MB without). Findings so far: `findings.md`.
 Its 2026-11-21 section (bounded tables, TAGE-SC / ITTAGE variants, predictor latency) reports scratch experiments whose code is not in this repo.
-The plan for turning recall into measured speedup is in `plan.md` (not started).
+The plan is in `plan.md`: Part 1 (2026-11-30) lays out the evaluation needed to line up with Fate, HOBBIT and ProMoE (their models, workloads, memory budgets, metrics and baselines, measured in a real runtime); none of it is started. Part 2 is the simulator plan, implemented for one and two tiers in `analysis/replay.py`.
 
 ## Metric
 recall@k = |predicted set ∩ true top-k| / k, averaged over decode tokens only. Prefill tokens still

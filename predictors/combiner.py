@@ -86,6 +86,10 @@ def replay(job):
     We = {m: np.tile(emask[m], (TE, E, 1) if pe else (TE, 1)) for m in emodels}
     Be = {m: np.zeros((TE, E)) for m in emodels}
     ehits = {m: np.zeros(2) for m in emodels}; ecnt = 0
+    # ---- optional dump of ranked predictions (top 2k per (token, layer)) for analysis/replay.py; 255 = no prediction
+    dump = job.get("dump", False)
+    D = {m: np.full((len(tk), L, k2), 255, dtype=np.uint8) for m in ["heur", "combiner"] + (["corrected"] if corr is not None else [])} if dump else {}
+    epair = {"bias": "heur", "map": "corrected", ("tables_map" if xmap is not None else "tables"): "combiner"}
 
     def scale(v):
         t = np.partition(v, -k2)[-k2:] if job["heur_scale"] == "top2k" else v
@@ -115,8 +119,12 @@ def replay(job):
                 for m in emodels:
                     Xm = Xe * emask[m]
                     s = ((Xm * We[m][T]).sum(1) if pe else Xm @ We[m][T]) + Be[m][T]
+                    if dec or dump:
+                        o = np.argsort(-s)
                     if dec:
-                        o = np.argsort(-s); ehits[m] += (y[o[:k]].sum() / k, y[o[:k2]].sum() / k)
+                        ehits[m] += (y[o[:k]].sum() / k, y[o[:k2]].sum() / k)
+                    if dump and epair.get(m) in D:
+                        D[epair[m]][n, T] = o[:k2]
                     g = 1.0 / (1.0 + np.exp(-np.clip(s, -30, 30))) - y
                     if pe:
                         We[m][T] -= lr * g[:, None] * Xm
@@ -159,6 +167,10 @@ def replay(job):
                     hc = corr.predict(T, h)
                     X[:, H + 1] = scale(hc)
             # ---- predict
+            if dump:
+                D["heur"][n, T] = ids
+                if corr is not None:
+                    D["corrected"][n, T] = np.argsort(-hc)[:k2]
             if dec:
                 cnt += 1
                 hits["heur"] += (y[ids[:k]].sum() / k, y[ids].sum() / k)
@@ -170,8 +182,12 @@ def replay(job):
             for m in models:
                 Xm = X * mask[m]
                 s = ((Xm * W[m][T]).sum(1) if pe else Xm @ W[m][T]) + B[m][T]
+                if dec or (dump and m == best):
+                    o = np.argsort(-s)
                 if dec:
-                    o = np.argsort(-s); hits[m] += (y[o[:k]].sum() / k, y[o[:k2]].sum() / k)
+                    hits[m] += (y[o[:k]].sum() / k, y[o[:k2]].sum() / k)
+                if dump and m == best:
+                    D["combiner"][n, T] = o[:k2]
                 g = 1.0 / (1.0 + np.exp(-np.clip(s, -30, 30))) - y          # logistic loss, one step
                 if pe:
                     W[m][T] -= lr * g[:, None] * Xm
@@ -205,6 +221,8 @@ def replay(job):
     res["state"] = dict(history_rows=vt.rows() if votes else None, history_mb=vt.mb() if votes else (pr.kb() + pr.base.kb()) / 1024,
                         early_rows=et.rows(), early_mb=et.mb(),
                         corrector_numbers_per_layer=corr.numbers_per_layer() if corr is not None else 0, combiner_numbers_per_layer=((H + 1) * E if pe else H + 1) + E)
+    if dump:
+        res["_dump"] = D
     return res
 
 
@@ -230,6 +248,8 @@ def main():
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--out", default="results")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--dump-predictions", action="store_true",
+                    help="write ranked predictions (top 2k per token, layer, horizon) to traces/predictions/<model>__<tag or default>.npz for analysis/replay.py")
     args = ap.parse_args()
 
     tr, meta = load(args.traces, extra=() if args.no_full else ("xlayer_full",))
@@ -243,11 +263,20 @@ def main():
     G.update(tk=true_topk(tr["logits"], k), rk=ranked_topk(tr["logits"], k), token_id=tr["token_id"], seq_id=tr["seq_id"], phase=tr["phase"],
              xlayer=tr["xlayer"], xlayer_logits=tr["xlayer_logits"], xlayer_full=tr.get("xlayer_full"), logits=tr["logits"], L=L, E=E, k=k)
     jobs = [dict(d=d, history=args.history, correct=correct, lms_step=args.lms_step, forget=args.forget, tables=parse_tables(args.tables),
-                 tage_kb=args.tage_kb, lr=args.lr, bias_lr=args.bias_lr, heur_scale=args.heur_scale, weights=args.weights) for d in args.horizons]
+                 tage_kb=args.tage_kb, lr=args.lr, bias_lr=args.bias_lr, heur_scale=args.heur_scale, weights=args.weights,
+                 dump=args.dump_predictions) for d in args.horizons]
     t0 = time.time()
     with get_context("fork").Pool(min(args.workers, len(jobs))) as pool:
         res = sorted(pool.map(replay, jobs), key=lambda r: r["d"])
     print(f"replayed {len(jobs)} horizons in {time.time()-t0:.0f}s")
+    if args.dump_predictions:
+        dumps = [r.pop("_dump") for r in res]
+        os.makedirs("traces/predictions", exist_ok=True)
+        path = f"traces/predictions/{meta['model'].split('/')[-1]}__{args.tag or 'default'}.npz"
+        # [N, L, H, 2k] uint8 per predictor; row (n, T, h) is the prediction for layer T made horizons[h] layers earlier
+        np.savez(path, horizons=np.array(args.horizons), seq_id=tr["seq_id"], phase=tr["phase"],
+                 **{m: np.stack([dd[m] for dd in dumps], axis=2) for m in dumps[0]})
+        print(f"saved {path} ({', '.join(dumps[0])})")
     cols = [("heur", "heur"), ("corrected", "corr"), ("tables", "tables"), ("heur_tables", "h+tab"), ("combiner", "comb")]
     cols = [c for c in cols if c[0] in res[0]]
     print(f"{'d':>3} | " + " ".join(f"{lab:>6}" for _, lab in cols) + " | " + " ".join(f"{lab + '2k':>8}" for _, lab in cols))

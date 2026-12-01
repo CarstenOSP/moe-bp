@@ -64,6 +64,14 @@ tokens** = fraction of the true top-8 experts that the method had ready. Scripts
      bounded tables of about 1 MB come within 0.9 points of the unbounded vote tables at every lookahead,
      and a lookup costs 1–2 µs per layer at any table size up to 1 GB.
 
+8. **First timing results (2026-11-24, simulated, single tier RAM→GPU).** With a GPU cache holding 25% of
+   the experts, the default takes 32.6 ms per token on OLMoE against 44.3 ms for the cache alone, 35.3 ms
+   for the raw heuristic and 26.8 ms for perfect prediction; on DeepSeek-V2-Lite 73.6 against 88.5, 75.5
+   and 58.9. Fetching 2k experts is slower than fetching k, because the link is the bottleneck. With an SSD
+   tier below (RAM holding 50–75% of the experts) the default's lead over the raw heuristic grows to
+   12–16% on OLMoE, and a RAM prefetch 8 layers ahead helps the tables and hurts the heuristic. See
+   "Timing-aware replay".
+
 ## Per-workload (heuristic vs pairwise, recall@8)
 
 | workload  | LRU-32 | heur d=1 | heur d=8 | pairwise d=1 | pairwise d=8 |
@@ -440,6 +448,126 @@ these sizes, and table size is not a latency constraint. Not included: computing
 router matrix-vector product, common to Fate and HOBBIT) and moving each layer's router choice from the
 GPU to the host. The Python prototype is far slower and was not timed.
 
+## Timing-aware replay, single tier (added 2026-11-24, `analysis/replay.py`)
+
+First results that are time, not recall. The replay runs the traces against a simulated clock with the
+three effects the crude cost model ignores: lead time (a prefetch helps only if its transfer finishes
+before the layer needs it), link contention (one transfer at a time, FIFO, demand fetches jump the queue),
+and a GPU cache of limited size (LRU; experts predicted for a layer still to run are protected). Each
+predictor's ranked predictions come from `combiner.py --dump-predictions`, including the early-layer
+predictions made during the previous token. Constants: RAM→GPU transfer measured on the A6000 at 25.0 GB/s
+with 0.007 ms overhead (`analysis/measure_timing.py`; 0.51 ms per OLMoE expert, 0.70 ms per DeepSeek
+expert); compute 16.1 / 28.3 ms per token from the earlier measurement, split evenly over layers.
+
+**ms per decode token, best policy per predictor** (which horizons to act on, k or 2k experts per
+prediction). Compute alone is 16.1 ms (OLMoE) and 28.3 ms (DeepSeek); loading every expert on demand with
+no cache is 81.5 and 137.4 ms.
+
+| GPU cache (share of routed experts)  | 12.5% | 25%  | 50%  | 75%  |
+|--------------------------------------|-------|------|------|------|
+| **OLMoE-1B-7B**                      |       |      |      |      |
+| cache only, no prediction            | 53.9  | 44.3 | 29.3 | 18.4 |
+| raw heuristic                        | 57.6  | 35.3 | 24.2 | 17.5 |
+| ladder + raw heuristic               | 46.6  | 32.9 | 21.6 | 17.0 |
+| **vote tables + raw heuristic (default)** | **46.2** | **32.6** | **21.4** | **16.9** |
+| corrected heuristic                  | 49.2  | 33.8 | 22.3 | 17.1 |
+| corrected heuristic + vote tables    | 45.7  | 32.4 | 21.3 | 16.9 |
+| perfect prediction                   | 37.8  | 26.8 | 17.8 | 16.1 |
+| **DeepSeek-V2-Lite**                 |       |      |      |      |
+| cache only, no prediction            | 107.7 | 88.5 | 62.4 | 39.6 |
+| raw heuristic                        | 90.0  | 75.5 | 51.1 | 35.1 |
+| ladder + raw heuristic               | 88.9  | 73.8 | 49.6 | 33.9 |
+| **vote tables + raw heuristic (default)** | **88.9** | **73.6** | **49.2** | **33.7** |
+| corrected heuristic                  | 88.8  | 73.2 | 49.2 | 33.6 |
+| corrected heuristic + vote tables    | 88.3  | 72.7 | 48.5 | 33.4 |
+| perfect prediction                   | 79.0  | 58.9 | 37.2 | 28.5 |
+
+- **Prefetching with the default is 1.09–1.37× faster than the same cache without prediction on OLMoE and
+  1.18–1.27× on DeepSeek.** The raw heuristic gets 0.94–1.26× and 1.13–1.22×.
+- **Against the raw heuristic the default takes 20 / 8 / 12 / 3% less time per token on OLMoE** at the
+  four cache sizes, and 1 / 3 / 4 / 4% less on DeepSeek. The recall gain is real time on OLMoE and small
+  on DeepSeek.
+- **With the smallest cache the raw heuristic is slower than no prediction on OLMoE** (57.6 vs 53.9 ms; at
+  d=1 with k experts, 69.0 ms). Its wrong prefetches occupy the link and evict experts that would have
+  been reused. The table predictors do not have this problem at their best policy.
+- **Lead helps the tables and hurts the heuristic on OLMoE.** The tables' best policy acts at d=1 and d=8
+  together; the heuristic's is d=1 alone, and acting on it at d=4 or d=8 is 4–6 ms slower at a 25% cache.
+  On DeepSeek acting at d=1 alone is best for every real predictor at small caches; only perfect
+  prediction gains from more lead there.
+- **Fetching 2k experts is almost always slower than fetching k** (33.5 vs 37.7 ms for the default at d=1,
+  25% cache, OLMoE). The link moves about two experts per layer of compute, so the extra candidates cost
+  more link time than their extra recall saves. The prefetch-2k recall figures elsewhere in this file do
+  not turn into speed on this link.
+- **The link, not the predictor, sets the floor.** Perfect prediction is still 26.8 ms at a 25% cache on
+  OLMoE against 16.1 ms of compute, and the default is 5.8 ms above perfect; on DeepSeek the gap to
+  perfect is 14.7 ms. With the link twice as fast the default reaches 20.5 ms at a 25% cache on OLMoE
+  (raw heuristic 22.9, perfect 17.3).
+- The ladder (0.1 MB) is within 0.4 ms of the unbounded vote tables everywhere.
+- Checks that pass: a full cache gives exactly the compute time; no cache and no prediction gives compute
+  plus L·k transfers; perfect prediction on an infinitely fast link gives the compute time; no policy
+  gets slower with a larger cache; recall recomputed from the dumps equals what `combiner.py` reports.
+- **Not done (single tier):** per-layer compute times (attention, router and experts are assumed to split
+  a layer's time evenly), score-threshold fetch counts, a real-execution check of the simulator, and any
+  link policy other than FIFO. The numbers are simulated and have not been validated against a real run.
+
+### Two tiers: SSD → RAM → GPU (added 2026-11-24, `analysis/replay.py --two-tier`)
+
+Experts start on SSD. A RAM cache of limited size sits between the SSD and the GPU, and an expert must be
+in RAM before it can be copied to the GPU. The two links run in parallel, each one transfer at a time.
+Predictions at the "GPU horizons" request an expert on the GPU (through RAM if needed); predictions at the
+"RAM horizons" only bring it into RAM. SSD reads were measured on this machine's NVMe drive with the page
+cache bypassed: 6.4 GB/s plus 0.17 ms per read, so 2.1 ms per OLMoE expert and 2.9 ms per DeepSeek expert
+(the ~4 ms used in earlier estimates was an assumption). With the RAM cache holding every expert the
+two-tier replay reproduces the single-tier numbers exactly. Loading everything on demand from SSD with no
+caches is 298 ms per token on OLMoE and 495 ms on DeepSeek.
+
+**ms per decode token, best policy per predictor** (GPU horizons {1} or {1, 8}; RAM horizons none, 2, 4, 8
+or 4+8; k or 2k experts per RAM prediction).
+
+| GPU cache / RAM cache (share of experts) | 25% / 50% | 25% / 75% | 25% / 100% | 50% / 50% | 50% / 75% | 50% / 100% |
+|------------------------------------------|-----------|-----------|------------|-----------|-----------|------------|
+| **OLMoE-1B-7B**                          |           |           |            |           |           |            |
+| caches only, no prediction               | 82.3      | 48.8      | 44.3       | 76.9      | 36.2      | 29.3       |
+| raw heuristic                            | 74.4      | 40.3      | 35.3       | 64.1      | 31.7      | 24.2       |
+| ladder + raw heuristic                   | 65.8      | 35.4      | 32.9       | 54.4      | 27.1      | 21.6       |
+| **vote tables + raw heuristic (default)**| **65.1**  | **34.9**  | **32.6**   | **54.3**  | **26.7**  | **21.4**   |
+| corrected heuristic                      | 68.7      | 37.4      | 33.8       | 55.6      | 28.4      | 22.4       |
+| corrected heuristic + vote tables        | 64.6      | 34.6      | 32.4       | 53.9      | 26.2      | 21.3       |
+| perfect prediction                       | 53.7      | 27.2      | 26.8       | 51.3      | 19.5      | 17.8       |
+| **DeepSeek-V2-Lite**                     |           |           |            |           |           |            |
+| caches only, no prediction               | 190.5     | 113.9     | 88.5       | 183.4     | 96.7      | 62.4       |
+| raw heuristic                            | 177.0     | 98.3      | 75.5       | 159.4     | 85.0      | 51.1       |
+| ladder + raw heuristic                   | 173.8     | 94.5      | 73.8       | 149.9     | 81.4      | 49.8       |
+| **vote tables + raw heuristic (default)**| **173.4** | **93.3**  | **73.6**   | **148.9** | **79.9**  | **49.6**   |
+| corrected heuristic                      | 173.0     | 94.1      | 73.2       | 152.8     | 81.4      | 49.2       |
+| corrected heuristic + vote tables        | 171.3     | 91.6      | 72.7       | 148.0     | 78.0      | 49.1       |
+| perfect prediction                       | 137.8     | 65.3      | 58.9       | 134.7     | 53.4      | 37.2       |
+
+- **The SSD tier widens the tables' lead over the heuristic on OLMoE.** With RAM holding 50% or 75% of the
+  experts the default takes 12–16% less time per token than the raw heuristic, against 8–12% with
+  everything in RAM. On DeepSeek it is 2–7% against 3%.
+- **Against the same caches with no prediction the default is 1.26–1.42× faster on OLMoE and 1.10–1.23×
+  on DeepSeek** when RAM holds 50% or 75%.
+- **The far horizon pays at the SSD tier for the tables, and only for them** (OLMoE, GPU 25%, RAM 50%, GPU
+  horizon d=1, k experts per RAM prediction). Adding a RAM prediction at d=8 takes the default from 70.2
+  to 66.7 ms; d=4 gives 68.4 and d=2 gives 70.4. For the raw heuristic every RAM horizon makes it slower
+  (74.4 to 77.6–82.7 ms), because its far predictions are wrong often enough to waste the SSD link.
+  Perfect prediction goes from 61.8 to 54.6 ms. This is the project's claim in its plainest form: lead
+  time matters at the slow tier and only a predictor that stays accurate far ahead can use it.
+- **On DeepSeek the far horizon does not pay yet.** At GPU 25% / RAM 50% every real predictor is fastest
+  with no RAM prediction (the default goes from 173.4 to 176–178 ms with one); only perfect prediction
+  gains (148.7 to 138.4 ms). Recall of 0.65–0.72 at d = 4–8 is not enough when each wrong read costs
+  2.9 ms on a saturated link.
+- **RAM capacity matters more than any predictor.** Going from 50% to 75% of the experts in RAM roughly
+  halves the time for every row. At 25% / 50% on OLMoE the default still issues about 30 SSD reads per
+  token, 64 ms of read time against 16 ms of compute, so the SSD link is saturated.
+- **Many correct predictions arrive late.** At 25% / 50% on OLMoE with the default, 56% of the needed
+  experts are already on the GPU, 22% were prefetched in time, 15% had been requested but had not
+  arrived, and 7% were fetched on demand with no earlier request. On DeepSeek the late share is 27%.
+- **Not done (two tiers):** the SSD is modelled as one read at a time, although NVMe drives serve reads
+  in parallel; the two caches evict independently; the queue is FIFO; RAM caches below 50% and other SSD
+  speeds were not swept. As above, everything is simulated.
+
 ## What this says about the pitch's three experiments
 
 - **01 Horizon sweep:** done for d = 1, 2, 4, 8 and next-token. Heuristic decays ~5 points per doubling
@@ -460,8 +588,9 @@ GPU to the host. The Python prototype is far slower and was not timed.
   (82–96%), use history for SSD→RAM at d=4–8 (81–85% with 2k candidates), where the heuristic is 65–83%.
   The combiner does both with one ranking and learns the handover per layer: for the current default on
   OLMoE, 0.88 / 0.86 at d = 1 / 2 (0.99 / 0.98 with 2k) and 0.83 / 0.80 at d = 4 / 8 (0.96 / 0.94 with 2k). Lead time is the
-  reason the long horizon matters: one OLMoE layer computes in ~1 ms, an expert takes ~0.5 ms over PCIe
-  and ~4 ms from NVMe, so a d=1 prediction can hide about two RAM→GPU transfers and no SSD read at all.
+  reason the long horizon matters: one OLMoE layer computes in ~1 ms, an expert takes 0.5 ms over PCIe
+  and 2.1 ms from NVMe (both measured 2026-11-24), so a d=1 prediction can hide about two RAM→GPU
+  transfers and no SSD read at all. The two-tier replay confirms it for the tables on OLMoE.
 
 ## Caveats
 
@@ -487,15 +616,17 @@ GPU to the host. The Python prototype is far slower and was not timed.
 - Stated sizes are optimistic in two small ways: the base table counts 4 bits per counter although the
   counters saturate at 31 (5 bits, so 40 KB rather than 32 KB on OLMoE), and the key hash is stronger
   than a hardware predictor would use.
-- The cost model ignores compute overlap, lead time, link queuing and GPU cache capacity, so its speedups
-  are upper bounds; the real simulator replaces it.
+- The crude cost model ignores compute overlap, lead time, link queuing and GPU cache capacity, so its
+  speedups are upper bounds. `analysis/replay.py` models the last three for one tier; its numbers are
+  simulated, with per-layer compute assumed and no real run to check them against.
 - Greedy decode on a base model; chat/instruct models and sampling untested.
 
 ## Next steps (ordered)
 
-1. Put the combiner's ranking into a timing-aware two-tier replay (SSD→RAM at d=4–8, RAM→GPU at d=1)
-   with a GPU cache, link queuing and lead time, and measure combined hit rate, stall time and bandwidth
-   per tier. This is the test of whether the recall gains turn into speedup.
+1. Extend the timing-aware replay (`analysis/replay.py`, one and two tiers done 2026-11-24): measure
+   per-layer compute, try link policies other than FIFO (earliest deadline first, capping prefetches by
+   link capacity), model parallel SSD reads, go beyond d=8 for the RAM horizon, and validate against a
+   real run (`plan.md` WP-E and WP-F).
 2. Move a bounded table design into the repo as a `--history` option (about 1 MB: counter-set entries or
    tagged vote rows, both measured in scratch on 2026-11-21), and time a real implementation of the
    predictor, including the heuristic and the GPU-to-host step.
@@ -505,4 +636,5 @@ GPU to the host. The Python prototype is far slower and was not timed.
    measure recall per expert fetched against the fixed k and 2k policies.
 5. Validate on data the design has not seen: a held-out workload, longer traces, interleaved sequences,
    and Mixtral-8x7B (8 experts, top-2).
-6. Build the GPU/RAM/SSD replay simulator on the trace format already in `traces/`.
+6. Since the link is the bottleneck, choose how many experts to prefetch per layer from the link's
+   capacity and the combiner's scores, instead of a fixed k or 2k.
