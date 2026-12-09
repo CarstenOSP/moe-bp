@@ -1,0 +1,29 @@
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|          | 4/387 [00:00<00:33, 11.27it/s]Loading weights:   2%|▏         | 6/387 [00:00<01:10,  5.38it/s]Loading weights:   5%|▌         | 20/387 [00:01<00:20, 18.11it/s]Loading weights:   6%|▌         | 23/387 [00:02<00:35, 10.29it/s]Loading weights:   9%|▉         | 36/387 [00:02<00:22, 15.77it/s]Loading weights:  10%|▉         | 38/387 [00:03<00:31, 11.04it/s]Loading weights:  13%|█▎        | 52/387 [00:03<00:19, 17.26it/s]Loading weights:  14%|█▍        | 55/387 [00:04<00:27, 12.10it/s]Loading weights:  18%|█▊        | 68/387 [00:04<00:18, 17.68it/s]Loading weights:  18%|█▊        | 71/387 [00:05<00:21, 14.42it/s]Loading weights:  22%|██▏       | 84/387 [00:05<00:13, 21.96it/s]Loading weights:  23%|██▎       | 88/387 [00:05<00:16, 17.71it/s]Loading weights:  26%|██▌       | 100/387 [00:06<00:11, 24.74it/s]Loading weights:  27%|██▋       | 104/387 [00:06<00:14, 19.17it/s]Loading weights:  30%|██▉       | 116/387 [00:06<00:10, 26.27it/s]Loading weights:  31%|███       | 120/387 [00:07<00:13, 19.82it/s]Loading weights:  34%|███▍      | 132/387 [00:07<00:09, 27.03it/s]Loading weights:  35%|███▌      | 136/387 [00:07<00:12, 20.15it/s]Loading weights:  38%|███▊      | 148/387 [00:08<00:08, 27.46it/s]Loading weights:  39%|███▉      | 152/387 [00:08<00:11, 20.57it/s]Loading weights:  42%|████▏     | 164/387 [00:08<00:07, 27.98it/s]Loading weights:  43%|████▎     | 168/387 [00:09<00:10, 20.96it/s]Loading weights:  47%|████▋     | 180/387 [00:09<00:07, 28.33it/s]Loading weights:  48%|████▊     | 184/387 [00:09<00:09, 20.76it/s]Loading weights:  51%|█████     | 196/387 [00:09<00:06, 27.98it/s]Loading weights:  52%|█████▏    | 200/387 [00:10<00:09, 20.74it/s]Loading weights:  55%|█████▍    | 212/387 [00:10<00:06, 28.12it/s]Loading weights:  56%|█████▌    | 216/387 [00:11<00:08, 20.82it/s]Loading weights:  59%|█████▉    | 228/387 [00:11<00:05, 28.05it/s]Loading weights:  60%|█████▉    | 232/387 [00:11<00:08, 19.22it/s]Loading weights:  63%|██████▎   | 244/387 [00:12<00:05, 26.35it/s]Loading weights:  64%|██████▍   | 248/387 [00:12<00:07, 19.08it/s]Loading weights:  67%|██████▋   | 260/387 [00:12<00:04, 26.45it/s]Loading weights:  68%|██████▊   | 264/387 [00:13<00:06, 19.58it/s]Loading weights:  71%|███████▏  | 276/387 [00:13<00:04, 26.74it/s]Loading weights:  72%|███████▏  | 280/387 [00:13<00:05, 19.52it/s]Loading weights:  75%|███████▌  | 292/387 [00:14<00:03, 26.62it/s]Loading weights:  76%|███████▋  | 296/387 [00:14<00:04, 19.77it/s]Loading weights:  80%|███████▉  | 308/387 [00:14<00:02, 26.96it/s]Loading weights:  81%|████████  | 312/387 [00:15<00:03, 19.97it/s]Loading weights:  84%|████████▎ | 324/387 [00:15<00:02, 27.37it/s]Loading weights:  85%|████████▍ | 328/387 [00:15<00:02, 20.05it/s]Loading weights:  88%|████████▊ | 340/387 [00:16<00:01, 27.28it/s]Loading weights:  89%|████████▉ | 344/387 [00:16<00:02, 20.31it/s]Loading weights:  92%|█████████▏| 356/387 [00:16<00:01, 27.52it/s]Loading weights:  93%|█████████▎| 360/387 [00:17<00:01, 19.91it/s]Loading weights:  96%|█████████▌| 372/387 [00:17<00:00, 27.32it/s]Loading weights:  97%|█████████▋| 376/387 [00:18<00:00, 20.10it/s]Loading weights: 100%|██████████| 387/387 [00:18<00:00, 21.48it/s]
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat experts=60 topk=4 moe_layers=24 expert=17.3 MB slots=1103 (77% of experts) non-expert=3.72 GB set=train prompts=244
+  seq 1/244 tokens=169 elapsed=37s (4.6 tok/s) hit=0.77
+  seq 11/244 tokens=2185 elapsed=320s (6.8 tok/s) hit=0.80
+  seq 21/244 tokens=4085 elapsed=615s (6.6 tok/s) hit=0.80
+  seq 31/244 tokens=6318 elapsed=907s (7.0 tok/s) hit=0.80
+  seq 41/244 tokens=8586 elapsed=1160s (7.4 tok/s) hit=0.81
+  seq 51/244 tokens=10579 elapsed=1451s (7.3 tok/s) hit=0.81
+  seq 61/244 tokens=12105 elapsed=1721s (7.0 tok/s) hit=0.81
+  seq 71/244 tokens=13736 elapsed=2003s (6.9 tok/s) hit=0.81
+  seq 81/244 tokens=15390 elapsed=2294s (6.7 tok/s) hit=0.81
+  seq 91/244 tokens=16973 elapsed=2553s (6.6 tok/s) hit=0.81
+  seq 101/244 tokens=18525 elapsed=2837s (6.5 tok/s) hit=0.81
+  seq 111/244 tokens=19322 elapsed=2879s (6.7 tok/s) hit=0.81
+  seq 121/244 tokens=20355 elapsed=2915s (7.0 tok/s) hit=0.81
+  seq 131/244 tokens=21528 elapsed=2955s (7.3 tok/s) hit=0.81
+  seq 141/244 tokens=22436 elapsed=2986s (7.5 tok/s) hit=0.80
+  seq 151/244 tokens=23691 elapsed=3027s (7.8 tok/s) hit=0.80
+  seq 161/244 tokens=25863 elapsed=3088s (8.4 tok/s) hit=0.80
+  seq 171/244 tokens=27935 elapsed=3148s (8.9 tok/s) hit=0.80
+  seq 181/244 tokens=30064 elapsed=3207s (9.4 tok/s) hit=0.80
+  seq 191/244 tokens=32030 elapsed=3264s (9.8 tok/s) hit=0.80
+  seq 201/244 tokens=34265 elapsed=3326s (10.3 tok/s) hit=0.80
+  seq 211/244 tokens=37611 elapsed=3384s (11.1 tok/s) hit=0.80
+  seq 221/244 tokens=40064 elapsed=3440s (11.6 tok/s) hit=0.80
+  seq 231/244 tokens=43071 elapsed=3501s (12.3 tok/s) hit=0.80
+  seq 241/244 tokens=45951 elapsed=3555s (12.9 tok/s) hit=0.80
+  seq 244/244 tokens=46677 elapsed=3573s (13.1 tok/s) hit=0.80
+saved /home/carsten/moe-bp/collect/../traces/Qwen1.5-MoE-A2.7B-Chat__train.npz tokens=46677 (decode 26413) in 3675s; self-check: float16-logit top-k differs from the router's choice on 0/1120248 lookups (0.00e+00)

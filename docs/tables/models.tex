@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+model & layers & experts & $k$ & expert & non-expert & slots at 24\,GB & compute & ceiling & transfer & sum / & busy-link \\
+ & & per layer & & (MB) & (GB) & (share) & (ms/token) & (tok/s) & (ms/expert) & token & compute \\
+\midrule
+OLMoE-1B-7B & 16 & 64 & 8 & 12.6 & 0.95 & 1024 (100\%) & 10.6 & 94.2 & 1.06 & 1.015 & 1.33 \\
+DeepSeek-V2-Lite & 26 & 64 & 6 & 17.3 & 2.71 & 1169 (70\%) & 18.3 & 54.7 & 1.44 & 1.017 & 1.14 \\
+DeepSeekMoE-16B-chat & 27 & 64 & 6 & 17.3 & 2.94 & 1146 (66\%) & 16.4 & 60.9 & 1.44 & 1.026 & 1.21 \\
+Qwen1.5-MoE-A2.7B-Chat & 24 & 60 & 4 & 17.3 & 3.72 & 1103 (77\%) & 14.6 & 68.5 & 1.45 & 0.978 & 1.22 \\
+DeepSeek-V2-Lite-Chat & 26 & 64 & 6 & 17.3 & 2.71 & 1169 (70\%) & 18.2 & 54.9 & 1.44 & 1.025 & 1.16 \\
+Mixtral-8x7B-Instruct & 32 & 8 & 2 & 352.3 & 3.21 & 55 (21\%) & 51.7 & 19.3 & 28.71 & 1.404 & 0.87 \\
+\bottomrule
+\end{tabular}

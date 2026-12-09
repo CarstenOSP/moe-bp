@@ -1,0 +1,29 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+system & \multicolumn{2}{c}{hobbit} & \multicolumn{2}{c}{fate-decode} & \multicolumn{2}{c}{promoe} \\
+ & tok/s & $\times$LRU & tok/s & $\times$LRU & tok/s & $\times$LRU \\
+\midrule
+on demand, no cache & 6.59 {\scriptsize$\pm$0.00} & 0.23 & 6.62 {\scriptsize$\pm$0.00} & 0.24 & 6.63 {\scriptsize$\pm$0.00} & 0.24 \\
+Static (ProMoE's baseline) & 22.25 {\scriptsize$\pm$0.09} & 0.77 & 22.79 {\scriptsize$\pm$0.02} & 0.81 & 22.59 {\scriptsize$\pm$0.01} & 0.80 \\
+LRU, per-layer pools & 28.61 {\scriptsize$\pm$0.08} & 0.99 & 27.55 {\scriptsize$\pm$0.01} & 0.98 & 27.67 {\scriptsize$\pm$0.05} & 0.98 \\
+LRU, one pool & 28.78 {\scriptsize$\pm$0.04} & 1.00 & 28.04 {\scriptsize$\pm$0.05} & 1.00 & 28.16 {\scriptsize$\pm$0.01} & 1.00 \\
+EAP (Fate's baseline) & 28.07 {\scriptsize$\pm$0.11} & 0.98 & 27.86 {\scriptsize$\pm$0.06} & 0.99 & 27.60 {\scriptsize$\pm$0.03} & 0.98 \\
+request matching (MoE-Infinity) & 28.28 {\scriptsize$\pm$0.04} & 0.98 & 27.74 {\scriptsize$\pm$0.04} & 0.99 & 27.38 {\scriptsize$\pm$0.01} & 0.97 \\
+gate, top quarter (Fate) & 27.65 {\scriptsize$\pm$0.04} & 0.96 & 26.62 {\scriptsize$\pm$0.04} & 0.95 & 26.38 {\scriptsize$\pm$0.04} & 0.94 \\
+gate, 3 layers (HOBBIT) & 30.31 {\scriptsize$\pm$0.05} & 1.05 & 29.72 {\scriptsize$\pm$0.05} & 1.06 & 30.27 {\scriptsize$\pm$0.02} & 1.07 \\
+MLP (ProMoE) & 30.15 {\scriptsize$\pm$0.14} & 1.05 & 29.93 {\scriptsize$\pm$0.02} & 1.07 & 30.13 {\scriptsize$\pm$0.01} & 1.07 \\
+MLP, stride (ProMoE) & -- & -- & -- & -- & 30.99 {\scriptsize$\pm$0.02} & 1.10 \\
+tables + gate, $d{=}1$ (ours) & 31.04 {\scriptsize$\pm$0.04} & 1.08 & 30.22 {\scriptsize$\pm$0.02} & 1.08 & 30.81 {\scriptsize$\pm$0.01} & 1.09 \\
+tables + gate, $d{=}1$ and far (ours) & 30.54 {\scriptsize$\pm$0.04} & 1.06 & 30.65 {\scriptsize$\pm$0.04} & 1.09 & 31.02 {\scriptsize$\pm$0.03} & 1.10 \\
+perfect, $d{=}1$ & 33.43 {\scriptsize$\pm$0.03} & 1.16 & 32.70 {\scriptsize$\pm$0.04} & 1.17 & 33.07 {\scriptsize$\pm$0.01} & 1.17 \\
+perfect, $d{=}1$ and far & 41.52 {\scriptsize$\pm$0.04} & 1.44 & 40.70 {\scriptsize$\pm$0.03} & 1.45 & 41.20 {\scriptsize$\pm$0.03} & 1.46 \\
+\midrule
+EAP with Fate's cache & -- & -- & -- & -- & 24.31 {\scriptsize$\pm$0.03} & 0.86 \\
+Fate: gate + ARC, shallow layers pinned & -- & -- & -- & -- & 21.68 {\scriptsize$\pm$0.04} & 0.77 \\
+HOBBIT: gate + weighted eviction & -- & -- & -- & -- & 27.75 {\scriptsize$\pm$0.05} & 0.99 \\
+ProMoE: MLP + per-layer LRU & -- & -- & -- & -- & 29.71 {\scriptsize$\pm$0.07} & 1.06 \\
+ours with per-layer pools & -- & -- & -- & -- & 30.10 {\scriptsize$\pm$0.05} & 1.07 \\
+\midrule
+no stalls (compute only, 14.6 ms/token) & 68.47 & -- & 68.47 & -- & 68.47 & -- \\
+\bottomrule
+\end{tabular}

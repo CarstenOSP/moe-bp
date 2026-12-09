@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|▏         | 5/387 [00:00<00:08, 43.02it/s]Loading weights:   5%|▌         | 21/387 [00:00<00:03, 100.07it/s]Loading weights:  13%|█▎        | 52/387 [00:00<00:01, 181.29it/s]Loading weights:  18%|█▊        | 71/387 [00:00<00:02, 145.36it/s]Loading weights:  26%|██▌       | 100/387 [00:00<00:01, 182.30it/s]Loading weights:  31%|███       | 120/387 [00:00<00:01, 157.63it/s]Loading weights:  38%|███▊      | 148/387 [00:00<00:01, 184.83it/s]Loading weights:  43%|████▎     | 168/387 [00:01<00:01, 160.19it/s]Loading weights:  51%|█████     | 196/387 [00:01<00:01, 185.12it/s]Loading weights:  56%|█████▌    | 216/387 [00:01<00:01, 161.96it/s]Loading weights:  63%|██████▎   | 244/387 [00:01<00:00, 184.75it/s]Loading weights:  68%|██████▊   | 264/387 [00:01<00:00, 160.32it/s]Loading weights:  75%|███████▌  | 292/387 [00:01<00:00, 182.91it/s]Loading weights:  81%|████████  | 312/387 [00:01<00:00, 161.99it/s]Loading weights:  88%|████████▊ | 340/387 [00:02<00:00, 185.64it/s]Loading weights:  93%|█████████▎| 360/387 [00:02<00:00, 162.59it/s]Loading weights: 100%|██████████| 387/387 [00:02<00:00, 171.00it/s]
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat set=fate-prefill suite=e3 prompts=18 repeats=3 slots=1103/1440 (76.6%) non-expert=3.72 GB expert=17.3 MB
+  rep 0 lru-layer                 0.00 tok/s  TPOT    0.09 ms  TTFT   623.2 ms  loading  0.0%  hit 0.711  identical=True trace-mismatch=0
+  rep 0 lru                       0.00 tok/s  TPOT    0.12 ms  TTFT  2110.8 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 0 static                    0.00 tok/s  TPOT    0.09 ms  TTFT   563.7 ms  loading  0.0%  hit 0.751  identical=True trace-mismatch=0
+  rep 0 fate                      0.00 tok/s  TPOT    0.11 ms  TTFT  2086.8 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 0 hobbit                    0.00 tok/s  TPOT    0.11 ms  TTFT  2086.8 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 0 promoe                    0.00 tok/s  TPOT    0.10 ms  TTFT  2086.3 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 0 ours                      0.00 tok/s  TPOT    0.09 ms  TTFT  1500.0 ms  loading  0.0%  hit 0.278  identical=True trace-mismatch=0
+  rep 0 perfect                   0.00 tok/s  TPOT    0.12 ms  TTFT  2086.8 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 0 fate-paper                0.00 tok/s  TPOT    0.08 ms  TTFT   616.8 ms  loading  0.0%  hit 0.713  identical=True trace-mismatch=0
+  rep 0 promoe-paper              0.00 tok/s  TPOT    0.08 ms  TTFT   628.3 ms  loading  0.0%  hit 0.710  identical=True trace-mismatch=0
+  rep 0 ours-layer                0.00 tok/s  TPOT    0.08 ms  TTFT   627.9 ms  loading  0.0%  hit 0.711  identical=True trace-mismatch=0
+  rep 1 lru-layer                 0.00 tok/s  TPOT    0.10 ms  TTFT   624.5 ms  loading  0.0%  hit 0.711  identical=True trace-mismatch=0
+  rep 1 lru                       0.00 tok/s  TPOT    0.11 ms  TTFT  2111.5 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 1 static                    0.00 tok/s  TPOT    0.11 ms  TTFT   563.7 ms  loading  0.0%  hit 0.751  identical=True trace-mismatch=0
+  rep 1 fate                      0.00 tok/s  TPOT    0.10 ms  TTFT  2087.5 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 1 hobbit                    0.00 tok/s  TPOT    0.11 ms  TTFT  2086.6 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 1 promoe                    0.00 tok/s  TPOT    0.12 ms  TTFT  2087.2 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 1 ours                      0.00 tok/s  TPOT    0.11 ms  TTFT  1500.1 ms  loading  0.0%  hit 0.277  identical=True trace-mismatch=0
+  rep 1 perfect                   0.00 tok/s  TPOT    0.11 ms  TTFT  2086.4 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 1 fate-paper                0.00 tok/s  TPOT    0.10 ms  TTFT   617.6 ms  loading  0.0%  hit 0.713  identical=True trace-mismatch=0
+  rep 1 promoe-paper              0.00 tok/s  TPOT    0.10 ms  TTFT   626.4 ms  loading  0.0%  hit 0.710  identical=True trace-mismatch=0
+  rep 1 ours-layer                0.00 tok/s  TPOT    0.09 ms  TTFT   629.8 ms  loading  0.0%  hit 0.711  identical=True trace-mismatch=0
+  rep 2 lru-layer                 0.00 tok/s  TPOT    0.11 ms  TTFT   623.1 ms  loading  0.0%  hit 0.711  identical=True trace-mismatch=0
+  rep 2 lru                       0.00 tok/s  TPOT    0.11 ms  TTFT  2111.4 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 2 static                    0.00 tok/s  TPOT    0.09 ms  TTFT   562.9 ms  loading  0.0%  hit 0.751  identical=True trace-mismatch=0
+  rep 2 fate                      0.00 tok/s  TPOT    0.10 ms  TTFT  2086.5 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 2 hobbit                    0.00 tok/s  TPOT    0.10 ms  TTFT  2091.6 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 2 promoe                    0.00 tok/s  TPOT    0.10 ms  TTFT  2088.1 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 2 ours                      0.00 tok/s  TPOT    0.09 ms  TTFT  1501.0 ms  loading  0.0%  hit 0.278  identical=True trace-mismatch=0
+  rep 2 perfect                   0.00 tok/s  TPOT    0.14 ms  TTFT  2086.4 ms  loading  0.0%  hit 0.000  identical=True trace-mismatch=0
+  rep 2 fate-paper                0.00 tok/s  TPOT    0.10 ms  TTFT   617.2 ms  loading  0.0%  hit 0.713  identical=True trace-mismatch=0
+  rep 2 promoe-paper              0.00 tok/s  TPOT    0.08 ms  TTFT   628.3 ms  loading  0.0%  hit 0.710  identical=True trace-mismatch=0
+  rep 2 ours-layer                0.00 tok/s  TPOT    0.08 ms  TTFT   628.6 ms  loading  0.0%  hit 0.711  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_Qwen1.5-MoE-A2.7B-Chat__fate-prefill__e3_b24.json

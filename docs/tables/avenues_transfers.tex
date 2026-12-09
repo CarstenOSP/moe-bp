@@ -1,0 +1,30 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+how the predictions are used & DS-V2-Lite & OLMoE 25\% & DS-MoE-16B & Qwen1.5 & DS-V2-L-Chat & Mixtral \\
+\midrule
+cache only (LRU) & 20.4 & 57.1 & 30.2 & 16.0 & 22.6 & 64.0 \\
+gate: fetch k at $d$=1 & 23.6 & 58.0 & 31.3 & 17.8 & 24.8 & 64.0 \\
+ours: fetch k at $d$=1 & 22.5 & 57.2 & 31.0 & 17.5 & 24.2 & 64.0 \\
+ours: fetch k at $d$=1 and 8 (frozen design) & 24.2 & 56.2 & 33.1 & 19.8 & 26.3 & 55.6 \\
+ours: k at $d$=1, top 1 at $d$=8 & 22.4 & 57.1 & 31.2 & 17.8 & 24.2 & 58.8 \\
+ours: k at $d$=1, top 2 at $d$=8 & 22.4 & 57.0 & 31.4 & 18.2 & 24.4 & 55.6 \\
+ours: k at $d$=1, top $k/2$ at $d$=8 & 22.6 & 56.7 & 31.8 & 18.2 & 24.7 & 58.8 \\
+ours: k at $d$=1; $d$=8 protects only (k) & 21.7 & 54.3 & 30.1 & 17.2 & 23.4 & 55.5 \\
+ours: k at $d$=1; $d$=8 protects only (2k) & 21.7 & 51.8 & 30.1 & 17.4 & 23.4 & 58.2 \\
+ours: k at $d$=1; $d$=8 and 16 protect only (k) & 21.2 & 52.1 & 29.5 & 17.0 & 23.0 & 50.2 \\
+ours: k at $d$=1; $d$=2,4,8 protect only (k) & 21.8 & 54.0 & 30.0 & 17.2 & 23.3 & 55.8 \\
+ours: k at $d$=1, top 1 at $d$=8, rest of k protected & 21.8 & 54.6 & 30.4 & 17.6 & 23.6 & 57.3 \\
+ours: k at $d$=1 and 2 & 23.6 & 57.0 & 31.6 & 18.4 & 25.2 & 64.0 \\
+ours: k at $d$=1 and 4 & 24.2 & 56.7 & 32.3 & 19.1 & 25.8 & 64.0 \\
+ours: k at $d$=1, 2 and 4 & 24.6 & 56.6 & 32.4 & 19.3 & 26.1 & 64.0 \\
+ours: k at $d$=1; $d$=4 protects only (k) & 22.2 & 55.7 & 30.5 & 17.3 & 23.7 & 64.0 \\
+ours: k at $d$=1, top $k/2$ at $d$=2 & 22.6 & 57.2 & 31.0 & 17.6 & 24.2 & 64.0 \\
+ours: tapered k, $k/2$, $k/3$, 1 at $d$=1/2/4/8 & 22.5 & 56.9 & 31.3 & 17.9 & 24.3 & 58.8 \\
+ours: tapered k, $k/2$, $k/3$, 1 at $d$=1/2/4/8, rest of k protected & 22.0 & 54.3 & 30.6 & 17.7 & 23.6 & 57.5 \\
+ours: k at $d$=1, also protect ranks $k{+}1..2k$ at $d$=1 & 23.5 & 55.7 & 31.6 & 17.9 & 24.7 & 64.0 \\
+\midrule
+perfect: k at $d$=1 & 20.4 & 56.8 & 30.1 & 16.0 & 22.6 & 64.0 \\
+perfect: k at $d$=1; $d$=8 protects only & 19.5 & 52.9 & 29.2 & 15.5 & 21.9 & 46.5 \\
+perfect: k at $d$=1 and 8 & 19.6 & 52.9 & 29.2 & 15.5 & 21.9 & 46.7 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,482 @@
+[
+{
+"dataset": "humaneval",
+"index": 0,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 1,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 2,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 3,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 4,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 5,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 6,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 7,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 8,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 9,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 10,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 11,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 12,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 13,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 14,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 15,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 16,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 17,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 18,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 19,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 20,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 21,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 22,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 23,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 24,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 25,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 26,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 27,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 28,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 29,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 30,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 31,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 32,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 33,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 34,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 35,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 36,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 37,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 38,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 39,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 40,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 41,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 42,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 43,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 44,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 45,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 46,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 47,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 48,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 49,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 50,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 51,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 52,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 53,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 54,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 55,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 56,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 57,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 58,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 59,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+}
+]

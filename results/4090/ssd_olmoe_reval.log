@@ -1,0 +1,30 @@
+  cache only                   real  220.79 ms/token   replay  211.99   ratio 1.041
+  gate d=1                     real  232.71 ms/token   replay  220.33   ratio 1.056
+  tables d=1                   real  222.84 ms/token   replay  210.05   ratio 1.061
+  tables d=1, RAM d=8          real  229.30 ms/token   replay  224.16   ratio 1.023
+  tables d=1, RAM d=8,12       real  239.26 ms/token   replay  235.71   ratio 1.015
+  perfect d=1                  real  193.94 ms/token   replay  180.08   ratio 1.077
+  perfect d=1, RAM d=8         real  174.75 ms/token   replay  162.63   ratio 1.075
+replayed 240 two-tier configurations in 259s (GPU cache 25%)
+
+ms per token, 1 SSD streams (6.5 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             385.7 (     -)   386   345.6 (     -)   346   217.7 (     -)   218    87.4 (     -)    87    66.6 (     -)    67   [best (RAM horizons) / no RAM horizon]
+warm/gate        368.4 (     -)   368   329.9 (     -)   330   208.6 (     -)   209    80.8 (     -)    81    61.7 (     4)    62   [best (RAM horizons) / no RAM horizon]
+warm/tables      362.0 (     -)   362   322.8 (     -)   323   196.2 (    12)   201    74.4 (    12)    76    60.1 (    12)    60   [best (RAM horizons) / no RAM horizon]
+perfect          359.1 (   4,8)   361   308.8 (    12)   322   176.0 (    12)   195    64.2 (    12)    71    59.7 (     8)    60   [best (RAM horizons) / no RAM horizon]
+
+ms per token, 4 SSD streams (24.4 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             388.5 (     -)   388   349.3 (     -)   349   221.8 (     -)   222    87.8 (     -)    88    66.6 (     -)    67   [best (RAM horizons) / no RAM horizon]
+warm/gate        394.3 (     -)   394   356.1 (     -)   356   229.5 (     -)   230    85.8 (     -)    86    61.7 (     4)    62   [best (RAM horizons) / no RAM horizon]
+warm/tables      370.8 (     -)   371   333.3 (     -)   333   212.1 (     -)   212    78.7 (     -)    79    60.1 (     8)    60   [best (RAM horizons) / no RAM horizon]
+perfect          340.1 (   4,8)   342   294.3 (    12)   306   169.1 (    12)   188    64.4 (    12)    72    59.7 (     8)    60   [best (RAM horizons) / no RAM horizon]
+
+ms per token, 8 SSD streams (44.1 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             398.9 (     -)   399   357.6 (     -)   358   224.4 (     -)   224    87.9 (     -)    88    66.6 (     -)    67   [best (RAM horizons) / no RAM horizon]
+warm/gate        389.0 (     -)   389   352.7 (     -)   353   228.9 (     -)   229    85.8 (     -)    86    61.7 (     4)    62   [best (RAM horizons) / no RAM horizon]
+warm/tables      363.7 (     -)   364   327.2 (     -)   327   209.8 (     -)   210    78.7 (     -)    79    60.1 (     8)    60   [best (RAM horizons) / no RAM horizon]
+perfect          308.5 (   4,8)   321   270.4 (   4,8)   289   156.5 (    12)   183    64.0 (    12)    71    59.7 (     8)    60   [best (RAM horizons) / no RAM horizon]
+saved /home/carsten/moe-bp/eval/../results/4090/ssd_OLMoE-1B-7B-0924__dev-gsm8k.json

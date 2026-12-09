@@ -1,0 +1,222 @@
+\section{Record of the work: what was tried, in order, including what failed}
+\label{sec:log}
+
+Sections~\ref{sec:system}--\ref{sec:results} describe the system and the results as they ended up. This
+section is the log behind them: each thing that was tried, what happened, and what was done about it. It
+is here so that a dead end is not walked into twice. Dates are local time (US Eastern), 2026.
+
+\subsection{Timeline}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.80\linewidth}@{}}
+\toprule
+when & what \\
+\midrule
+6--21 Nov & Trace study on the first server (two RTX A6000): the predictor of Section~\ref{sec:predictor}. \\
+24 Nov & Transfer timing and the first replay, one and two tiers (Section~\ref{sec:early}). \\
+30 Nov & Evaluation plan written (aligning with Fate, HOBBIT, ProMoE). Work moves to the RTX 4090 machine. \\
+30 Nov, evening & Runtime, engine, C predictor, collector, replay and baselines written; OLMoE traced
+  and checked; predictor frozen at 21:02, amended at 22:22 (per-layer table partition); job queue started. \\
+1 Dec & DeepSeekMoE-16B complete. PCIe link drops at about 04:00, noticed at 13:00, restored by the
+  machine's owner; keep-alive in place from 16:35. OLMoE timed runs repeated. \\
+2 Dec & Qwen1.5-MoE complete. Queue ends at 17:00 with the disk full. \\
+3 Dec, night & Decode-arithmetic difference found on three models and fixed; their pipelines requeued
+  (71 jobs, about 21 hours). \\
+3 Dec, day & DeepSeek-V2-Lite-Chat and DeepSeek-V2-Lite redone. Exploratory replays
+  (Section~\ref{sec:explore}) run beside the Mixtral jobs and disturb two of them. \\
+4 Dec, 00:39 & Queue finished: Mixtral redone, MoE-Infinity retried, one repeat. \\
+8 Dec & Mixtral repeat started and held (another account's jobs on the machine). Code made
+  machine-independent for release. This report. \\
+9 Dec & Released without the Mixtral repeat; what it leaves open is in Section~\ref{sec:cpuload}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Building the runtime}
+
+\begin{itemize}\itemsep0.25em
+\item \textbf{Bit-exact output by construction.} Experts have to run in the order their weights arrive,
+  or a layer would wait for its slowest copy before starting. Floating-point sums depend on order, so
+  adding contributions as they finish would make the output depend on the cache state. The runtime
+  therefore \emph{computes} experts in any order but \emph{sums} their contributions in ascending expert
+  order, as transformers' own loop does. Result: the same logits for every cache, policy and predictor.
+\item \textbf{Measuring stall time.} The first accounting used \code{torch.cuda.synchronize}, which also
+  waits for the copy stream, so time spent waiting for unrelated copies was booked as compute. Fixed by
+  synchronising the compute stream only.
+\item \textbf{How should the copy thread wait for a copy?} \code{eval/overlap\_test.py} compares a
+  blocking synchronise on the copy stream with polling at several intervals, with the link kept busy by
+  perfect prefetching on OLMoE. Blocking was best, and the Python thread-switch interval made no
+  difference. With it the link runs at its full rate (11.9\,GB/s) while the model computes; compute
+  itself is 1.2--1.3 times slower while the link is saturated (1.33 on OLMoE, 1.21 on DeepSeekMoE-16B),
+  which the replay takes from each model's profile.
+\item \textbf{Reconfiguring between runs} tripped an assertion when a prefetch was still in flight. The
+  runtime now clears its queues and waits for the chunk in flight before it changes configuration.
+\item \textbf{Two file names shadowed Python modules.} \code{runtime/profile.py} hid the standard
+  library's \code{profile} and broke the transformers import; \code{runtime/predictors.py} collided with
+  the \code{predictors/} directory. Renamed to \code{profile\_compute.py} and \code{rt\_predictors.py}.
+\item \textbf{DeepSeekMoE-16B's released code.} Tried to load it under transformers~5 so that its output
+  could be the reference: an import shim and \code{rope\_scaling=None} make it load, but its forward pass
+  returns NaN, and driving its layers by hand gives degenerate text (``The capital of France\textbackslash
+  n capital of France''). Done instead: a rebuild (a Llama decoder with the model's MoE block, reading the
+  released safetensors directly), which generates sensible text (``The capital of France is Paris.'').
+  Consequence: no independent bit-level reference for this model (Section~\ref{sec:e9}).
+\item \textbf{Reference for models that do not fit on the GPU.} The unmodified model is run with
+  \code{accelerate}'s CPU offload. That this is faithful was checked on Qwen1.5-MoE: bit-identical.
+\item \textbf{Ground truth in the traces.} The stored float16 router logits give a different top-$k$
+  than the router itself on about 0.3\% of lookups. The traces therefore store the router's own choice,
+  and every score uses that.
+\item \textbf{Slot count.} The number of expert slots comes from the GPU's free memory after the
+  non-expert weights are loaded, minus a 1.5\,GB reserve. Mixtral's output check first crashed asking for
+  64 slots where 53 fit; the check now skips configurations that need more slots than exist (two of
+  eight on Mixtral).
+\item \textbf{The decode-arithmetic difference} (Section~\ref{sec:e9}): in the single-token path a
+  routing weight was a zero-dimensional float32 tensor, which PyTorch rounds to bfloat16 before the
+  product, where transformers multiplies by a $1\times1$ float32 tensor. Invisible on OLMoE, Qwen1.5-MoE
+  and the DeepSeekMoE-16B rebuild (their routing weights are bfloat16), visible on DeepSeek-V2-Lite,
+  DeepSeek-V2-Lite-Chat (same tokens, logits off by up to 1.2--1.8) and Mixtral (different tokens). Found
+  by the output check once those models were reached; narrowed down by comparing prefill hidden states
+  (identical) with decode. One-line fix; three models recollected and rerun.
+\end{itemize}
+
+\subsection{Building the replay}
+
+\begin{itemize}\itemsep0.25em
+\item \textbf{One engine for both.} The first study's replay had its own cache code. Keeping two
+  implementations of every policy in step would have been the main source of real-against-replay
+  disagreement, so cache pools, eviction policies, the transfer queue and all of ProMoE's mechanisms live
+  in one module that the real runtime and the simulated clock both drive.
+\item \textbf{Bugs found by the self-checks and the first validation:} transfers during prefill were
+  counted into the decode statistics; with pools smaller than one layer's needs and reordering off, the
+  simulator deadlocked (it now falls back to loading incrementally, as the runtime does); Fate's
+  link-capacity fetch rule was computed wrongly; the validation script crashed on prefill-only prompt sets
+  (it now compares time to first token there).
+\item \textbf{First real number against the replay} (OLMoE, on demand): 142\,ms per token measured,
+  141.9 predicted.
+\item \textbf{SSD tier.} The first two-tier replay charged every read one fixed time (the four-stream
+  time) and was off by up to 41\%. The disk delivers a roughly constant total rate that the reads in
+  flight share; with that model the replay is within 8\% of the real runs on all seven configurations.
+\item \textbf{The first study's replay still runs.} On OLMoE traces collected on the new machine the old
+  predictor code reproduces the old server's accuracy (0.882 / 0.856 / 0.826 / 0.797 against
+  0.882 / 0.856 / 0.826 / 0.796) and the old replays pass their self-checks.
+\end{itemize}
+
+\subsection{Predictors and baselines}
+
+\begin{itemize}\itemsep0.25em
+\item \textbf{C predictor against the Python original.} With unbounded tables it matches the Python
+  combiner exactly; at $2^{13}$ rows it loses 0.2 points one layer ahead and 0.9 points eight layers ahead
+  on OLMoE (Section~\ref{sec:tablesize}).
+\item \textbf{Inline against offline: 60\%.} The first inline check on OLMoE found only 60.12\% of the
+  inline prediction lists identical to the offline dump. Cause: keyed tables were shared by all layers,
+  so hash collisions between layers made the state depend on the order of updates, which differs between
+  a real run and the trace replay. Fix: each layer owns its own block of rows. Recorded as an amendment
+  to the freeze, made before the predictor was scored on any held-out trace
+  (Section~\ref{sec:predictor}). After it: 100\% on every model checked.
+\item \textbf{MoE-Infinity's request matching scored 0.16} and looked like a bug. A leave-one-out test
+  on the training split showed that request-level prediction is simply weak on these prompts: global
+  popularity scores 0.123, a request's own running counts 0.200, the top-4 matching requests 0.187. Kept
+  as is, with four matches.
+\item \textbf{ProMoE's MLP.} The paper gives no widths, loss or training length; ours has about 2\,M
+  parameters per layer and lead, a 9:1 split and ten epochs. It was extended to leads 12 and 16 once it
+  turned out to beat ours at long lead. On its own split it scores 0.824 on DeepSeekMoE-16B against
+  0.847 published, and 0.771 on Qwen1.5-MoE with training accuracy at 0.995 and still rising, i.e.\ it is
+  limited by the amount of training data. On Mixtral it was trained on 8,317 tokens only.
+\item \textbf{Published anchors} (Section~\ref{sec:checks}). Fate's gate accuracy reproduces at 0.812
+  against 0.788 on DeepSeekMoE-16B and at 0.718 on Qwen1.5-MoE (by dataset 0.772, 0.701, 0.662). The
+  seven-point gap on Qwen could not be explained: the paper gives one figure without saying which model,
+  prompts or layers it covers, and the gate is read straight from the router weights, which leaves little
+  room for an implementation difference. HOBBIT's gate accuracy on Mixtral reproduces (0.958, 0.926,
+  0.894 for one to three layers ahead against 0.96 and about 0.90). ProMoE's loading time per token
+  reproduces in the replay (58.7\,ms against 58.1).
+\end{itemize}
+
+\subsection{Running the matrix}
+
+\begin{itemize}\itemsep0.25em
+\item \textbf{The matrix had to be cut.} The first full decode suite on DeepSeekMoE-16B took 43 minutes.
+  The main prompt set keeps every configuration; the other sets and the memory sweep run a reduced list;
+  Mixtral's sets are cut further (Section~\ref{sec:protocol}).
+\item \textbf{OLMoE at 24\,GB is degenerate}: the whole model fits, nothing is ever loaded. Its speed
+  tables use a 25\% cache.
+\item \textbf{The job queue went through three forms.} A queue tied to the editor session; pausing it
+  with a stop signal made the session kill the job it was running. A file-driven queue (one job per line,
+  a hold file). Then the same queue detached from the session, so that it survives a disconnect. All
+  timed jobs ran from it, one at a time.
+\item \textbf{Small things that cost time:} a download command with several include patterns fetched
+  only the small files; killing processes by a name pattern killed the shell issuing the command (the
+  pattern matched its own command line), so processes are now killed by id; a wait loop that looked for a
+  process by name matched itself.
+\end{itemize}
+
+\subsection{Incidents}
+
+\begin{itemize}\itemsep0.25em
+\item \textbf{PCIe link} (Section~\ref{sec:link}). Tried, in order: switching the GPU to its
+  maximum-performance power mode (the write was refused from the job's session, and the setting did not
+  take effect when the owner tried it); waiting for load to bring the link back (it did not);
+  writing the target speed into the root port and asking for a retrain as root (worked, needs the owner
+  each time); a keep-alive that put load on the GPU only during CPU-only jobs, with a 15-second debounce
+  (the link dropped anyway); a keep-alive that is always on and hands over to each timed job (held the
+  link through every later job change, apart from short dips that recovered by themselves). A root-owned
+  retrain script that jobs could call without a password was proposed and never installed. Seven OLMoE
+  timed runs, two MoE-Infinity runs and one SSD-tier run made on the slow link were discarded and
+  repeated.
+\item \textbf{Full disk} (Section~\ref{sec:disk}). MoE-Infinity's conversion of Mixtral wrote 61\,GB and
+  filled the disk. Three regenerable caches were deleted to make room for the retry (87\,GB when
+  complete).
+\item \textbf{Other load during timed runs} (Section~\ref{sec:cpuload}).
+\end{itemize}
+
+\subsection{MoE-Infinity as shipped}
+
+\begin{itemize}\itemsep0.25em
+\item OLMoE: ran at memory ratios 0.75 and 0.25.
+\item DeepSeek-V2-Lite-Chat: out of GPU memory inside its own allocator at 0.75 and at 0.60; ran at 0.50
+  and 0.25.
+\item Mixtral: first attempt filled the disk during conversion; second attempt converted and loaded, then
+  failed at the first router call at both ratios tried (Section~\ref{sec:moeinf}). Not patched.
+\end{itemize}
+
+\subsection{What a rerun costs}
+
+From this machine's queue log:
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+what & time \\
+\midrule
+Runs with the predictor computed live (E8), four models & about 6 min each \\
+All real timed runs, one mid-size model & about 2.75 h \\
+Whole pipeline for one mid-size model (traces, baselines, checks, runs, replays) & about 4.7 h \\
+Mixtral, whole pipeline (5.7 h traces, 7.8 h timed runs) & about 15.5 h \\
+OLMoE and DeepSeek-V2-Lite (development models), SSD tier, MoE-Infinity & about 4 h together \\
+\textbf{Everything} (about 17 h of it timed runs) & \textbf{about 34 h} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Traces cannot be copied to another machine: the runs follow a trace token for token, and a different GPU
+or library version can round differently, so traces are recollected there (about 1.4\,h per mid-size
+model, included above). Setup is extra: about 230\,GB of model downloads, two Python environments, and
+MoE-Infinity's on-disk conversions. On a full 16-lane link the timed runs and Mixtral's collection should
+be 30--40\% shorter; that is an estimate from the replay, not a measurement.
+
+\subsection{Making the code independent of the machine (8 December)}
+
+The code that produced the results contained three things specific to the machine: the results
+directory \code{results/4090} written into 27 scripts, the link guard and keep-alive of
+Section~\ref{sec:link}, and job-queue scripts that activated a particular Python environment. For release:
+
+\begin{itemize}\itemsep0.1em
+\item every script reads and writes one results directory given by \code{MOE\_BP\_RESULTS} (default
+  \code{results/run}); the results reported here stay in \code{results/4090};
+\item \code{runtime/linkcheck.py} is reduced to a portable copy-rate check that warns and never stops a
+  run; the keep-alive and the queue-stopping guard are removed from the repository;
+\item \code{eval/make\_jobs.py} now prints every job that was run, including the ones that had been queued
+  by hand (setup measurements, inline checks, MoE-Infinity, SSD tier, report), and takes an optional GPU
+  budget for machines with more than 24\,GB;
+\item one queue script (\code{collect/queue.sh}) without environment-specific lines.
+\end{itemize}
+
+The result files themselves were left as produced and record the paths of the machine they were made on.

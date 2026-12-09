@@ -1,0 +1,13 @@
+\begin{tabular}{lrllllr}
+\toprule
+model & runtime & identical across & reference (unmodified & same & logits & max $|\Delta$logit$|$ \\
+ & configs & configurations & transformers model) & tokens & bit-identical & \\
+\midrule
+OLMoE-1B-7B & 8 & yes & resident on the GPU & yes & yes & 0 \\
+DeepSeek-V2-Lite & 8 & yes & accelerate cpu\_offload & yes & yes & 0 \\
+DeepSeekMoE-16B-chat & 8 & yes & none available & -- & -- & -- \\
+Qwen1.5-MoE-A2.7B-Chat & 8 & yes & accelerate cpu\_offload & yes & yes & 0 \\
+DeepSeek-V2-Lite-Chat & 8 & yes & accelerate cpu\_offload & yes & yes & 0 \\
+Mixtral-8x7B-Instruct & 6 & yes & accelerate cpu\_offload & yes & yes & 0 \\
+\bottomrule
+\end{tabular}

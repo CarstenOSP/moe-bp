@@ -1,0 +1,537 @@
+{
+ "model": "Qwen/Qwen1.5-MoE-A2.7B-Chat",
+ "warm": [],
+ "score": [
+  "fate-prefill"
+ ],
+ "args": {
+  "model": "qwen1.5-moe",
+  "warm": [],
+  "score": [
+   "fate-prefill"
+  ],
+  "name": null,
+  "tag": "",
+  "horizons": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   12,
+   16
+  ],
+  "log2rows": 13,
+  "log2rows_early": 11,
+  "lr": 0.05,
+  "bias_lr": 0.02,
+  "dump": true,
+  "workers": 16,
+  "out": "/home/carsten/moe-bp/predictors/../results/4090"
+ },
+ "horizons": [
+  1,
+  2,
+  3,
+  4,
+  6,
+  8,
+  12,
+  16
+ ],
+ "size": {
+  "tables_mb": 1.06734,
+  "early_mb": 0.101702,
+  "combiner_mb": 0.0528
+ },
+ "us_per_lookup": 2.9379992954406036,
+ "scores": {
+  "tables": {
+   "1": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "2": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "3": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "4": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "6": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "8": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "12": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "16": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   }
+  },
+  "tables_only": {
+   "1": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "2": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "3": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "4": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "6": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "8": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "12": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "16": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   }
+  },
+  "gate": {
+   "1": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "2": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "3": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "4": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "6": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "8": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "12": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   },
+   "16": {
+    "late": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    },
+    "all": {
+     "n": 0,
+     "coverage": 0.0,
+     "acc_k": 0.0,
+     "acc_2k": 0.0,
+     "fate_p75": 0.0,
+     "hobbit_a": 0.0,
+     "hobbit_b": 0.0
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 47.44it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 135.06it/s]Loading weights:  22%|██▏       | 40/179 [00:00<00:01, 115.78it/s]Loading weights:  33%|███▎      | 59/179 [00:00<00:00, 135.64it/s]Loading weights:  41%|████      | 73/179 [00:00<00:00, 120.59it/s]Loading weights:  52%|█████▏    | 93/179 [00:00<00:00, 125.62it/s]Loading weights:  64%|██████▍   | 115/179 [00:00<00:00, 132.92it/s]Loading weights:  77%|███████▋  | 137/179 [00:01<00:00, 137.79it/s]Loading weights:  89%|████████▉ | 159/179 [00:01<00:00, 142.11it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 140.22it/s]
+model=allenai/OLMoE-1B-7B-0924 set=dev-wikitext suite=e4 prompts=6 repeats=2 slots=512/1024 (50.0%) non-expert=0.95 GB expert=12.6 MB
+  rep 0 lru-layer                22.84 tok/s  TPOT   43.77 ms  TTFT   549.4 ms  loading 73.5%  hit 0.696  identical=True trace-mismatch=0
+  rep 0 lru                      22.06 tok/s  TPOT   45.33 ms  TTFT   876.1 ms  loading 73.7%  hit 0.646  identical=True trace-mismatch=0
+  rep 0 fate                     23.66 tok/s  TPOT   42.27 ms  TTFT   847.5 ms  loading 70.7%  hit 0.642  identical=True trace-mismatch=0
+  rep 0 hobbit                   23.78 tok/s  TPOT   42.05 ms  TTFT   777.2 ms  loading 69.7%  hit 0.657  identical=True trace-mismatch=0
+  promoe                 skipped: no dump baselines/mlp
+  rep 0 ours-near                25.30 tok/s  TPOT   39.53 ms  TTFT   832.4 ms  loading 68.9%  hit 0.656  identical=True trace-mismatch=0
+  rep 0 ours                     26.39 tok/s  TPOT   37.90 ms  TTFT   705.3 ms  loading 66.7%  hit 0.707  identical=True trace-mismatch=0
+  rep 0 perfect-far              29.15 tok/s  TPOT   34.31 ms  TTFT   699.9 ms  loading 63.4%  hit 0.707  identical=True trace-mismatch=0
+  promoe-paper           skipped: no dump baselines/mlp
+  rep 0 ours-layer               25.92 tok/s  TPOT   38.58 ms  TTFT   551.7 ms  loading 67.7%  hit 0.724  identical=True trace-mismatch=0
+  rep 1 lru-layer                22.76 tok/s  TPOT   43.94 ms  TTFT   550.9 ms  loading 72.9%  hit 0.696  identical=True trace-mismatch=0
+  rep 1 lru                      22.09 tok/s  TPOT   45.27 ms  TTFT   876.9 ms  loading 73.9%  hit 0.646  identical=True trace-mismatch=0
+  rep 1 fate                     23.61 tok/s  TPOT   42.35 ms  TTFT   847.6 ms  loading 70.5%  hit 0.641  identical=True trace-mismatch=0
+  rep 1 hobbit                   23.81 tok/s  TPOT   41.99 ms  TTFT   777.7 ms  loading 70.3%  hit 0.657  identical=True trace-mismatch=0
+  rep 1 ours-near                25.29 tok/s  TPOT   39.53 ms  TTFT   833.4 ms  loading 68.7%  hit 0.656  identical=True trace-mismatch=0
+  rep 1 ours                     26.43 tok/s  TPOT   37.84 ms  TTFT   705.3 ms  loading 66.9%  hit 0.707  identical=True trace-mismatch=0
+  rep 1 perfect-far              29.16 tok/s  TPOT   34.29 ms  TTFT   699.2 ms  loading 63.7%  hit 0.708  identical=True trace-mismatch=0
+  rep 1 ours-layer               25.92 tok/s  TPOT   38.59 ms  TTFT   552.3 ms  loading 67.6%  hit 0.724  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_OLMoE-1B-7B-0924__dev-wikitext__e4_r500.json

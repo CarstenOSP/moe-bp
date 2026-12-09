@@ -1,0 +1,55 @@
+\section{Where things are and how to rerun them}
+\label{sec:repro}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.55\linewidth}@{}}
+\toprule
+path & content \\
+\midrule
+\code{eval/protocol.md}, \code{protocol.py}, \code{prompts/} & the frozen protocol and the fixed prompt lists \\
+\code{eval/configs.py} & every run configuration (the suites \code{e2}, \code{e3}, \code{e4}, \code{e6}, \code{e8}) \\
+\code{eval/predictor\_freeze.json} & hashes of the predictor sources at the freeze, and the one amendment \\
+\code{runtime/models.py} & model loading with experts in pinned host memory; the DeepSeekMoE-16B rebuild \\
+\code{runtime/engine.py} & caches, eviction policies, transfer queue (shared by real runs and replay) \\
+\code{runtime/offload.py} & the real runtime; the SSD tier \\
+\code{runtime/rt\_predictors.py} & predictors as the runtime calls them: dump, gate inline, tables inline \\
+\code{runtime/run.py} & measured runs \\
+\code{runtime/profile\_compute.py} & per-layer compute times, link rate, overlap factor \\
+\code{runtime/selfcheck.py} & output check against the unmodified transformers model \\
+\code{collect/collect\_traces.py} & trace collection through the runtime \\
+\code{predictors/fastpred.c}, \code{fast.py} & the bounded predictor in C and its trace-level driver \\
+\code{predictors/metrics.py} & accuracy in each paper's definition \\
+\code{baselines/build.py} & ProMoE's MLP, EAP, MoE-Infinity's matching \\
+\code{analysis/sim.py} & replay on a simulated clock (one tier and two tiers) and its self-checks \\
+\code{eval/replay\_matrix.py} & replay sweeps: memory, lookahead, link, compute, fetch count \\
+\code{eval/validate\_replay.py} & real run against replay \\
+\code{eval/e1\_table.py}, \code{anchors.py} & accuracy tables and the published anchors \\
+\code{eval/inline\_check.py} & inline predictions against the offline dump \\
+\code{eval/run\_moe\_infinity.py} & MoE-Infinity as shipped (separate conda environment \code{moeinf}) \\
+\code{eval/ssd\_tier.py} & SSD tier: real validation and two-tier sweep \\
+\code{eval/report.py} & builds every table and figure of this document from the result files \\
+\code{eval/make\_jobs.py}, \code{collect/queue.sh} & the job list for one model, and the queue that runs it one job at a time \\
+\code{results/4090/} & all results reported here; \code{summary.json} holds the numbers of the tables \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sloppy The earlier results in \code{results/} come from the A6000 server and were left untouched.
+\code{results/4090/legacy/} holds the old predictor study and the old replay rerun on this machine's OLMoE
+traces (they reproduce the server's numbers, Section~\ref{sec:checks}).
+
+\sloppy The scripts write to and read from one results directory, set by the environment variable
+\code{MOE\_BP\_RESULTS} (default \code{results/run}, so a rerun on another machine does not overwrite the
+results reported here). With \code{MOE\_BP\_RESULTS=results/4090} the report scripts rebuild every table
+and figure of this document from the stored results without a GPU.
+
+\sloppy A rerun on another machine is four steps, each a list of jobs appended to \code{traces/jobs.txt}
+and run one at a time by \code{collect/queue.sh}, since timing needs the GPU and the CPU to be otherwise
+idle: \code{python eval/make\_jobs.py setup} (link rate and overlap test, once);
+\code{python eval/make\_jobs.py <model>} for each model (collect the traces, build the prediction dumps and
+baselines, profile, check the output, check the inline predictor, run the suites, replay);
+optionally \code{python eval/make\_jobs.py <model> moe-infinity ssd}; and
+\code{python eval/make\_jobs.py report} (\code{eval/e1\_table.py}, \code{eval/anchors.py},
+\code{eval/report.py}). \code{latexmk -pdf \alignonly{alignment\_evaluation}\fullonly{complete\_report}} in \code{docs/} then builds this document.
+The memory budget follows the GPU the code runs on; nothing in the code is specific to the machine of
+Section~\ref{sec:protocol}.

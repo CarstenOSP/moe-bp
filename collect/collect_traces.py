@@ -1,206 +1,157 @@
-"""Collect MoE routing traces.
+"""Collect MoE routing traces through the offloading runtime (plan.md WP-B).
 
-For every token and every MoE layer we record:
-  * full router logits (float16)                       -> offline top-k, margins, entropy
-  * "cross-layer" heuristic predictions: the router input x of layer l pushed
-    through the router weights of layers l+1..l+H (Fate/HOBBIT-style) -> top-2k ids and their logits
-    (with --full-xlayer, also the heuristic's logits for all experts, as xlayer_full)
-  * token id, sequence id, position, phase (0 = prefill, 1 = decode)
+The model runs in runtime/offload.py (experts in pinned host RAM, on-demand loading into GPU slots), so models
+larger than the GPU can be traced on one 24 GB card; its output is bit-identical to the unmodified model.
+Prompts come from eval/protocol.py: `--set NAME` selects a fixed prompt list (chat template, dataset rows,
+input-length rule, output cap).
 
-Decode is a manual greedy loop at batch size 1 so each forward pass == one token
-and the hook bookkeeping is trivial.
+For every token and every MoE layer the trace holds:
+  logits         full router logits (float16)                                              [N, L, E]
+  topk           the experts the model actually used, ascending ids (uint8)               [N, L, k]
+  topk_ranked    the same experts ordered by the router's weight, best first               [N, L, k]
+  xlayer         cross-layer gate (Fate / HOBBIT): the router input of layer l pushed through the routers of
+                 layers l+1..l+H; top-2k ids (int16) and logits (float16)                  [N, L, H, 2k]
+  xlayer_full    the same for all experts, for the first --full-horizon lookaheads         [N, L, Hf, E]
+  token_id, seq_id, pos, phase (0 = prefill, 1 = decode)
+and, with --save-hidden, every layer's router input (float16) in traces/hidden/<name>.f16  [N, L, h]
+(what ProMoE's MLP is trained on). meta records the prompt list, the model revision and the self-check.
+
+Self-check: the stored `topk` comes from the router's own output; the script also counts how often the top-k of
+the stored float16 logits differs from it (ties / rounding) and reports the share.
 """
-import argparse, json, os, time, sys
+import argparse, json, os, sys, time
 import numpy as np
 import torch
-import torch.nn as nn
 
-
-
-def find_routers(model, num_experts):
-    """Return [(layer_idx, module)] for router Linear layers, ordered by layer."""
-    found = []
-    for name, m in model.named_modules():
-        last = name.split(".")[-1]
-        w = getattr(m, "weight", None)
-        is_router = (isinstance(m, nn.Linear) and m.out_features == num_experts and ("gate" in last or "router" in name)) or \
-                    (not isinstance(m, nn.Linear) and w is not None and w.dim() == 2 and w.shape[0] == num_experts and last in ("gate", "router"))
-        if is_router:
-            # pull layer index from the name, e.g. model.layers.3.mlp.gate
-            parts = name.split(".")
-            idx = next(int(p) for p in parts if p.isdigit())
-            found.append((idx, name, m))
-    found.sort(key=lambda t: t[0])
-    return found
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(ROOT, "runtime")); sys.path.insert(0, os.path.join(ROOT, "eval"))
+import models, offload, protocol  # noqa: E402
 
 
 class Recorder:
-    def __init__(self, routers, horizon, topk2, full=False):
-        self.routers = routers          # list of (layer_idx, name, module)
-        self.L = len(routers)
-        self.H = horizon
-        self.topk2 = topk2
-        self.full = full                # also keep the heuristic's logits for every expert
-        self.W = [r[2].weight.detach() for r in routers]  # [E, hidden] each
-        self.reset()
+    def __init__(self, blocks, E, k, H, Hf, save_hidden):
+        self.gates = [b.gate for _, _, b in blocks]
+        self.L, self.E, self.k, self.H, self.Hf, self.save_hidden = len(blocks), E, k, H, Hf, save_hidden
+        self.W = torch.stack([g.weight.detach().float() for g in self.gates])      # [L, E, h]
+        self.handles = [g.register_forward_hook(self.hook(i)) for i, g in enumerate(self.gates)]
+        self.cur = [None] * self.L
+        self.mismatch = 0; self.total = 0
 
-    def reset(self):
-        self.step_logits = [None] * self.L
-        self.step_xlayer = [None] * self.L
-        self.step_xvals = [None] * self.L
-        self.step_xfull = [None] * self.L
-
-    def make_hook(self, li):
-        def hook(mod, inp, out):
-            x = inp[0]
-            x2 = x.reshape(-1, x.shape[-1])
-            E = self.W[li].shape[0]
-            idx = None
-            if isinstance(out, (tuple, list)):          # transformers>=5 routers: (router_logits, weights, indices)
-                floats = [t for t in out if torch.is_tensor(t) and t.is_floating_point() and t.shape[-1] == E]
-                ints = [t for t in out if torch.is_tensor(t) and not t.is_floating_point()]
-                logits = floats[0].reshape(-1, E) if floats else x2.float() @ self.W[li].float().T
-                idx = ints[0].reshape(-1, ints[0].shape[-1]) if ints else None
-            elif torch.is_tensor(out) and out.shape[-1] == E:   # nn.Linear gate (transformers 4.x)
-                logits = out.reshape(-1, E)
-            else:                                        # unknown gate: recompute from its weight
-                logits = x2.float() @ self.W[li].float().T
-            self.step_logits[li] = logits.detach().to(torch.float16).cpu()
-            if not getattr(self, "_checked", False) and idx is not None:
-                # offline top-k of the stored logits must equal the experts the model actually used
-                mine = logits.float().topk(idx.shape[-1], dim=-1).indices
-                assert torch.equal(mine.sort(-1).values, idx.to(mine.device).sort(-1).values), "stored logits do not reproduce the router's expert choice"
-                self._checked = True
-            xl = torch.full((x2.shape[0], self.H, self.topk2), -1, dtype=torch.int16)
-            xv = torch.full((x2.shape[0], self.H, self.topk2), float("-inf"), dtype=torch.float16)
-            xf = torch.full((x2.shape[0], self.H, E), float("-inf"), dtype=torch.float16) if self.full else None
-            for d in range(1, self.H + 1):
-                if li + d < self.L:
-                    lg = x2.float() @ self.W[li + d].float().T
-                    top = lg.topk(self.topk2, dim=-1)
-                    xl[:, d - 1, :] = top.indices.to(torch.int16).cpu()
-                    xv[:, d - 1, :] = top.values.to(torch.float16).cpu()
-                    if self.full:
-                        xf[:, d - 1, :] = lg.to(torch.float16).cpu()
-            self.step_xlayer[li] = xl
-            self.step_xvals[li] = xv
-            self.step_xfull[li] = xf
-        return hook
-
-    def attach(self):
-        self.handles = [r[2].register_forward_hook(self.make_hook(i)) for i, r in enumerate(self.routers)]
+    def hook(self, li):
+        def fn(mod, inp, out):
+            x = inp[0]; x2 = x.reshape(-1, x.shape[-1])
+            logits, w, idx = out
+            logits = logits.reshape(-1, self.E).float(); idx = idx.reshape(-1, idx.shape[-1])
+            ranked = offload.rank_experts(idx, w.reshape(idx.shape))
+            hi = min(self.H, self.L - 1 - li)
+            xl = offload.cross_logits(x2, self.W[li + 1:li + 1 + hi]) if hi > 0 else None
+            self.cur[li] = (logits, idx.sort(-1).values, xl, x2 if self.save_hidden else None, ranked)
+        return fn
 
     def pop(self):
-        """Return (logits [T,L,E], xlayer ids [T,L,H,2k], xlayer logits [T,L,H,2k], full xlayer logits [T,L,H,E] or None)
-        for the last forward and clear."""
-        lg = torch.stack(self.step_logits, dim=1)
-        xl = torch.stack(self.step_xlayer, dim=1)
-        xv = torch.stack(self.step_xvals, dim=1)
-        xf = torch.stack(self.step_xfull, dim=1) if self.full else None
-        self.reset()
-        return lg, xl, xv, xf
-
-
-def load_prompts(workload, n, tok, max_prompt_tokens):
-    """Return list of prompt strings, read straight from the datasets' parquet files
-    (the `datasets` library is broken under Python 3.14 pickling)."""
-    import pandas as pd
-    from huggingface_hub import hf_hub_download
-    files = {
-        "wikitext": ("Salesforce/wikitext", "wikitext-103-raw-v1/test-00000-of-00001.parquet"),
-        "gsm8k": ("openai/gsm8k", "main/test-00000-of-00001.parquet"),
-        "humaneval": ("openai/openai_humaneval", "openai_humaneval/test-00000-of-00001.parquet"),
-    }
-    repo, fn = files[workload]
-    path = hf_hub_download(repo, fn, repo_type="dataset")
-    df = pd.read_parquet(path)
-    prompts = []
-    if workload == "wikitext":
-        for t in df["text"]:
-            t = t.strip()
-            if len(t) > 600 and not t.startswith("="):
-                prompts.append(t)
-            if len(prompts) >= n: break
-    elif workload == "gsm8k":
-        prompts = ["Question: " + q.strip() + "\nAnswer: Let's think step by step." for q in df["question"][:n]]
-    elif workload == "humaneval":
-        prompts = list(df["prompt"][:n])
-    out = []
-    for p in prompts[:n]:
-        ids = tok(p, return_tensors="pt").input_ids[0]
-        if ids.numel() > max_prompt_tokens:
-            ids = ids[:max_prompt_tokens]
-            p = tok.decode(ids, skip_special_tokens=True)
-        out.append(p)
-    return out
+        L, E, k, H, Hf = self.L, self.E, self.k, self.H, self.Hf
+        n = self.cur[0][0].shape[0]; dev = self.cur[0][0].device
+        lg = torch.stack([c[0] for c in self.cur], 1)                              # [n, L, E]
+        tk = torch.stack([c[1] for c in self.cur], 1)                              # [n, L, k]
+        rk = torch.stack([c[4] for c in self.cur], 1)
+        mine = lg.half().float().topk(k, -1).indices.sort(-1).values
+        self.mismatch += int((mine != tk).any(-1).sum()); self.total += n * L
+        xi = torch.full((n, L, H, 2 * k), -1, dtype=torch.int16, device=dev)
+        xv = torch.full((n, L, H, 2 * k), float("-inf"), dtype=torch.float16, device=dev)
+        xf = torch.full((n, L, Hf, E), float("-inf"), dtype=torch.float16, device=dev)
+        for li, c in enumerate(self.cur):
+            if c[2] is None: continue
+            hi = c[2].shape[1]
+            top = c[2].topk(min(2 * k, E), -1)
+            xi[:, li, :hi, :top.indices.shape[-1]] = top.indices.to(torch.int16); xv[:, li, :hi, :top.indices.shape[-1]] = top.values.to(torch.float16)
+            f = min(hi, Hf); xf[:, li, :f] = c[2][:, :f].to(torch.float16)
+        hid = torch.stack([c[3] for c in self.cur], 1).to(torch.float16).cpu().numpy() if self.save_hidden else None
+        self.cur = [None] * L
+        return lg.to(torch.float16).cpu().numpy(), tk.to(torch.uint8).cpu().numpy(), xi.cpu().numpy(), xv.cpu().numpy(), xf.cpu().numpy(), hid, rk.to(torch.uint8).cpu().numpy()
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="allenai/OLMoE-1B-7B-0924")
-    ap.add_argument("--workload", default="wikitext", choices=["wikitext", "gsm8k", "humaneval"])
-    ap.add_argument("--n-prompts", type=int, default=40)
-    ap.add_argument("--decode-tokens", type=int, default=128)
-    ap.add_argument("--max-prompt-tokens", type=int, default=256)
-    ap.add_argument("--horizon", type=int, default=8)
+    ap.add_argument("--model", default="olmoe", help="a name from eval/protocol.py MODELS, or a Hugging Face id")
+    ap.add_argument("--set", default="dev-wikitext", help="prompt set from eval/protocol.py")
+    ap.add_argument("--horizon", type=int, default=16, help="cross-layer lookaheads stored as top-2k")
+    ap.add_argument("--full-horizon", type=int, default=8, help="cross-layer lookaheads stored for all experts")
+    ap.add_argument("--save-hidden", action="store_true", help="also store every layer's router input (training split)")
+    ap.add_argument("--limit", type=int, default=None, help="only the first N prompts (smoke test)")
+    ap.add_argument("--prefetch", type=int, default=0, help="prefetch with the cross-layer gate through the next P routers while collecting "
+                    "(faster on models that do not fit; the trace is the same, the runtime's output does not depend on the cache or the prefetcher)")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--out", default=None)
-    ap.add_argument("--full-xlayer", action="store_true",
-                    help="also store the heuristic's logits for all experts (xlayer_full [N, L, H, E]); files grow ~3x")
     args = ap.parse_args()
 
-    from transformers import AutoModelForCausalLM, AutoTokenizer, AutoConfig
-    cfg = AutoConfig.from_pretrained(args.model)
-    E = getattr(cfg, "num_experts", None) or getattr(cfg, "num_local_experts", None) or getattr(cfg, "n_routed_experts")
-    K = getattr(cfg, "num_experts_per_tok", None) or getattr(cfg, "num_experts_per_token")
-    tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16).to(args.device).eval()
-    routers = find_routers(model, E)
-    print(f"model={args.model} experts={E} topk={K} moe_layers={len(routers)} first={routers[0][1]}")
-    rec = Recorder(routers, args.horizon, 2 * K, full=args.full_xlayer)
-    rec.attach()
-
-    prompts = load_prompts(args.workload, args.n_prompts, tok, args.max_prompt_tokens)
-    print(f"workload={args.workload} prompts={len(prompts)}")
-
-    all_logits, all_xl, all_xv, all_xf, tok_ids, seq_ids, pos_ids, phases = [], [], [], [], [], [], [], []
-    t0 = time.time()
-    with torch.no_grad():
-        for si, p in enumerate(prompts):
-            ids = tok(p, return_tensors="pt").input_ids.to(args.device)
-            out = model(input_ids=ids, use_cache=True)
-            lg, xl, xv, xf = rec.pop()
-            T = ids.shape[1]
-            all_logits.append(lg); all_xl.append(xl); all_xv.append(xv); all_xf.append(xf)
-            tok_ids.append(ids[0].cpu()); seq_ids.append(torch.full((T,), si)); pos_ids.append(torch.arange(T)); phases.append(torch.zeros(T, dtype=torch.int8))
-            past = out.past_key_values
-            nxt = out.logits[:, -1].argmax(-1)
-            for t in range(args.decode_tokens):
-                out = model(input_ids=nxt[:, None], past_key_values=past, use_cache=True)
-                lg, xl, xv, xf = rec.pop()
-                all_logits.append(lg); all_xl.append(xl); all_xv.append(xv); all_xf.append(xf)
-                tok_ids.append(nxt.cpu()); seq_ids.append(torch.tensor([si])); pos_ids.append(torch.tensor([T + t])); phases.append(torch.ones(1, dtype=torch.int8))
-                past = out.past_key_values
-                nxt = out.logits[:, -1].argmax(-1)
-                if nxt.item() == tok.eos_token_id:
-                    break
-            if si % 5 == 0:
-                n = sum(x.shape[0] for x in all_logits)
-                print(f"  seq {si}/{len(prompts)} tokens={n} elapsed={time.time()-t0:.0f}s", flush=True)
-
-    logits = torch.cat(all_logits).numpy()
-    xlayer = torch.cat(all_xl).numpy()
-    xlayer_logits = torch.cat(all_xv).numpy()
-    meta = dict(model=args.model, workload=args.workload, num_experts=int(E), topk=int(K), num_moe_layers=len(routers),
-                horizon=args.horizon, n_prompts=len(prompts), decode_tokens=args.decode_tokens,
-                router_names=[r[1] for r in routers], n_tokens=int(logits.shape[0]), full_xlayer=bool(args.full_xlayer))
-    extra = dict(xlayer_full=torch.cat(all_xf).numpy()) if args.full_xlayer else {}
-    out_path = args.out or f"traces/{args.model.split('/')[-1]}__{args.workload}.npz"
+    spec = protocol.MODELS.get(args.model) or protocol.BY_ID[args.model]
+    name = args.model if args.model in protocol.MODELS else spec["name"]
+    if not protocol.records(args.set, name):
+        print(f"set {args.set} is not collected for {name} (eval/protocol.py SCALE)"); return
+    model, tok, info = models.load(spec["id"], args.device)
+    rt = offload.Runtime(model, tok, info, args.device)
+    pred = None
+    if args.prefetch:
+        from rt_predictors import GateInline
+        pred = GateInline(rt, p=args.prefetch)
+    rt.configure(caps="max", nchunks=3 if pred else 1, predictor=pred)
+    E, k, L = info["E"], info["k"], len(info["blocks"])
+    rec = Recorder(info["blocks"], E, k, args.horizon, args.full_horizon, args.save_hidden)
+    recs = protocol.records(args.set, name)[:args.limit]
+    gc = model.generation_config.eos_token_id
+    eos_ids = set(gc if isinstance(gc, (list, tuple)) else [gc]) | {tok.eos_token_id}
+    eos_ids.discard(None)
+    short = spec["id"].split("/")[-1]
+    out_path = args.out or os.path.join(ROOT, "traces", f"{short}__{args.set}.npz")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    np.savez_compressed(out_path, logits=logits, xlayer=xlayer, xlayer_logits=xlayer_logits,
-                        token_id=torch.cat(tok_ids).numpy().astype(np.int32), seq_id=torch.cat(seq_ids).numpy().astype(np.int32),
-                        pos=torch.cat(pos_ids).numpy().astype(np.int32), phase=torch.cat(phases).numpy(), meta=json.dumps(meta), **extra)
-    print(f"saved {out_path} tokens={logits.shape[0]} layers={logits.shape[1]} experts={logits.shape[2]} in {time.time()-t0:.0f}s")
+    hid_path = os.path.join(ROOT, "traces", "hidden", f"{short}__{args.set}.f16")
+    if args.save_hidden:
+        os.makedirs(os.path.dirname(hid_path), exist_ok=True); hf = open(hid_path, "wb")
+    print(f"model={spec['id']} experts={E} topk={k} moe_layers={L} expert={info['expert_bytes'] / 1e6:.1f} MB slots={rt.max_slots} ({rt.max_slots / (L * E):.0%} of experts) "
+          f"non-expert={rt.non_expert_gb:.2f} GB set={args.set} prompts={len(recs)}", flush=True)
+
+    A = dict(logits=[], topk=[], topk_ranked=[], xlayer=[], xlayer_logits=[], xlayer_full=[], token_id=[], seq_id=[], pos=[], phase=[])
+    seqs = []
+    t0 = time.time(); ntok = 0
+    with torch.no_grad():
+        for si, r in enumerate(recs):
+            ids, n_content = protocol.build(tok, r, spec["chat"])
+            x = torch.tensor([ids], device=args.device)
+            with rt.cv: rt.eng.new_sequence()
+            rt.dec_i = -1
+            steps = []                                   # (token ids fed, phase)
+            out = model(input_ids=x, use_cache=True)
+            steps.append((ids, 0)); parts = [rec.pop()]
+            past = out.past_key_values; nxt = out.logits[:, -1].argmax(-1); gen = [nxt.item()]
+            while len(gen) < r["out"] and not (r["eos"] and gen[-1] in eos_ids):
+                out = model(input_ids=nxt[:, None], past_key_values=past, use_cache=True)
+                steps.append(([gen[-1]], 1)); parts.append(rec.pop())
+                past = out.past_key_values; nxt = out.logits[:, -1].argmax(-1); gen.append(nxt.item())
+            T = len(ids); nd = len(steps) - 1
+            for key, j in (("logits", 0), ("topk", 1), ("topk_ranked", 6), ("xlayer", 2), ("xlayer_logits", 3), ("xlayer_full", 4)):
+                A[key].append(np.concatenate([p[j] for p in parts]))
+            if args.save_hidden:
+                for p in parts: hf.write(p[5].tobytes())
+            A["token_id"].append(np.array(ids + gen[:nd], dtype=np.int32)); A["seq_id"].append(np.full(T + nd, si, dtype=np.int32))
+            A["pos"].append(np.arange(T + nd, dtype=np.int32)); A["phase"].append(np.array([0] * T + [1] * nd, dtype=np.int8))
+            seqs.append(dict(r, n_prompt=T, n_content=n_content, n_decode=nd, generated=gen))
+            ntok += T + nd
+            if si % 10 == 0 or si == len(recs) - 1:
+                el = time.time() - t0
+                print(f"  seq {si + 1}/{len(recs)} tokens={ntok} elapsed={el:.0f}s ({ntok / el:.1f} tok/s) hit={rt.eng.stats()['hit_rate']:.2f}", flush=True)
+    if args.save_hidden: hf.close()
+    arrays = {key: np.concatenate(v) for key, v in A.items()}
+    from huggingface_hub import model_info
+    try: rev = model_info(spec["id"]).sha
+    except Exception: rev = None
+    meta = dict(model=spec["id"], revision=rev, workload=args.set, set=args.set, num_experts=int(E), topk=int(k), num_moe_layers=L, horizon=args.horizon,
+                full_horizon=args.full_horizon, n_prompts=len(recs), n_tokens=int(ntok), full_xlayer=True, hidden=args.save_hidden, hidden_size=info["h"],
+                router_names=[b[1] + ".gate" for b in info["blocks"]], expert_bytes=info["expert_bytes"], chat=spec["chat"],
+                logit_topk_mismatch=rec.mismatch / max(rec.total, 1), seqs=seqs, torch=torch.__version__, collect_s=time.time() - t0)
+    np.savez_compressed(out_path, meta=json.dumps(meta), **arrays)
+    print(f"saved {out_path} tokens={ntok} (decode {int(arrays['phase'].sum())}) in {time.time() - t0:.0f}s; "
+          f"self-check: float16-logit top-k differs from the router's choice on {rec.mismatch}/{rec.total} lookups ({meta['logit_topk_mismatch']:.2e})")
+    rt.close()
 
 
 if __name__ == "__main__":

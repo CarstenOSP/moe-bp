@@ -1,0 +1,10 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 46.75it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 133.09it/s]Loading weights:  22%|██▏       | 40/179 [00:00<00:01, 110.61it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 117.14it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 123.03it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 130.20it/s]Loading weights:  70%|███████   | 126/179 [00:01<00:00, 134.31it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 138.18it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 141.17it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 137.49it/s]
+model=allenai/OLMoE-1B-7B-0924 experts=64 topk=8 moe_layers=16 expert=12.6 MB slots=1024 (100% of experts) non-expert=0.95 GB set=dev-gsm8k prompts=60
+  seq 1/60 tokens=234 elapsed=4s (64.7 tok/s) hit=0.95
+  seq 11/60 tokens=2513 elapsed=26s (96.6 tok/s) hit=1.00
+  seq 21/60 tokens=4794 elapsed=48s (99.1 tok/s) hit=1.00
+  seq 31/60 tokens=6992 elapsed=71s (98.6 tok/s) hit=1.00
+  seq 41/60 tokens=9160 elapsed=94s (97.7 tok/s) hit=1.00
+  seq 51/60 tokens=11530 elapsed=116s (99.1 tok/s) hit=1.00
+  seq 60/60 tokens=13617 elapsed=137s (99.5 tok/s) hit=1.00
+saved /home/carsten/moe-bp/collect/../traces/OLMoE-1B-7B-0924__dev-gsm8k.npz tokens=13617 (decode 9540) in 147s; self-check: float16-logit top-k differs from the router's choice on 0/217872 lookups (0.00e+00)

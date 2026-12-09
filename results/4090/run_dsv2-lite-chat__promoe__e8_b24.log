@@ -1,0 +1,19 @@
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Loading weights:   0%|          | 0/351 [00:00<?, ?it/s]Loading weights:   4%|▍         | 15/351 [00:00<00:02, 115.83it/s]Loading weights:   8%|▊         | 28/351 [00:00<00:02, 111.99it/s]Loading weights:  12%|█▏        | 41/351 [00:00<00:02, 114.80it/s]Loading weights:  15%|█▌        | 54/351 [00:00<00:02, 119.05it/s]Loading weights:  23%|██▎       | 79/351 [00:00<00:01, 156.42it/s]Loading weights:  27%|██▋       | 95/351 [00:00<00:02, 127.35it/s]Loading weights:  34%|███▎      | 118/351 [00:00<00:01, 148.69it/s]Loading weights:  38%|███▊      | 134/351 [00:01<00:01, 127.46it/s]Loading weights:  45%|████▍     | 157/351 [00:01<00:01, 147.17it/s]Loading weights:  49%|████▉     | 173/351 [00:01<00:01, 126.59it/s]Loading weights:  56%|█████▌    | 196/351 [00:01<00:01, 145.85it/s]Loading weights:  60%|██████    | 212/351 [00:01<00:01, 126.40it/s]Loading weights:  67%|██████▋   | 235/351 [00:01<00:00, 146.30it/s]Loading weights:  72%|███████▏  | 251/351 [00:01<00:00, 126.98it/s]Loading weights:  78%|███████▊  | 274/351 [00:02<00:00, 145.57it/s]Loading weights:  83%|████████▎ | 290/351 [00:02<00:00, 127.45it/s]Loading weights:  89%|████████▉ | 313/351 [00:02<00:00, 145.77it/s]Loading weights:  94%|█████████▎| 329/351 [00:02<00:00, 126.04it/s]Loading weights: 100%|██████████| 351/351 [00:02<00:00, 136.62it/s]
+model=deepseek-ai/DeepSeek-V2-Lite-Chat set=promoe suite=e8 prompts=6 repeats=3 slots=1169/1664 (70.3%) non-expert=2.71 GB expert=17.3 MB
+  rep 0 lru                      20.86 tok/s  TPOT   47.95 ms  TTFT  1067.0 ms  loading 61.5%  hit 0.775  identical=True trace-mismatch=0
+  rep 0 gate-dump                22.75 tok/s  TPOT   43.96 ms  TTFT  1019.3 ms  loading 55.9%  hit 0.777  identical=True trace-mismatch=0
+  rep 0 gate-inline              22.29 tok/s  TPOT   44.87 ms  TTFT  1019.1 ms  loading 52.4%  hit 0.777  identical=True trace-mismatch=0
+  rep 0 ours-dump                22.41 tok/s  TPOT   44.62 ms  TTFT   787.7 ms  loading 55.4%  hit 0.814  identical=True trace-mismatch=0
+  rep 0 ours-inline              21.15 tok/s  TPOT   47.28 ms  TTFT  1042.7 ms  loading 47.0%  hit 0.795  identical=True trace-mismatch=0
+  rep 1 lru                      20.81 tok/s  TPOT   48.05 ms  TTFT  1067.1 ms  loading 61.7%  hit 0.775  identical=True trace-mismatch=0
+  rep 1 gate-dump                22.69 tok/s  TPOT   44.07 ms  TTFT  1019.5 ms  loading 55.8%  hit 0.777  identical=True trace-mismatch=0
+  rep 1 gate-inline              22.25 tok/s  TPOT   44.94 ms  TTFT  1019.2 ms  loading 52.3%  hit 0.777  identical=True trace-mismatch=0
+  rep 1 ours-dump                22.52 tok/s  TPOT   44.41 ms  TTFT   787.1 ms  loading 55.4%  hit 0.814  identical=True trace-mismatch=0
+  rep 1 ours-inline              21.16 tok/s  TPOT   47.25 ms  TTFT  1042.4 ms  loading 46.8%  hit 0.795  identical=True trace-mismatch=0
+  rep 2 lru                      20.81 tok/s  TPOT   48.05 ms  TTFT  1067.2 ms  loading 61.6%  hit 0.775  identical=True trace-mismatch=0
+  rep 2 gate-dump                22.67 tok/s  TPOT   44.10 ms  TTFT  1019.3 ms  loading 55.8%  hit 0.777  identical=True trace-mismatch=0
+  rep 2 gate-inline              22.36 tok/s  TPOT   44.72 ms  TTFT  1019.0 ms  loading 52.3%  hit 0.777  identical=True trace-mismatch=0
+  rep 2 ours-dump                22.45 tok/s  TPOT   44.55 ms  TTFT   788.9 ms  loading 55.4%  hit 0.814  identical=True trace-mismatch=0
+  rep 2 ours-inline              21.22 tok/s  TPOT   47.13 ms  TTFT  1042.3 ms  loading 46.9%  hit 0.795  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_DeepSeek-V2-Lite-Chat__promoe__e8_b24.json

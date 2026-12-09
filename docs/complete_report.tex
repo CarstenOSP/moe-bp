@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tab}[1]{\IfFileExists{tables/#1.tex}{\input{tables/#1}}{\emph{(table \detokenize{#1} not generated yet)}\par}}
+\newcommand{\wtab}[1]{\IfFileExists{tables/#1.tex}{\resizebox{\linewidth}{!}{\input{tables/#1}}}{\emph{(table \detokenize{#1} not generated yet)}\par}}
+\newcommand{\fig}[2]{\IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{figures/#1.pdf}}{\emph{(figure \detokenize{#1} not generated yet)}\par}}
+% text that only one of the two documents built from docs/sections/ shows
+\newcommand{\fullonly}[1]{#1}
+\newcommand{\alignonly}[1]{}
+\emergencystretch=3em
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{Predicting expert routing to prefetch MoE weights:\\ the complete record of the \code{moe-bp} project}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+\tableofcontents
+\newpage
+
+\input{sections/full_intro}
+\input{sections/background}
+\input{sections/full_predictor}
+\input{sections/full_early_replay}
+\input{sections/protocol}
+\input{sections/system}
+\input{sections/checks}
+\input{sections/results}
+\input{sections/full_exploration}
+\input{sections/full_log}
+\input{sections/conclusions}
+\input{sections/repro}
+
+\end{document}

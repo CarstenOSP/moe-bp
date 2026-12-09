@@ -1,0 +1,162 @@
+[
+{
+"dataset": "sharegpt",
+"index": 60,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 61,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 62,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 63,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 64,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 65,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 66,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 67,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 68,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 69,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 100,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 101,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 102,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 103,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 104,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 105,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 106,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 107,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 108,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 109,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+}
+]

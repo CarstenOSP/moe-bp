@@ -1,0 +1,9 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2871.01it/s]
+deepseek-moe-16b-chat: compute 16.41 ms/token = sum of per-layer times (pre 9.52 + experts 6.89; 0.043 ms per expert)
+  unprofiled run: 57.65 ms/token of which 41.65 ms stalled -> compute 16.00; ratio profiled sum / unprofiled = 1.026
+  link busy (perfect prefetch): compute 19.86 ms/token (1.210x), link 12.0 GB/s vs 12.0 GB/s idle
+  prefill fit: mean abs error 2.6%; n=24: 152 ms, n=40: 168 ms, n=72: 192 ms, n=136: 199 ms, n=264: 205 ms, n=520: 212 ms

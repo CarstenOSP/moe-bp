@@ -1,0 +1,13 @@
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|▏         | 5/387 [00:00<00:10, 37.34it/s]Loading weights:   5%|▌         | 21/387 [00:00<00:04, 87.84it/s]Loading weights:  10%|▉         | 37/387 [00:00<00:03, 115.17it/s]Loading weights:  18%|█▊        | 68/387 [00:00<00:01, 175.36it/s]Loading weights:  22%|██▏       | 86/387 [00:00<00:02, 144.54it/s]Loading weights:  30%|██▉       | 116/387 [00:00<00:01, 182.08it/s]Loading weights:  35%|███▌      | 136/387 [00:00<00:01, 156.53it/s]Loading weights:  42%|████▏     | 164/387 [00:01<00:01, 182.53it/s]Loading weights:  48%|████▊     | 184/387 [00:01<00:01, 158.97it/s]Loading weights:  55%|█████▍    | 212/387 [00:01<00:00, 184.06it/s]Loading weights:  60%|█████▉    | 232/387 [00:01<00:00, 161.49it/s]Loading weights:  67%|██████▋   | 260/387 [00:01<00:00, 186.84it/s]Loading weights:  73%|███████▎  | 281/387 [00:01<00:00, 165.59it/s]Loading weights:  80%|███████▉  | 308/387 [00:01<00:00, 187.11it/s]Loading weights:  85%|████████▌ | 329/387 [00:02<00:00, 165.59it/s]Loading weights:  92%|█████████▏| 356/387 [00:02<00:00, 185.31it/s]Loading weights:  97%|█████████▋| 376/387 [00:02<00:00, 164.06it/s]Loading weights: 100%|██████████| 387/387 [00:02<00:00, 168.34it/s]
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat experts=60 topk=4 moe_layers=24 expert=17.3 MB slots=1072 (74% of experts) non-expert=3.72 GB set=fate-prefill prompts=90
+  seq 1/90 tokens=147 elapsed=3s (52.8 tok/s) hit=0.02
+  seq 11/90 tokens=1745 elapsed=25s (69.9 tok/s) hit=0.00
+  seq 21/90 tokens=4751 elapsed=47s (100.6 tok/s) hit=0.00
+  seq 31/90 tokens=9677 elapsed=70s (138.6 tok/s) hit=0.00
+  seq 41/90 tokens=11275 elapsed=92s (122.7 tok/s) hit=0.00
+  seq 51/90 tokens=14281 elapsed=114s (125.2 tok/s) hit=0.00
+  seq 61/90 tokens=19207 elapsed=137s (140.6 tok/s) hit=0.00
+  seq 71/90 tokens=20805 elapsed=159s (131.2 tok/s) hit=0.00
+  seq 81/90 tokens=23811 elapsed=181s (131.7 tok/s) hit=0.00
+  seq 90/90 tokens=28590 elapsed=201s (142.2 tok/s) hit=0.00
+saved /home/carsten/moe-bp/collect/../traces/Qwen1.5-MoE-A2.7B-Chat__fate-prefill.npz tokens=28590 (decode 0) in 241s; self-check: float16-logit top-k differs from the router's choice on 0/686160 lookups (0.00e+00)

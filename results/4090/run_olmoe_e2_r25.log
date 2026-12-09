@@ -1,0 +1,23 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   7%|▋         | 12/179 [00:00<00:01, 119.85it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 127.53it/s]Loading weights:  22%|██▏       | 39/179 [00:00<00:01, 107.18it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:00, 119.61it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 128.03it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 134.47it/s]Loading weights:  70%|███████   | 126/179 [00:00<00:00, 139.43it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 143.20it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 146.57it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 143.39it/s]
+model=allenai/OLMoE-1B-7B-0924 set=dev-gsm8k suite=e2 prompts=8 repeats=2 slots=256/1024 (25.0%) non-expert=0.95 GB expert=12.6 MB
+  rep 0 on-demand                 7.03 tok/s  TPOT  142.16 ms  TTFT  1001.4 ms  loading 89.5%  hit 0.000  identical=True trace-mismatch=0
+  rep 0 lru-layer                15.68 tok/s  TPOT   63.76 ms  TTFT   769.5 ms  loading 81.0%  hit 0.556  identical=True trace-mismatch=0
+  rep 0 lru                      14.90 tok/s  TPOT   67.12 ms  TTFT   981.1 ms  loading 82.0%  hit 0.512  identical=True trace-mismatch=0
+  eap                    skipped: no dump baselines/eap
+  moe-inf                skipped: no dump baselines/moe_infinity
+  rep 0 fate                     16.28 tok/s  TPOT   61.41 ms  TTFT   964.5 ms  loading 79.4%  hit 0.517  identical=True trace-mismatch=0
+  rep 0 hobbit                   16.09 tok/s  TPOT   62.16 ms  TTFT   929.7 ms  loading 79.4%  hit 0.522  identical=True trace-mismatch=0
+  promoe                 skipped: no dump baselines/mlp
+  promoe-stride          skipped: no dump baselines/mlp
+  rep 0 ours-near                16.68 tok/s  TPOT   59.94 ms  TTFT   950.6 ms  loading 79.1%  hit 0.519  identical=True trace-mismatch=0
+  rep 0 ours                     16.91 tok/s  TPOT   59.14 ms  TTFT   893.2 ms  loading 78.3%  hit 0.550  identical=True trace-mismatch=0
+Traceback (most recent call last):
+  File "/home/carsten/moe-bp/runtime/run.py", line 143, in <module>
+    main()
+  File "/home/carsten/moe-bp/runtime/run.py", line 114, in main
+    rt.configure(caps=c["caps"], policy=c["policy"], nchunks=c["nchunks"], clear_stale=c["clear_stale"], fixed=c.get("fixed", ()), predictor=pred, reorder=c["reorder"])
+  File "/home/carsten/moe-bp/runtime/../runtime/offload.py", line 76, in configure
+    if self.eng is not None:                     # drop queued requests and let the chunk in flight land
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+terminate called without an active exception

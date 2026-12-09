@@ -1,0 +1,18 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2812.77it/s]
+model=deepseek-ai/deepseek-moe-16b-chat experts=64 topk=6 moe_layers=27 expert=17.3 MB slots=1146 (66% of experts) non-expert=2.94 GB set=promoe prompts=100
+  seq 1/100 tokens=149 elapsed=9s (15.9 tok/s) hit=0.76
+  seq 11/100 tokens=2587 elapsed=94s (27.7 tok/s) hit=0.77
+  seq 21/100 tokens=4860 elapsed=171s (28.4 tok/s) hit=0.78
+  seq 31/100 tokens=6943 elapsed=246s (28.2 tok/s) hit=0.79
+  seq 41/100 tokens=8776 elapsed=329s (26.7 tok/s) hit=0.79
+  seq 51/100 tokens=10571 elapsed=412s (25.6 tok/s) hit=0.79
+  seq 61/100 tokens=11899 elapsed=483s (24.7 tok/s) hit=0.79
+  seq 71/100 tokens=13412 elapsed=561s (23.9 tok/s) hit=0.79
+  seq 81/100 tokens=14876 elapsed=637s (23.3 tok/s) hit=0.79
+  seq 91/100 tokens=16161 elapsed=705s (22.9 tok/s) hit=0.79
+  seq 100/100 tokens=17418 elapsed=768s (22.7 tok/s) hit=0.79
+saved /home/carsten/moe-bp/collect/../traces/deepseek-moe-16b-chat__promoe.npz tokens=17418 (decode 11674) in 790s; self-check: float16-logit top-k differs from the router's choice on 1539/470286 lookups (3.27e-03)

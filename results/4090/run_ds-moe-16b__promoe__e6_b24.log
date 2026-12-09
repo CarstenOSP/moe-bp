@@ -1,0 +1,34 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2831.92it/s]
+model=deepseek-ai/deepseek-moe-16b-chat set=promoe suite=e6 prompts=6 repeats=3 slots=1146/1728 (66.3%) non-expert=2.94 GB expert=17.3 MB
+  rep 0 cache only               17.48 tok/s  TPOT   57.22 ms  TTFT  1259.6 ms  loading 73.1%  hit 0.744  identical=True trace-mismatch=0
+  rep 0 + gate (d=1)             17.71 tok/s  TPOT   56.47 ms  TTFT  1202.1 ms  loading 71.1%  hit 0.741  identical=True trace-mismatch=0
+  rep 0 + tables (d=1)           18.14 tok/s  TPOT   55.12 ms  TTFT  1181.0 ms  loading 70.3%  hit 0.747  identical=True trace-mismatch=0
+  rep 0 + far horizon (d=1,8)    17.51 tok/s  TPOT   57.13 ms  TTFT  1016.1 ms  loading 70.3%  hit 0.782  identical=True trace-mismatch=0
+  rep 0 + chunked transfers      17.93 tok/s  TPOT   55.77 ms  TTFT  1023.0 ms  loading 69.9%  hit 0.777  identical=True trace-mismatch=0
+  rep 0 + early preemption       18.65 tok/s  TPOT   53.62 ms  TTFT   961.7 ms  loading 68.4%  hit 0.785  identical=True trace-mismatch=0
+  rep 0 + reordered execution    19.43 tok/s  TPOT   51.45 ms  TTFT   942.8 ms  loading 66.8%  hit 0.770  identical=True trace-mismatch=0
+  rep 0 gate + all mechanisms    19.65 tok/s  TPOT   50.89 ms  TTFT  1149.5 ms  loading 66.6%  hit 0.746  identical=True trace-mismatch=0
+  rep 0 cache + all mechanisms   18.22 tok/s  TPOT   54.87 ms  TTFT  1194.9 ms  loading 71.3%  hit 0.744  identical=True trace-mismatch=0
+  rep 1 cache only               17.39 tok/s  TPOT   57.49 ms  TTFT  1258.9 ms  loading 73.1%  hit 0.744  identical=True trace-mismatch=0
+  rep 1 + gate (d=1)             17.72 tok/s  TPOT   56.42 ms  TTFT  1201.8 ms  loading 71.2%  hit 0.741  identical=True trace-mismatch=0
+  rep 1 + tables (d=1)           18.15 tok/s  TPOT   55.09 ms  TTFT  1180.9 ms  loading 70.2%  hit 0.747  identical=True trace-mismatch=0
+  rep 1 + far horizon (d=1,8)    17.53 tok/s  TPOT   57.04 ms  TTFT  1016.2 ms  loading 70.9%  hit 0.782  identical=True trace-mismatch=0
+  rep 1 + chunked transfers      17.95 tok/s  TPOT   55.72 ms  TTFT  1023.3 ms  loading 70.2%  hit 0.776  identical=True trace-mismatch=0
+  rep 1 + early preemption       18.63 tok/s  TPOT   53.67 ms  TTFT   961.9 ms  loading 68.4%  hit 0.785  identical=True trace-mismatch=0
+  rep 1 + reordered execution    19.42 tok/s  TPOT   51.50 ms  TTFT   942.9 ms  loading 66.5%  hit 0.771  identical=True trace-mismatch=0
+  rep 1 gate + all mechanisms    19.62 tok/s  TPOT   50.97 ms  TTFT  1149.3 ms  loading 66.8%  hit 0.746  identical=True trace-mismatch=0
+  rep 1 cache + all mechanisms   18.29 tok/s  TPOT   54.68 ms  TTFT  1194.8 ms  loading 71.2%  hit 0.744  identical=True trace-mismatch=0
+  rep 2 cache only               17.55 tok/s  TPOT   56.97 ms  TTFT  1260.0 ms  loading 73.2%  hit 0.744  identical=True trace-mismatch=0
+  rep 2 + gate (d=1)             17.69 tok/s  TPOT   56.53 ms  TTFT  1201.8 ms  loading 70.9%  hit 0.741  identical=True trace-mismatch=0
+  rep 2 + tables (d=1)           18.14 tok/s  TPOT   55.12 ms  TTFT  1180.6 ms  loading 70.2%  hit 0.747  identical=True trace-mismatch=0
+  rep 2 + far horizon (d=1,8)    17.54 tok/s  TPOT   57.01 ms  TTFT  1015.6 ms  loading 70.8%  hit 0.782  identical=True trace-mismatch=0
+  rep 2 + chunked transfers      17.93 tok/s  TPOT   55.78 ms  TTFT  1022.3 ms  loading 70.0%  hit 0.776  identical=True trace-mismatch=0
+  rep 2 + early preemption       18.70 tok/s  TPOT   53.46 ms  TTFT   962.5 ms  loading 68.9%  hit 0.784  identical=True trace-mismatch=0
+  rep 2 + reordered execution    19.35 tok/s  TPOT   51.68 ms  TTFT   941.7 ms  loading 66.3%  hit 0.771  identical=True trace-mismatch=0
+  rep 2 gate + all mechanisms    19.63 tok/s  TPOT   50.93 ms  TTFT  1148.8 ms  loading 67.0%  hit 0.746  identical=True trace-mismatch=0
+  rep 2 cache + all mechanisms   18.20 tok/s  TPOT   54.94 ms  TTFT  1195.2 ms  loading 71.0%  hit 0.744  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_deepseek-moe-16b-chat__promoe__e6_b24.json

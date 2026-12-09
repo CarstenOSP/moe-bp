@@ -1,0 +1,65 @@
+{
+ "model": "deepseek-ai/deepseek-moe-16b-chat",
+ "reference": null,
+ "reference_error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/models/auto/auto_factory.py\", line 381, in from_pretrained\n    model_class = get_class_from_dynamic_module(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/dynamic_module_utils.py\", line 625, in get_class_from_dynamic_module\n    return get_class_in_module(class_name, final_module, force_reload=force_download)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/dynamic_module_utils.py\", line 309, in get_class_in_module\n    module_spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/home/carsten/.cache/huggingface/modules/transformers_modules/deepseek_hyphen_ai/deepseek_hyphen_moe_hyphen_16b_hyphen_chat/eefd8ac7e8dc90e095129fe1a537d5e236b2e57c/modeling_deepseek.py\", line 50, in <module>\n    from transformers.utils.import_utils import is_torch_fx_available\nImportError: cannot import name 'is_torch_fx_available' from 'transformers.utils.import_utils' (/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/utils/import_utils.py). Did you mean: 'is_torch_available'?\n",
+ "tokens": 12,
+ "prompts": 3,
+ "rows": [
+  {
+   "config": "lru, every slot",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  },
+  {
+   "config": "lru 12.5%, 3 chunks",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  },
+  {
+   "config": "per-layer pools of k",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  },
+  {
+   "config": "per-layer pools of 1",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  },
+  {
+   "config": "arc per layer",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  },
+  {
+   "config": "hobbit policy",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  },
+  {
+   "config": "no reorder, no early drop",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  },
+  {
+   "config": "gate prefetch p=3, 3 chunks",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": null,
+   "logits_bit_identical_to_reference": null,
+   "max_abs_logit_diff": null
+  }
+ ]
+}

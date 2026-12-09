@@ -1,0 +1,28 @@
+/home/carsten/moe-bp/baselines/build.py:85: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(epoch=ep + 1, loss=float(loss), train_acc=acc(tr_idx[:4096]), eval_acc=acc(ev_idx), seconds=time.time() - t0))
+model=deepseek-ai/deepseek-moe-16b-chat train tokens=45208 sequences=244 layers=27 experts=64 k=6 hidden=2048
+    mlp d=12 epoch 1/10 loss 0.1691 train 0.621 eval(10% split) 0.591 15s
+    mlp d=12 epoch 2/10 loss 0.1465 train 0.763 eval(10% split) 0.652 19s
+    mlp d=12 epoch 3/10 loss 0.1264 train 0.827 eval(10% split) 0.660 22s
+    mlp d=12 epoch 4/10 loss 0.1020 train 0.889 eval(10% split) 0.660 26s
+    mlp d=12 epoch 5/10 loss 0.0804 train 0.935 eval(10% split) 0.660 30s
+    mlp d=12 epoch 6/10 loss 0.0562 train 0.969 eval(10% split) 0.662 34s
+    mlp d=12 epoch 7/10 loss 0.0436 train 0.986 eval(10% split) 0.664 38s
+    mlp d=12 epoch 8/10 loss 0.0314 train 0.992 eval(10% split) 0.665 42s
+    mlp d=12 epoch 9/10 loss 0.0255 train 0.994 eval(10% split) 0.666 46s
+    mlp d=12 epoch 10/10 loss 0.0217 train 0.994 eval(10% split) 0.666 50s
+    mlp d=16 epoch 1/10 loss 0.1833 train 0.593 eval(10% split) 0.556 3s
+    mlp d=16 epoch 2/10 loss 0.1615 train 0.738 eval(10% split) 0.615 6s
+    mlp d=16 epoch 3/10 loss 0.1379 train 0.807 eval(10% split) 0.625 9s
+    mlp d=16 epoch 4/10 loss 0.1117 train 0.871 eval(10% split) 0.625 12s
+    mlp d=16 epoch 5/10 loss 0.0923 train 0.921 eval(10% split) 0.624 16s
+    mlp d=16 epoch 6/10 loss 0.0652 train 0.958 eval(10% split) 0.624 19s
+    mlp d=16 epoch 7/10 loss 0.0559 train 0.979 eval(10% split) 0.627 22s
+    mlp d=16 epoch 8/10 loss 0.0396 train 0.987 eval(10% split) 0.628 25s
+    mlp d=16 epoch 9/10 loss 0.0315 train 0.989 eval(10% split) 0.630 28s
+    mlp d=16 epoch 10/10 loss 0.0273 train 0.990 eval(10% split) 0.630 31s
+  hobbit        acc@k on layers T>=d  mlp 0.000/0.000/0.000/0.000  eap 0.508/0.496/0.476/0.441  eap_online 0.511/0.504/0.491/0.464  moe_infinity 0.166/0.168/0.170/0.171   (d=1/2/4/8)
+  fate-decode   acc@k on layers T>=d  mlp 0.000/0.000/0.000/0.000  eap 0.495/0.482/0.460/0.421  eap_online 0.509/0.501/0.487/0.458  moe_infinity 0.187/0.188/0.191/0.193   (d=1/2/4/8)
+  promoe        acc@k on layers T>=d  mlp 0.000/0.000/0.000/0.000  eap 0.495/0.482/0.463/0.424  eap_online 0.509/0.501/0.489/0.460  moe_infinity 0.183/0.185/0.188/0.191   (d=1/2/4/8)
+saved /home/carsten/moe-bp/baselines/../results/4090/baselines_deepseek-moe-16b-chat_far.json

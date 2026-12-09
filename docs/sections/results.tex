@@ -1,0 +1,536 @@
+\section{Results}
+\label{sec:results}
+
+Experiments are numbered as in the plan (E1--E10). DeepSeekMoE-16B is used as the worked example in each
+subsection because Fate and ProMoE both evaluate it; the other models follow with what differs. Unless
+stated otherwise speeds are measured in the real runtime, three repeats, and ``$\pm$'' is the standard
+deviation over repeats.
+
+\subsection{E1: how accurate is each predictor, and how far ahead?}
+\label{sec:e1}
+
+Accuracy is the share of the $k$ predicted experts that the router really picks, on decode tokens, for
+target layers that have a layer $d$ steps earlier in the same token.
+
+\begin{table}[H]\centering\small
+\tab{e1_ds-moe-16b}
+\caption{DeepSeekMoE-16B, ProMoE prompt set: accuracy against lead $d$. The MLP was not trained for $d=3$.}
+\label{tab:e1ds}
+\end{table}
+
+\begin{figure}[H]\centering
+\fig{e1_ds-moe-16b}{0.62\linewidth}
+\caption{The same data including each token's first $d$ layers, which must be predicted from the previous
+token.}
+\end{figure}
+
+Three things to read off. (i) At one layer of lead the cross-layer gate is already good (0.833) and costs
+no training. Our predictor adds 1.4 points to it; ProMoE's trained MLP is 3.4 points \emph{below} it.
+(ii) The gate decays quickly with lead, because the hidden state it uses drifts with every layer. The MLP
+decays slowly. Ours stays 1--4 points above the gate up to $d=4$ and 8 points above it at $d=8$, but it
+only ties the MLP at $d=4$, is behind it at $d=8$ (0.648 against 0.669) and far behind at $d\ge 12$. The frozen design uses the gate only up to
+$d=8$; beyond that it has the vote tables alone. (iii) The vote tables alone are weak on this model
+(0.58): on held-out chat prompts, recent routing history says much less about the next routing than it
+did on the development model. Starting cold instead of warm costs 0.3 points.
+
+\begin{table}[H]\centering\small
+\tab{e1_olmoe}
+\caption{OLMoE (development model, its three development sets): the tables alone reach 0.81 here and
+barely decay with lead.}
+\label{tab:e1olmoe}
+\end{table}
+
+That contrast is the first finding of the alignment: \textbf{the table predictor's strength on the
+development model does not carry over to the held-out model.} On OLMoE the tables alone nearly match the
+gate at $d=1$ and beat it by 30 points at $d=8$. On DeepSeekMoE-16B they are 25 points below the gate at
+$d=1$, and the combination wins only because the gate is one of its inputs.
+
+\begin{table}[H]\centering\small
+\tab{e1_qwen1.5-moe}
+\caption{Qwen1.5-MoE (24 layers, 60 experts, $k=4$), ProMoE prompt set: accuracy against lead.}
+\end{table}
+
+Qwen1.5-MoE repeats the pattern at a lower level, since picking 4 of 60 is harder than 6 of 64: ours is
+1.5 points above the gate at $d=1$ (0.789 against 0.774) and 5 points above the MLP, ties the MLP at
+$d=4$, and is behind it from $d=8$ (0.600 against 0.627). The tables alone reach 0.51.
+
+\begin{table}[H]\centering\small
+\tab{e1_dsv2-lite-chat}
+\caption{DeepSeek-V2-Lite-Chat (26 layers, 64 experts, $k=6$), ProMoE prompt set: accuracy against lead.}
+\end{table}
+
+DeepSeek-V2-Lite-Chat is the third held-out model and gives the same answer: ours 0.842 at $d=1$ against
+0.827 for the gate and 0.793 for the MLP, level with the MLP at $d=4$ (0.716 and 0.714), behind it at
+$d=8$ (0.632 against 0.654) and far behind at $d=12$ and 16 (0.49 and 0.47 against 0.61 and 0.58), where
+the frozen design no longer gives it the gate. The tables alone reach 0.57.
+
+\begin{table}[H]\centering\small
+\tab{e1_mixtral}
+\caption{Mixtral-8x7B (32 layers, 8 experts, $k=2$), HOBBIT prompt set: accuracy against lead.}
+\end{table}
+
+Mixtral is a different kind of model: 8 large experts per layer instead of 60--64 small ones, so a random
+guess is already right a quarter of the time. The order at short lead is the same (ours 0.873, gate
+0.860 at $d=1$), and here ours stays ahead of the MLP out to $d=8$ (0.690 against 0.661) and falls behind
+only at $d=12$ and 16. The MLP is at a disadvantage on this model: Mixtral generates so slowly on this
+machine that its training set is 8{,}317 tokens, a fifth of the other models'
+(Section~\ref{sec:protocol}).
+
+\textbf{Size.} The bounded tables ($2^{13}$ rows, 1.1\,MB per lookahead) cost 0.2--0.3 points at $d=1$
+and 0.8--1.8 points at $d=8$ against tables of 136\,MB (both models).
+
+\subsection{E2: decode speed at 24\,GB}
+\label{sec:e2}
+
+Every slot that fits beside the non-expert weights is used (for DeepSeekMoE-16B: 1146 experts, 66\% of the
+model). Upper block: all systems share one cache (LRU, one pool) and all runtime mechanisms, so only the
+predictor differs. Lower block: each system with its own cache policy, as published.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{e2_ds-moe-16b}
+\caption{DeepSeekMoE-16B, decode tokens per second. Subsets: hobbit every 6th prompt (10 prompts), promoe
+every 10th (10), fate-decode every 10th (6); output capped at 48 tokens.}
+\label{tab:e2ds}
+\end{table}
+
+\begin{itemize}\itemsep0.2em
+\item \textbf{The cache does most of the work.} Loading everything on demand gives 4.1 tok/s; a plain LRU
+  cache gives 18.3.
+\item \textbf{Prediction adds 6--9\% on top of the cache.} The three serious predictors are within 2\% of
+  each other: ours at $d=1$ (19.88), ProMoE's MLP in stride mode (19.83) and HOBBIT's three-layer gate
+  (19.45), on the ProMoE set. Ours is first on all three prompt sets, by 0.2--1.2\%. That is a tie in
+  practice, not a win.
+\item \textbf{Weak predictors do nothing or harm.} EAP and request matching (accuracy 0.50 and 0.18) land
+  at 0.96--1.00 of LRU. Fate's rule of fetching the top quarter of experts (16 instead of 6) is accurate
+  by its own metric (0.95) but floods the link and is no faster than no prediction.
+\item \textbf{The far horizon does not pay here.} Adding predictions 8 layers ahead to ours is slightly
+  slower (19.76 against 19.88), although a perfect predictor gains a great deal from it (24.2 against
+  21.1). At $d=8$ our accuracy is 0.65; a third of what is fetched early is wrong and competes with
+  urgent copies.
+\item \textbf{The published cache policies are worse than plain LRU on this model.} Fate's ARC with
+  pinned shallow layers reaches 0.79 of LRU and HOBBIT's weighted eviction 0.94; ProMoE's per-layer pools
+  are equal to one pool.
+\item \textbf{Everything is far from the ceiling.} The runtime would make 60.9 tok/s if it never waited;
+  the best real predictor makes 19.9 and a perfect one 24.2.
+\end{itemize}
+
+The last point explains the others, and is worth a short calculation. A token passes 27 layers and needs
+6 experts in each, 162 in total. With 66\% of the model cached about 24\% of them miss, so roughly 38
+experts per token have to cross the link, at 1.44\,ms each: 55\,ms of copying. Computing the token takes
+16\,ms. Prefetching cannot remove a copy; it can only start it early enough to overlap with compute. With
+55\,ms of copying and 16\,ms of compute to hide it behind, most of the copying stays visible whatever the
+predictor does. On this machine the link, not the predictor, sets the speed.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{e2_qwen1.5-moe}
+\caption{Qwen1.5-MoE, decode tokens per second at 24\,GB (1103 slots, 77\% of the model). Subsets as in Table~\ref{tab:e2ds}; the systems with their own cache policy were run on the ProMoE set only.}
+\end{table}
+
+Qwen1.5-MoE gives the same picture with slightly more room for prediction: LRU makes 28.2--28.8 tok/s,
+ours 30.2--31.0 (+8 to +10\%), ProMoE's MLP in stride mode 31.0 and HOBBIT's gate 30.3. Ours with the far
+horizon is first on two prompt sets and second on the third, each time by about 1\%. Fate's top-quarter
+rule is 4--6\% \emph{slower} than no prediction. A perfect predictor with the far horizon would reach
+41 tok/s (+46\%); the ceiling is 68.5.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{e2_dsv2-lite-chat}
+\caption{DeepSeek-V2-Lite-Chat, decode tokens per second at 24\,GB (1169 slots, 70\% of the model). Subsets as in Table~\ref{tab:e2ds}.}
+\end{table}
+
+On DeepSeek-V2-Lite-Chat LRU makes 19.8--21.9 tok/s. Ours acting one layer ahead is the fastest real
+predictor on all three prompt sets (21.5--24.0, +9 to +10\%), level with ProMoE's MLP in stride mode on the
+one set where that was run. Adding the far horizon makes ours 0.4--1.7\% \emph{slower}. The MLP
+one layer ahead and HOBBIT's gate give a few points less, and Fate's top-quarter rule is again slower
+than no prediction. A perfect predictor reaches 23--26 tok/s one layer ahead and 28--31.5 with
+the far horizon (+42 to +44\%); the ceiling is 54.9. (The ProMoE-set column is a repeat: in the first
+run one configuration's repeats differed by 4.4\%, above the 3\% criterion; the repeat's largest spread
+is 1.1\%. The first run is kept in \code{results/4090/legacy/spread/}.)
+
+\begin{table}[H]\centering\footnotesize
+\tab{e2_mixtral}
+\caption{Mixtral-8x7B, decode tokens per second at 24\,GB (55 slots, 21\% of the model; 4 prompts,
+24 output tokens, 2 repeats).}
+\label{tab:e2mix}
+\end{table}
+
+Mixtral is a different regime, and unquantised it is not usable on this card: 55 of its 256 experts fit,
+each miss is a 352\,MB copy of 29\,ms, and 98\% of every token is loading. Every system runs at about
+half a token per second.
+\begin{itemize}\itemsep0.1em
+\item \textbf{One LRU pool never hits.} A token touches 64 experts (32 layers $\times$ 2) and there are
+  55 slots, so everything is evicted before it is reused: 0.54 tok/s, the same as no cache at all.
+  Per-layer pools (one or two slots per layer) hit 17\% of the time and reach 0.64 tok/s ($+20\%$);
+  Static 0.62.
+\item \textbf{One layer of lead is useless here.} The gate, the MLP and ours at $d=1$ are within 2\% of
+  the cache alone (0.53--0.54), and so is a perfect predictor at $d=1$ (0.54): a layer computes in about
+  1.5\,ms and a copy takes 29.
+\item \textbf{This is the one model where the far horizon pays for ours in real runs:} 0.58 tok/s with
+  $d=1$ and 8 ($+8\%$), the only real predictor above 1.01. A perfect far predictor reaches 0.77
+  ($+43\%$). Section~\ref{sec:e7} and \fullonly{Section~\ref{sec:mixtralwhy}}\alignonly{the replay} show
+  that the gain comes from experts that are kept, not from copies that start early.
+\end{itemize}
+The table is the ProMoE prompt set. The same suite on the HOBBIT set gave the same speeds within
+0.01 tok/s, but the first repeat of three of its configurations was up to 6\% slow (other jobs were running on
+the machine), which fails the 3\% criterion; that run is kept in
+\code{results/4090/legacy/perturbed\_dec3/} and is not used.
+The four Mixtral runs that are used agree with the replay within 1.4\%.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{e2_olmoe}
+\caption{OLMoE at a 25\% cache (at 24\,GB it fits entirely and there is nothing to compare), dev-gsm8k,
+10 prompts.}
+\label{tab:e2olmoe}
+\end{table}
+
+\subsection{E3: prefill latency (time to first token)}
+\label{sec:e3}
+
+\begin{table}[H]\centering\small
+\wtab{e3_ds-moe-16b}
+\caption{DeepSeekMoE-16B, Fate's prefill protocol: prompts of exactly 128, 256 and 512 tokens, one output
+token.}
+\label{tab:e3ds}
+\end{table}
+
+Prefill behaves differently from decode, and the result is a negative one for our default setting. A
+prompt of a few hundred tokens uses nearly all 64 experts of every layer, so a prefill pass asks for the
+whole model, layer by layer. With \textbf{one shared pool} that holds two thirds of the model, the experts
+of the first layers are evicted while the last layers load, and the next request starts at layer 0 again:
+the hit rate is zero and TTFT is 2.5\,s, the same for every predictor including a perfect one. With
+\textbf{per-layer pools} every layer keeps two thirds of its own experts and TTFT is 0.94--0.98\,s;
+ProMoE's Static is best at 0.87--0.90\,s because it never evicts. Prediction is irrelevant in prefill:
+what a layer will need is known (everything), and the link is busy the whole time.
+
+So the cache layout that is best for decode (one pool, Table~\ref{tab:e2ds}) costs a factor 2.7 in TTFT.
+Our predictor with per-layer pools (``ours with per-layer pools'') has the low TTFT and loses 2\% of
+decode speed. A deployment would use per-layer pools, or pin a per-layer floor inside the shared pool.
+
+\begin{table}[H]\centering\small
+\wtab{e3_qwen1.5-moe}
+\caption{Qwen1.5-MoE, prefill.}
+\end{table}
+
+Qwen1.5-MoE shows the same split: 0.56--0.64\,s with per-layer pools or Static, 2.1\,s with one pool.
+One difference: ours with one pool needs 1.5\,s, not 2.1. Its far-horizon predictions made during the
+previous request's last tokens reach into the next request's first layers; we did not look further into
+it, since per-layer pools remove the problem altogether.
+
+\begin{table}[H]\centering\small
+\wtab{e3_dsv2-lite-chat}
+\caption{DeepSeek-V2-Lite-Chat, prefill.}
+\end{table}
+
+DeepSeek-V2-Lite-Chat: 0.77--0.87\,s with per-layer pools or Static, 2.4\,s with one pool, 2.1--2.2\,s for
+ours with one pool.
+
+\begin{table}[H]\centering\small
+\wtab{e3_mixtral}
+\caption{Mixtral, prefill on the HOBBIT set (16 and 128 input tokens, one output token, 6 prompts).}
+\end{table}
+
+Mixtral: every prompt waits for all 64 experts of its first token, so TTFT is 6.4--7.4\,s for a 16-token
+prompt and barely longer for 128 tokens. Per-layer pools or Static save about 0.8\,s (6.4--6.6\,s against
+7.3\,s with one pool); Fate's configuration with the shallow layers pinned is the fastest at 5.9\,s,
+because the layers it pins are the ones every request starts with. No predictor changes TTFT.
+
+\subsection{E4: less memory}
+\label{sec:e4}
+
+\begin{figure}[H]\centering
+\fig{e4_ds-moe-16b}{\linewidth}
+\caption{DeepSeekMoE-16B. Left: decode speed against cache rate (lines: replay over the full prompt set;
+crosses: real runs at 12.5\%, 25\% and 50\%). Middle: against GPU budget in Fate's definition. Right:
+against link rate at 24\,GB (replay).}
+\label{fig:e4ds}
+\end{figure}
+
+The ordering of the systems does not change with memory, and the gaps stay small in absolute terms: at a
+25\% cache, LRU makes 6.9 tok/s, ours 7.3--7.5 and a perfect predictor 7.7; at 50\%, 11.9, 13.0 and 14.3.
+In Fate's budget definition, 7\,GB leaves room for almost nothing but the non-expert weights, and all
+systems are between 4 and 6 tok/s. The real points lie on the replay curves (Table~\ref{tab:validation}:
+within 2\%).
+
+\begin{figure}[H]\centering
+\fig{e4_qwen1.5-moe}{\linewidth}
+\caption{Qwen1.5-MoE, as Figure~\ref{fig:e4ds}. Real runs at a 12.5 / 25 / 50\% cache: LRU 8.0 / 9.5 /
+14.5 tok/s, ours at $d=1$ 8.6 / 10.5 / 16.0, perfect with the far horizon 9.1 / 11.0 / 18.0.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\fig{e4_dsv2-lite-chat}{\linewidth}
+\caption{DeepSeek-V2-Lite-Chat, as Figure~\ref{fig:e4ds}. Real runs at a 12.5 / 25 / 50\% cache: LRU 5.6 /
+7.2 / 11.8 tok/s, ours at $d=1$ 6.1 / 7.8 / 13.0, perfect with the far horizon 6.2 / 8.2 / 14.7.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\fig{e4_mixtral}{\linewidth}
+\caption{Mixtral, as Figure~\ref{fig:e4ds}. One real point: at a 12.5\% cache (32 slots) one LRU pool
+makes 0.54 tok/s, per-layer pools 0.64, ours with the far horizon 0.51 and a perfect far predictor 0.54.
+With one slot per layer there is nothing left to keep, and the far fetches only add copies.}
+\end{figure}
+
+\fig{e4_olmoe}{\linewidth}
+
+\subsection{E5: where the hits come from}
+\label{sec:e5}
+
+\begin{table}[H]\centering\footnotesize
+\wtab{e5_ds-moe-16b}
+\caption{DeepSeekMoE-16B, ProMoE set, 24\,GB. \emph{Fetch rate}: share of predicted experts that were on
+the GPU when their layer started. \emph{GoodPred} = accuracy $\times$ fetch rate. Last three columns: for
+the experts a layer needed, where they came from.}
+\label{tab:e5ds}
+\end{table}
+
+This table is the clearest view of what a predictor contributes. Of the experts a layer needs, 74--79\%
+are in the cache already, whatever the predictor. An accurate predictor mostly predicts experts that are
+resident anyway. Experts that arrive in time \emph{because} they were prefetched are 0.2--1.1\% of the
+needed ones at $d=1$, perfect prediction included, and 2.4\% with the far horizon. One layer of lead is
+simply too short: a layer computes in 0.6\,ms and one copy takes 1.4\,ms. The speed-up at $d=1$ comes
+from prefetches that are still in flight when their layer starts: they land sooner than a copy started on
+demand would, which shortens the stall without counting as a hit. This is why the loading share moves
+only from 71\% to 66\%.
+
+\subsection{E6: which part of the system earns the speed-up?}
+\label{sec:e6}
+
+\begin{table}[H]\centering\small
+\tab{e6_ds-moe-16b}
+\caption{DeepSeekMoE-16B, ProMoE set (6 prompts), 24\,GB. Each row adds one thing to the row above. The
+last two rows keep all runtime mechanisms and change the predictor.}
+\label{tab:e6ds}
+\end{table}
+
+The predictor by itself gives 1--4\%. The far horizon alone \emph{costs} speed until the runtime
+mechanisms ProMoE introduced are present: chunked transfers, early preemption of wrong prefetches and
+reordered execution together add 11\% to the far-horizon configuration. The mechanisms without any
+predictor give 4\%, the gate without the mechanisms 1\%, and the two together 12\%: predictor and
+mechanisms need each other. With all mechanisms, the plain gate at $d=1$ (19.63) is as fast as our full
+predictor with its far horizon (19.40), so the choice between the good one-layer predictors hardly
+matters on this model.
+
+\begin{table}[H]\centering\small
+\tab{e6_qwen1.5-moe}
+\caption{Qwen1.5-MoE, ablation (ProMoE set, 6 prompts, 24\,GB).}
+\end{table}
+
+On Qwen1.5-MoE the full stack gives 11.6\% over the cache, the gate with all mechanisms 10.0\%, and the
+mechanisms without a predictor 3.5\%. The far horizon again loses a little until the mechanisms are on.
+
+\begin{table}[H]\centering\small
+\tab{e6_dsv2-lite-chat}
+\caption{DeepSeek-V2-Lite-Chat, ablation (ProMoE set, 6 prompts, 24\,GB).}
+\end{table}
+
+On DeepSeek-V2-Lite-Chat the full stack gives 14.5\% over the cache and the gate with all mechanisms
+15.8\%: here the simpler predictor is ahead. The step that costs ours the lead is the far horizon
+(21.24 to 20.74 tok/s when it is added). The mechanisms without a predictor give 5.7\%.
+
+\begin{table}[H]\centering\small
+\tab{e6_mixtral}
+\caption{Mixtral at 24\,GB, ablation (HOBBIT set, 4 prompts, 2 repeats).}
+\end{table}
+
+On Mixtral the ablation reads differently. Prediction without the runtime mechanisms is harmful: the
+gate or the tables at $d=1$ cost 10\% (0.48 against 0.53 tok/s) and adding the far horizon costs 23\%
+(0.41), because every speculative 352\,MB copy that is not chunked blocks the link for 29\,ms. Chunked
+transfers turn that into a gain (0.57), early preemption adds a little (0.58, $+8.8\%$ over the cache
+alone), reordering nothing. The mechanisms without a predictor, or with the gate, give $+0.4$ to $+0.5\%$:
+here the gain needs the far horizon.
+
+\begin{table}[H]\centering\small
+\tab{e6_olmoe}
+\caption{OLMoE at a 25\% cache, ablation (dev-wikitext, 6 prompts).}
+\end{table}
+
+On the development model at a 25\% cache the predictor matters more: the full stack gives 17\% over the
+cache, the gate with all mechanisms 13\%, the mechanisms alone 3\%.
+
+\subsection{E7: sensitivity (replay)}
+\label{sec:e7}
+
+\begin{table}[H]\centering\small
+\wtab{e7_lookahead_ds-moe-16b}
+\caption{DeepSeekMoE-16B, ProMoE set, 24\,GB, replay: decode tok/s when predictions are acted on at
+different sets of leads.}
+\label{tab:e7ds}
+\end{table}
+
+\textbf{Lead.} Every real predictor is best at short leads: the gate at $d=1$, the MLP and ours at
+$\{1,2\}$. A perfect predictor keeps improving out to 16 layers (20.5 to 24.0 tok/s). The value of lead
+is real, but only for predictions accurate enough to be worth the link time, which at $d\ge 8$ none of the
+real predictors is on this model.
+
+\textbf{How many experts to fetch.} Fetching more than $k$ per layer is slower for both the gate and ours
+(for the gate at $d=1$: 19.2 tok/s with 6, 18.2 with 12, 17.7 with Fate's top quarter). Fetching fewer
+is slower too: with Fate's other rule (as many as the link can move during one layer, which is one expert
+here) ours makes 18.2 tok/s at $d=1$ against 19.4 with $k$.
+
+\textbf{What this sweep does not cover.} Every configuration, real or replayed, fetches the same number of
+experts at every lead it acts on. That is the weakest way to use a far prediction. At $d=8$ on this model
+ours is right 92\% of the time about its first-ranked expert and 82\% about its second, but only 47\% and 37\%
+about its fifth and sixth, and all six are fetched. Fetching only the first one or two at long lead, fetching
+by a confidence threshold, or using far predictions only to keep experts from being evicted (which costs no
+link time) were not tried, because the predictor's configuration was frozen before the held-out traces
+existed (Section~\ref{sec:deviations}). The statement ``the far horizon does not pay'' is therefore a
+statement about fetching $k$ experts eight layers ahead, not about every use of a far prediction.
+
+\textbf{Link rate} (Figure~\ref{fig:e4ds}, right). At 4\,GB/s every system makes about 7 tok/s and
+prediction is worth $-1$ to $+3$\%. At 25\,GB/s (ProMoE's and the plan's link) LRU makes 29.7, ours 35.0 (+18\%)
+and a perfect far predictor 43.4 (+46\%). Prediction is worth more on a faster link, because more of the
+copying fits behind the compute; this machine's half-rate link understates what the papers measured.
+
+\textbf{Compute speed.} With compute twice as slow, ours is 17\% faster than LRU instead of 10\%; with
+compute twice as fast, 5\%. Slower compute hides more copying.
+
+\begin{table}[H]\centering\small
+\wtab{e7_lookahead_qwen1.5-moe}
+\caption{Qwen1.5-MoE, replay: decode tok/s against the set of leads acted on.}
+\end{table}
+
+Qwen1.5-MoE agrees: every real predictor peaks at leads $\{1,2\}$ (ours 31.1 tok/s), a perfect one keeps
+gaining to 43. At 25\,GB/s the replay gives LRU 41.4 tok/s, ours 49.1 (+19\%) and perfect 63.4 (+53\%).
+
+\begin{table}[H]\centering\small
+\wtab{e7_lookahead_dsv2-lite-chat}
+\caption{DeepSeek-V2-Lite-Chat, replay: decode tok/s against the set of leads acted on.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\wtab{e7_lookahead_dsv2-lite}
+\caption{DeepSeek-V2-Lite (the same architecture as a base model, on the development prompts), replay.}
+\end{table}
+
+DeepSeek-V2-Lite-Chat: the gate and the MLP peak at $\{1,2\}$, ours too (23.8 tok/s) and it loses less
+than 1\% out to $\{1,2,4,8\}$; a perfect predictor reaches 31. The base model on the development prompts
+(plain text, arithmetic, code) is the one case where lead pays for ours: 24.6 tok/s at $d=1$, 25.5 with
+$\{1,8\}$, 26.1 with $\{1,4,8,16\}$. Its tables alone are right 58--60\% of the time at $d=8$ to 16, against
+47--52\% on the chat model. This is the pattern throughout: the far horizon was designed and tuned on such
+prompts, and it does not carry over to chat.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{e7_lookahead_mixtral}
+\caption{Mixtral, replay on the full HOBBIT set: tok/s against the leads acted on.}
+\end{table}
+
+Mixtral reverses the pattern of the mid-size models: leads of one to four layers do nothing for any
+predictor, including a perfect one (0.52--0.54 tok/s against 0.53 without prediction), and everything
+that helps starts at eight layers (ours 0.58, perfect 0.75; with a 16-layer lead 0.62 and 0.84).
+
+\wtab{e7_lookahead_olmoe}
+
+\subsection{E8: what does the predictor cost?}
+\label{sec:e8}
+
+\begin{table}[H]\centering\scriptsize
+\wtab{e8}
+\caption{Predictor cost. \emph{State}: table memory per lookahead. \emph{Offline}: C code over a trace,
+per prediction. \emph{Inline}: measured inside the runtime per layer; ``gate + copy'' is computing the
+other layers' router scores on the GPU and reading them back. Real runs compare each predictor replayed
+from its dump (no cost charged) with the same predictor computed inline.}
+\label{tab:e8}
+\end{table}
+
+The tables themselves are cheap: 3\,$\mu$s per prediction in a tight loop, about 42\,$\mu$s per layer when
+called from the runtime's Python thread, and 1.1\,MB of state per lookahead. The expensive part is the
+gate input: one extra router product per lookahead on the GPU and a read-back to the host, 100\,$\mu$s
+per layer for the gate alone at $d=1$ and 160--330\,$\mu$s for ours with two lookaheads. For
+DeepSeekMoE-16B that is 27 layers $\times$ 0.2\,ms $\approx$ 5.5\,ms of work per token, of which about
+2\,ms lengthens the 52\,ms token; the rest happens while the layer waits for copies anyway.
+
+In real runs this shows up as 1.8\% for the gate (19.38 from the dump, 19.04 inline) and 3.9\% for ours
+(19.11 against 18.36). Inline, ours is therefore slower than the gate, and its advantage over the cache
+alone (18.01 in this run) is 2\% where the gate's is 6\%. One caveat: the two runs of ours do not start
+from identical table contents (the dump starts cold at the first prompt of the full set, the inline run
+at its warm-up prompt), so a small part of the difference is accuracy, not cost. ProMoE's MLP has 2.0\,M
+parameters per layer and trains in under a minute per lookahead on this GPU; it was not run inline.
+
+Qwen1.5-MoE, the fastest of the held-out models, pays the most: the gate loses 2.2\% inline (30.08 to
+29.42 tok/s) and ours 6.0\% (30.38 to 28.56), so ours, slightly ahead when replayed from its dump, is 3\%
+behind the gate once its cost is charged, and no faster than the cache alone (28.4 in this run).
+DeepSeek-V2-Lite-Chat lies between the two: 1.8\% for the gate (22.70 to 22.30) and 5.7\% for ours (22.46
+to 21.18).
+
+How much of the cost is visible depends on how busy the link is. On OLMoE at a 25\% cache, where a token
+waits for copies 80\% of the time, computing the predictor inline costs 0.5\% (14.09 against 14.02 tok/s)
+and ours stays ahead of the gate inline (13.67). When nothing has to be loaded the cost is all that is
+left: on OLMoE at 24\,GB, where the whole model is resident, ours inline takes 13.7\,ms per token instead
+of 10.6. A deployment should switch the predictor off
+when the cache holds everything.
+
+\subsection{MoE-Infinity as shipped (WP-G)}
+\label{sec:moeinf}
+
+MoE-Infinity 0.2.2 is the only compared system whose released code installs. It was run unmodified
+(\code{eval/run\_moe\_infinity.py}) on the same prompts, in its own environment (torch 2.11), with its
+\code{device\_memory\_ratio} setting the share of GPU memory it may use.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{moe_infinity}
+\caption{MoE-Infinity as shipped. ``Same tokens'': share of prompts on which it generates exactly the
+tokens of our trace.}
+\label{tab:moeinf}
+\end{table}
+
+On OLMoE with three quarters of the GPU the whole model is resident in both systems: MoE-Infinity makes
+61.9 tok/s, our runtime 94--100. With a quarter of the GPU (6\,GB, room for roughly 40\% of the experts)
+it makes 16.7 tok/s; our runtime with LRU makes 12.5 at a 25\% cache and 22.1 at 50\% on the same prompt
+set, so the two are in the same range and the comparison does not separate them. It generates the same tokens
+as our runtime on half of the prompts; it runs a different torch version and its own expert loop, so
+bit-identity is not expected.
+
+On DeepSeek-V2-Lite-Chat it did not run at its default ratio of 0.75, nor at 0.60: the first generation
+ends with a CUDA out-of-memory error inside its own allocator (\code{device\_caching\_allocator.cpp}), on
+a GPU with nothing else on it. At 0.50 (12\,GB, room for about a third of the experts beside the
+non-expert weights) it makes 6.9 tok/s and at 0.25 (about a tenth of the experts) 4.7. Our runtime with
+LRU makes 5.6, 7.2 and 11.8 tok/s with an eighth, a quarter and half of the experts on the GPU, so at an
+equal budget it is roughly 20--25\% faster than MoE-Infinity; the columns on the right of the table are
+our runtime with all 24\,GB and are not an equal-memory comparison. MoE-Infinity generates the same tokens
+as our trace on 9 of 10 prompts.
+
+On Mixtral it did not run. Its conversion of the checkpoint into its own on-disk format takes 87\,GB (the
+first attempt filled the disk, Section~\ref{sec:disk}); the second attempt converted and loaded the model
+in 13 minutes, and the first generation then fails inside its Mixtral wrapper
+(\code{moe\_store/wrappers/mixtral.py}) at the first router call with a shape error: the router's weight
+is a one-element tensor, which reads like a placeholder for a weight that was never put back on the
+device. The same error occurs at ratios 0.75 and 0.50. We did not patch its code, since the point of this
+work package is the system as shipped. WP-G therefore has numbers for two of the plan's three models.
+
+\subsection{E10: experts on SSD (WP-I)}
+\label{sec:e10}
+
+None of the compared systems evaluates experts that do not fit in RAM. Here they live in a file on the
+NVMe disk, a RAM cache of limited size sits above it, and the GPU cache above that. The disk delivers
+about 2\,GB/s in total however many reads run in parallel (6.5\,ms for one 12.6\,MB OLMoE expert alone,
+24\,ms each with four in flight), a sixth of the RAM-to-GPU link.
+
+\begin{table}[H]\centering\small
+\tab{ssd_validation_olmoe}
+\caption{OLMoE, GPU cache 25\%, RAM cache 50\%, four reader threads, \code{O\_DIRECT}: real two-tier
+runtime against the two-tier replay (6 prompts, 3 repeats).}
+\label{tab:ssdval}
+\end{table}
+
+The replay agrees with the real two-tier runtime within 8\% for all seven configurations. (A first
+version charged every read the four-stream time and was off by up to 41\%; the replay now lets the reads
+in flight share the disk's throughput, as measured.)
+
+\begin{table}[H]\centering\scriptsize
+\wtab{ssd_sweep_olmoe}
+\caption{OLMoE, replay: ms per token against the size of the RAM cache, with and without predictions that
+only bring experts into RAM (``RAM horizons'').}
+\label{tab:ssdsweep}
+\end{table}
+
+\begin{table}[H]\centering\scriptsize
+\wtab{ssd_sweep_ds-moe-16b}
+\caption{DeepSeekMoE-16B, replay with OLMoE's measured disk rate scaled to its expert size.}
+\end{table}
+
+With a slow tier underneath, token time is set by how many experts come from disk: 220\,ms per token in
+the real run where the same GPU cache over RAM gives 68\,ms. Real predictors do not help: in the real
+runs the gate and ours are 1--8\% \emph{slower} than the caches alone, and far ``RAM horizons'' make
+ours slower still. Only a perfect predictor gains (12\% at $d=1$, 21\% with a RAM
+horizon of 8 layers). The reason is the same as on the GPU link, sharper: the disk is busy all the time,
+so a wrong prefetch directly delays a needed read. The far horizon, which motivated a table predictor in
+the first place, needs an accuracy at $d\ge 8$ that the tables do not have on these workloads.

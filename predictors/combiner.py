@@ -42,7 +42,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from headroom import load, true_topk, HORIZONS  # noqa: E402
+from headroom import load, true_topk, truth, ranked, HORIZONS  # noqa: E402
 from tage import TAGE, ranked_topk, parse_tables  # noqa: E402
 from votes import VoteTables, EarlyTables, NAMES as VOTE_NAMES, EARLY_NAMES  # noqa: E402
 from corrector import LMSCorrector, RLSCorrector  # noqa: E402
@@ -260,7 +260,7 @@ def main():
     correct = args.correct if full else "none"
     print(f"model={meta['model']} tokens={N} decode={dec.sum()} layers={L} experts={E} k={k} history={args.history} correct={correct}"
           + ("" if full else "  (no xlayer_full in the traces: top-2k heuristic logits, no corrector; collect with --full-xlayer)"))
-    G.update(tk=true_topk(tr["logits"], k), rk=ranked_topk(tr["logits"], k), token_id=tr["token_id"], seq_id=tr["seq_id"], phase=tr["phase"],
+    G.update(tk=truth(tr, k), rk=ranked(tr, k), token_id=tr["token_id"], seq_id=tr["seq_id"], phase=tr["phase"],
              xlayer=tr["xlayer"], xlayer_logits=tr["xlayer_logits"], xlayer_full=tr.get("xlayer_full"), logits=tr["logits"], L=L, E=E, k=k)
     jobs = [dict(d=d, history=args.history, correct=correct, lms_step=args.lms_step, forget=args.forget, tables=parse_tables(args.tables),
                  tage_kb=args.tage_kb, lr=args.lr, bias_lr=args.bias_lr, heur_scale=args.heur_scale, weights=args.weights,

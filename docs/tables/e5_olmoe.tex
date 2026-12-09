@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+system & hit rate & loading & accuracy & fetch rate & GoodPred & \multicolumn{3}{c}{needed experts that were} \\
+ & & share & & & & cached & prefetched in time & late / on demand \\
+\midrule
+on demand, no cache & 0.000 & 90.2\% & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+LRU, per-layer pools & 0.542 & 81.2\% & 0.000 & 0.000 & 0.000 & 0.542 & 0.000 & 0.458 \\
+LRU, one pool & 0.492 & 82.0\% & 0.000 & 0.000 & 0.000 & 0.492 & 0.000 & 0.508 \\
+gate, top quarter (Fate) & 0.502 & 79.0\% & 0.908 & 0.429 & 0.466 & 0.498 & 0.005 & 0.498 \\
+gate, 3 layers (HOBBIT) & 0.506 & 79.5\% & 0.834 & 0.470 & 0.432 & 0.501 & 0.006 & 0.494 \\
+tables + gate, $d{=}1$ (ours) & 0.501 & 78.9\% & 0.873 & 0.511 & 0.450 & 0.497 & 0.004 & 0.499 \\
+tables + gate, $d{=}1$ and far (ours) & 0.531 & 78.6\% & 0.899 & 0.552 & 0.497 & 0.515 & 0.017 & 0.469 \\
+perfect, $d{=}1$ & 0.497 & 78.8\% & 0.992 & 0.499 & 0.495 & 0.495 & 0.002 & 0.503 \\
+perfect, $d{=}1$ and far & 0.535 & 77.0\% & 0.992 & 0.537 & 0.534 & 0.526 & 0.010 & 0.465 \\
+Fate: gate + ARC, shallow layers pinned & 0.349 & 84.5\% & 0.908 & 0.257 & 0.268 & 0.348 & 0.001 & 0.651 \\
+HOBBIT: gate + weighted eviction & 0.523 & 83.7\% & 0.834 & 0.458 & 0.436 & 0.518 & 0.005 & 0.477 \\
+ours with per-layer pools & 0.556 & 78.3\% & 0.899 & 0.571 & 0.520 & 0.537 & 0.018 & 0.444 \\
+\bottomrule
+\end{tabular}

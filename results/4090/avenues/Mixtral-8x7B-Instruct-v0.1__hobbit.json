@@ -1,0 +1,183 @@
+{
+ "model": "Mixtral-8x7B-Instruct-v0.1",
+ "set": "hobbit",
+ "slots": 54,
+ "rows": [
+  {
+   "name": "cache only (LRU)",
+   "tok_s": 0.5336148814905878,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.972392649950798
+  },
+  {
+   "name": "gate: fetch k at d=1",
+   "tok_s": 0.536808806465269,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.972227407548761
+  },
+  {
+   "name": "ours: fetch k at d=1",
+   "tok_s": 0.537685002830547,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.9721820762422256
+  },
+  {
+   "name": "ours: fetch k at d=1 and 8 (frozen design)",
+   "tok_s": 0.5812077832862054,
+   "transfers": 55.55826771653543,
+   "wasted": 0.0024987916427275133,
+   "hit": 0.1310079091462178,
+   "loading": 0.9699303612385266
+  },
+  {
+   "name": "ours: k at d=1, top 1 at d=8",
+   "tok_s": 0.5713221477212592,
+   "transfers": 58.76640419947507,
+   "wasted": 0.02320589454771612,
+   "hit": 0.11123703182347772,
+   "loading": 0.9704418091214395
+  },
+  {
+   "name": "ours: k at d=1, top 2 at d=8",
+   "tok_s": 0.5812077832862054,
+   "transfers": 55.55826771653543,
+   "wasted": 0.0024987916427275133,
+   "hit": 0.1310079091462178,
+   "loading": 0.9699303612385266
+  },
+  {
+   "name": "ours: k at d=1; d=8 protects only (k)",
+   "tok_s": 0.6130572241185955,
+   "transfers": 55.5244094488189,
+   "wasted": 0.0,
+   "hit": 0.12845900883168113,
+   "loading": 0.9682825836143362
+  },
+  {
+   "name": "ours: k at d=1; d=8 protects only (2k)",
+   "tok_s": 0.5877425324645208,
+   "transfers": 58.19002624671916,
+   "wasted": 0.0,
+   "hit": 0.08813389480716237,
+   "loading": 0.9695922763870221
+  },
+  {
+   "name": "ours: k at d=1; d=8 and 16 protect only (k)",
+   "tok_s": 0.6726604873666262,
+   "transfers": 50.24724409448819,
+   "wasted": 0.0,
+   "hit": 0.20860025210652097,
+   "loading": 0.9651989212033195
+  },
+  {
+   "name": "ours: k at d=1; d=2,4,8 protect only (k)",
+   "tok_s": 0.6102367872292306,
+   "transfers": 55.79527559055118,
+   "wasted": 0.0,
+   "hit": 0.12435531908971255,
+   "loading": 0.9684285030614339
+  },
+  {
+   "name": "ours: k at d=1, top 1 at d=8, rest of k protected",
+   "tok_s": 0.5790601486409507,
+   "transfers": 57.313123359580054,
+   "wasted": 0.014456263938546498,
+   "hit": 0.1190785785009603,
+   "loading": 0.9700414722728462
+  },
+  {
+   "name": "ours: k at d=1 and 2",
+   "tok_s": 0.5325510945921255,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.9724476865292303
+  },
+  {
+   "name": "ours: k at d=1 and 4",
+   "tok_s": 0.524051685959527,
+   "transfers": 64.00262467191601,
+   "wasted": 3.976285433673571e-05,
+   "hit": 0.0,
+   "loading": 0.9728874159247463
+  },
+  {
+   "name": "ours: k at d=1, 2 and 4",
+   "tok_s": 0.5240434071892736,
+   "transfers": 64.00157480314961,
+   "wasted": 2.3858092068377293e-05,
+   "hit": 0.0,
+   "loading": 0.972887844239091
+  },
+  {
+   "name": "ours: k at d=1; d=4 protects only (k)",
+   "tok_s": 0.537685002830547,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.9721820762422256
+  },
+  {
+   "name": "ours: k at d=1, top 1 at d=2",
+   "tok_s": 0.5325510945921255,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.9724476865292303
+  },
+  {
+   "name": "ours: tapered k/1/1/1 at d=1/2/4/8",
+   "tok_s": 0.571330347677859,
+   "transfers": 58.75249343832021,
+   "wasted": 0.023120488329596556,
+   "hit": 0.11057694219444014,
+   "loading": 0.9704413848846344
+  },
+  {
+   "name": "ours: tapered k/1/1/1, rest of k protected",
+   "tok_s": 0.5768282834707326,
+   "transfers": 57.523622047244096,
+   "wasted": 0.014228771484254433,
+   "hit": 0.11542820332351152,
+   "loading": 0.9701569410971519
+  },
+  {
+   "name": "ours: k at d=1, also protect ranks k+1..2k at d=1",
+   "tok_s": 0.537685002830547,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.9721820762422256
+  },
+  {
+   "name": "perfect: k at d=1",
+   "tok_s": 0.5441657211419412,
+   "transfers": 64.0,
+   "wasted": 0.0,
+   "hit": 0.0,
+   "loading": 0.9718467867569586
+  },
+  {
+   "name": "perfect: k at d=1; d=8 protects only",
+   "tok_s": 0.7478418086495049,
+   "transfers": 46.49107611548556,
+   "wasted": 0.0,
+   "hit": 0.26532421932472033,
+   "loading": 0.961309305068251
+  },
+  {
+   "name": "perfect: k at d=1 and 8",
+   "tok_s": 0.74642263181429,
+   "transfers": 46.65800524934383,
+   "wasted": 0.0,
+   "hit": 0.2632723744537361,
+   "loading": 0.9613827282672871
+  }
+ ]
+}

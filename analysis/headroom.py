@@ -20,13 +20,24 @@ def load(paths, extra=()):
         z = np.load(p, allow_pickle=False)
         m = json.loads(str(z["meta"]))
         meta = meta or m
-        d = {k: z[k] for k in ["logits", "xlayer", "token_id", "seq_id", "pos", "phase"] + [k for k in ["xlayer_logits", *extra] if k in z]}
+        d = {k: z[k] for k in ["logits", "xlayer", "token_id", "seq_id", "pos", "phase"] + [k for k in ["xlayer_logits", "topk", "topk_ranked", *extra] if k in z]}
         d["seq_id"] = d["seq_id"] + seq_off
         seq_off = d["seq_id"].max() + 1
         d["workload"] = np.array([m["workload"]] * len(d["token_id"]))
         parts.append(d)
     out = {k: np.concatenate([p[k] for p in parts]) for k in parts[0] if all(k in p for p in parts)}
     return out, meta
+
+
+def truth(tr, k):
+    """True expert sets [N, L, k], ascending ids: the router's own choice when the trace stores it (`topk`,
+    collector versions from 2026-11-30), else the top-k of the stored float16 logits."""
+    return tr["topk"].astype(np.int64) if "topk" in tr else true_topk(tr["logits"], k)
+
+
+def ranked(tr, k):
+    """True experts best first [N, L, k]."""
+    return tr["topk_ranked"].astype(np.int64) if "topk_ranked" in tr else np.argsort(-tr["logits"].astype(np.float32), axis=-1)[..., :k]
 
 
 def true_topk(logits, k):

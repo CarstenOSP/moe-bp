@@ -1,0 +1,15 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & \multicolumn{4}{c}{MoE-Infinity 0.2.2 as shipped} & \multicolumn{3}{c}{our runtime at 24\,GB, tok/s} \\
+model & prompt set & GPU memory ratio & tok/s & TTFT (ms) & same tokens & LRU & its predictor & ours \\
+\midrule
+DeepSeek-V2-Lite-Chat & promoe & 0.25 & 4.69 {\scriptsize$\pm$0.01} & 1789 & 90\% & 21.89 & 21.75 & 23.82 \\
+DeepSeek-V2-Lite-Chat & promoe & 0.50 & 6.93 {\scriptsize$\pm$0.07} & 1324 & 90\% & 21.89 & 21.75 & 23.82 \\
+DeepSeek-V2-Lite-Chat & promoe & 0.60 & \multicolumn{6}{l}{did not run (see text)} \\
+DeepSeek-V2-Lite-Chat & promoe & 0.75 & \multicolumn{6}{l}{did not run (see text)} \\
+Mixtral-8x7B-Instruct & hobbit & 0.50 & \multicolumn{6}{l}{did not run (see text)} \\
+Mixtral-8x7B-Instruct & hobbit & 0.75 & \multicolumn{6}{l}{did not run (see text)} \\
+OLMoE-1B-7B & dev-wikitext & 0.25 & 16.65 {\scriptsize$\pm$0.30} & 688 & 50\% & -- & -- & -- \\
+OLMoE-1B-7B & dev-wikitext & 0.75 & 61.89 {\scriptsize$\pm$0.21} & 80 & 50\% & -- & -- & -- \\
+\bottomrule
+\end{tabular}

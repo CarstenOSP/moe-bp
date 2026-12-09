@@ -1,0 +1,19 @@
+{
+ "model": "Qwen/Qwen1.5-MoE-A2.7B-Chat",
+ "set": "hobbit",
+ "prompts": 20,
+ "decode_tokens": 2540,
+ "horizons": [
+  1,
+  8
+ ],
+ "predictions_compared": 121920,
+ "identical": 121920,
+ "share_identical": 1.0,
+ "token_mismatch_vs_trace": 0,
+ "first_differences": [],
+ "calls": 61440,
+ "gate_us_per_layer": 134.985667214238,
+ "tables_us_per_layer": 39.00483636509004,
+ "seconds": 90.76395606994629
+}

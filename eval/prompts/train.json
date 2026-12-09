@@ -1,0 +1,1954 @@
+[
+{
+"dataset": "sharegpt",
+"index": 400,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 401,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 402,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 403,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 404,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 405,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 406,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 407,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 408,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 409,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 410,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 411,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 412,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 413,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 414,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 415,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 416,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 417,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 418,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 419,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 420,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 421,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 422,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 423,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 424,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 425,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 426,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 427,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 428,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 429,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 430,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 431,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 432,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 433,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 434,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 435,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 436,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 437,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 438,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 439,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 440,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 441,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 442,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 443,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 444,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 445,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 446,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 447,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 448,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 449,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 200,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 201,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 202,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 203,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 204,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 205,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 206,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 207,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 208,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 209,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 210,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 211,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 212,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 213,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 214,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 215,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 216,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 217,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 218,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 219,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 220,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 221,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 222,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 223,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 224,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 225,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 226,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 227,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 228,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 229,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 230,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 231,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 232,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 233,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 234,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 235,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 236,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 237,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 238,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 239,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 240,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 241,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 242,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 243,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 244,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 245,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 246,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 247,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 248,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 249,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 400,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 401,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 402,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 403,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 404,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 405,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 406,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 407,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 408,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 409,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 410,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 411,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 412,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 413,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 414,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 415,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 416,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 417,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 418,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 419,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 420,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 421,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 422,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 423,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 424,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 425,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 426,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 427,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 428,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 429,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 430,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 431,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 432,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 433,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 434,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 435,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 436,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 437,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 438,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 439,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 440,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 441,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 442,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 443,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 444,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 445,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 446,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 447,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 448,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "alpaca",
+"index": 449,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 400,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 401,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 402,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 403,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 404,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 405,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 406,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 407,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 408,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 409,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 410,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 411,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 412,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 413,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 414,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 415,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 416,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 417,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 418,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 419,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 420,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 421,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 422,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 423,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 424,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 425,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 426,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 427,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 428,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 429,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 430,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 431,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 432,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 433,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 434,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 435,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 436,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 437,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 438,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 439,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 440,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 441,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 442,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 443,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 444,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 445,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 446,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 447,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 448,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 449,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 120,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 121,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 122,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 123,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 124,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 125,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 126,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 127,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 128,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 129,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 130,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 131,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 132,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 133,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 134,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 135,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 136,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 137,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 138,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 139,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 140,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 141,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 142,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 143,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 144,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 145,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 146,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 147,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 148,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 149,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 150,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 151,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 152,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 153,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 154,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 155,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 156,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 157,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 158,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 159,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 160,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 161,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 162,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 163,
+"mode": "max",
+"length": 256,
+"out": 128,
+"eos": true
+}
+]

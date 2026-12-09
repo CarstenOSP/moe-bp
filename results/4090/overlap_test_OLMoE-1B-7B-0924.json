@@ -1,0 +1,161 @@
+{
+ "model": "allenai/OLMoE-1B-7B-0924",
+ "rows": [
+  {
+   "label": "idle link (every slot, no prefetch)",
+   "wait": "sync",
+   "poll_us": 20.0,
+   "switch_ms": 5.0,
+   "tpot_ms": 10.35037067234411,
+   "stall_ms": 0.0670424212659511,
+   "pre_ms": 5.925576344932469,
+   "ex_ms": 4.359959842328495,
+   "link_gb_s": 11.851920746332143,
+   "transfers_per_token": 4.3319148936170215
+  },
+  {
+   "label": "busy link (1/8 cache, perfect)",
+   "wait": "sync",
+   "poll_us": 20.0,
+   "switch_ms": 5.0,
+   "tpot_ms": 78.94095614468283,
+   "stall_ms": 65.51446562984022,
+   "pre_ms": 6.997933761591954,
+   "ex_ms": 6.430955604314767,
+   "link_gb_s": 11.89747945727501,
+   "transfers_per_token": 99.70638297872341
+  },
+  {
+   "label": "on demand (1/8 cache, no prefetch)",
+   "wait": "sync",
+   "poll_us": 20.0,
+   "switch_ms": 5.0,
+   "tpot_ms": 87.13053049361909,
+   "stall_ms": 74.44427961674322,
+   "pre_ms": 6.517025187094212,
+   "ex_ms": 6.171471345101537,
+   "link_gb_s": 11.905016614859077,
+   "transfers_per_token": 100.17021276595744
+  },
+  {
+   "label": "busy link (1/8 cache, perfect)",
+   "wait": "sync",
+   "poll_us": 20.0,
+   "switch_ms": 0.2,
+   "tpot_ms": 78.91588529789085,
+   "stall_ms": 65.59965024668813,
+   "pre_ms": 6.965029476556625,
+   "ex_ms": 6.35352504697871,
+   "link_gb_s": 11.9016091133701,
+   "transfers_per_token": 99.71063829787234
+  },
+  {
+   "label": "on demand (1/8 cache, no prefetch)",
+   "wait": "sync",
+   "poll_us": 20.0,
+   "switch_ms": 0.2,
+   "tpot_ms": 87.36768521275928,
+   "stall_ms": 74.33876672275413,
+   "pre_ms": 6.566623804084226,
+   "ex_ms": 6.464226047621118,
+   "link_gb_s": 11.897060510700475,
+   "transfers_per_token": 100.17021276595744
+  },
+  {
+   "label": "busy link (1/8 cache, perfect)",
+   "wait": "poll",
+   "poll_us": 20.0,
+   "switch_ms": 5.0,
+   "tpot_ms": 85.68596744256129,
+   "stall_ms": 71.58910862479466,
+   "pre_ms": 7.3472879443718915,
+   "ex_ms": 6.752406639327788,
+   "link_gb_s": 10.98998020428093,
+   "transfers_per_token": 99.70638297872341
+  },
+  {
+   "label": "on demand (1/8 cache, no prefetch)",
+   "wait": "poll",
+   "poll_us": 20.0,
+   "switch_ms": 5.0,
+   "tpot_ms": 93.3235577233953,
+   "stall_ms": 80.83538457365339,
+   "pre_ms": 6.497009774396615,
+   "ex_ms": 5.993383498741636,
+   "link_gb_s": 11.003550764861233,
+   "transfers_per_token": 100.17021276595744
+  },
+  {
+   "label": "busy link (1/8 cache, perfect)",
+   "wait": "poll",
+   "poll_us": 20.0,
+   "switch_ms": 0.2,
+   "tpot_ms": 85.44316016595985,
+   "stall_ms": 72.26500440426227,
+   "pre_ms": 6.927220668025102,
+   "ex_ms": 6.253337710687118,
+   "link_gb_s": 10.989319192163919,
+   "transfers_per_token": 99.71063829787234
+  },
+  {
+   "label": "on demand (1/8 cache, no prefetch)",
+   "wait": "poll",
+   "poll_us": 20.0,
+   "switch_ms": 0.2,
+   "tpot_ms": 93.55944940425421,
+   "stall_ms": 80.88425045543967,
+   "pre_ms": 6.560191536188173,
+   "ex_ms": 6.117307923263882,
+   "link_gb_s": 10.994138295934468,
+   "transfers_per_token": 100.17021276595744
+  },
+  {
+   "label": "busy link (1/8 cache, perfect)",
+   "wait": "poll",
+   "poll_us": 100.0,
+   "switch_ms": 5.0,
+   "tpot_ms": 103.51872704681652,
+   "stall_ms": 90.11147680897186,
+   "pre_ms": 6.820282132011538,
+   "ex_ms": 6.589340654759423,
+   "link_gb_s": 9.072438456182164,
+   "transfers_per_token": 99.70638297872341
+  },
+  {
+   "label": "on demand (1/8 cache, no prefetch)",
+   "wait": "poll",
+   "poll_us": 100.0,
+   "switch_ms": 5.0,
+   "tpot_ms": 111.1654166170217,
+   "stall_ms": 98.65793631487325,
+   "pre_ms": 6.51627918723147,
+   "ex_ms": 5.993601868109916,
+   "link_gb_s": 9.106252381914468,
+   "transfers_per_token": 100.17021276595744
+  },
+  {
+   "label": "busy link (1/8 cache, perfect)",
+   "wait": "poll",
+   "poll_us": 100.0,
+   "switch_ms": 0.2,
+   "tpot_ms": 103.14137847659715,
+   "stall_ms": 90.02527354017768,
+   "pre_ms": 6.713417621606223,
+   "ex_ms": 6.4055140722670565,
+   "link_gb_s": 9.091771064695427,
+   "transfers_per_token": 99.71063829787234
+  },
+  {
+   "label": "on demand (1/8 cache, no prefetch)",
+   "wait": "poll",
+   "poll_us": 100.0,
+   "switch_ms": 0.2,
+   "tpot_ms": 111.76532341276935,
+   "stall_ms": 98.77112784756235,
+   "pre_ms": 6.6141434936651695,
+   "ex_ms": 6.382319641751893,
+   "link_gb_s": 9.08102710561594,
+   "transfers_per_token": 100.17021276595744
+  }
+ ]
+}

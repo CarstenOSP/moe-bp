@@ -1,0 +1,26 @@
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Loading weights:   0%|          | 0/351 [00:00<?, ?it/s]Loading weights:   4%|▍         | 15/351 [00:00<00:02, 119.31it/s]Loading weights:   8%|▊         | 28/351 [00:00<00:02, 114.05it/s]Loading weights:  12%|█▏        | 41/351 [00:00<00:02, 115.71it/s]Loading weights:  15%|█▌        | 54/351 [00:00<00:02, 120.48it/s]Loading weights:  23%|██▎       | 79/351 [00:00<00:01, 157.28it/s]Loading weights:  27%|██▋       | 95/351 [00:00<00:02, 126.97it/s]Loading weights:  34%|███▎      | 118/351 [00:00<00:01, 148.21it/s]Loading weights:  38%|███▊      | 134/351 [00:01<00:01, 126.94it/s]Loading weights:  45%|████▍     | 157/351 [00:01<00:01, 146.59it/s]Loading weights:  49%|████▉     | 173/351 [00:01<00:01, 125.81it/s]Loading weights:  56%|█████▌    | 196/351 [00:01<00:01, 145.98it/s]Loading weights:  60%|██████    | 212/351 [00:01<00:01, 126.55it/s]Loading weights:  67%|██████▋   | 235/351 [00:01<00:00, 145.22it/s]Loading weights:  72%|███████▏  | 251/351 [00:01<00:00, 127.13it/s]Loading weights:  78%|███████▊  | 274/351 [00:02<00:00, 145.54it/s]Loading weights:  83%|████████▎ | 290/351 [00:02<00:00, 126.23it/s]Loading weights:  89%|████████▉ | 313/351 [00:02<00:00, 144.71it/s]Loading weights:  94%|█████████▎| 329/351 [00:02<00:00, 126.07it/s]Loading weights: 100%|██████████| 351/351 [00:02<00:00, 136.55it/s]
+model=deepseek-ai/DeepSeek-V2-Lite-Chat set=promoe suite=e4 prompts=6 repeats=2 slots=208/1664 (12.5%) non-expert=2.71 GB expert=17.3 MB
+  rep 0 lru-layer                 5.91 tok/s  TPOT  169.27 ms  TTFT  1627.7 ms  loading 87.7%  hit 0.285  identical=True trace-mismatch=0
+  rep 0 lru                       5.62 tok/s  TPOT  178.04 ms  TTFT  1849.8 ms  loading 88.3%  hit 0.236  identical=True trace-mismatch=0
+  rep 0 static                    4.89 tok/s  TPOT  204.52 ms  TTFT  1624.2 ms  loading 89.8%  hit 0.132  identical=True trace-mismatch=0
+  rep 0 fate                      6.31 tok/s  TPOT  158.59 ms  TTFT  1828.5 ms  loading 86.4%  hit 0.262  identical=True trace-mismatch=0
+  rep 0 hobbit                    6.09 tok/s  TPOT  164.14 ms  TTFT  1809.1 ms  loading 86.8%  hit 0.251  identical=True trace-mismatch=0
+  rep 0 promoe                    6.08 tok/s  TPOT  164.47 ms  TTFT  1822.9 ms  loading 87.0%  hit 0.243  identical=True trace-mismatch=0
+  rep 0 ours-near                 6.12 tok/s  TPOT  163.43 ms  TTFT  1819.0 ms  loading 86.9%  hit 0.246  identical=True trace-mismatch=0
+  rep 0 ours                      6.00 tok/s  TPOT  166.57 ms  TTFT  1793.7 ms  loading 86.8%  hit 0.266  identical=True trace-mismatch=0
+  rep 0 perfect-far               6.19 tok/s  TPOT  161.50 ms  TTFT  1796.6 ms  loading 86.5%  hit 0.248  identical=True trace-mismatch=0
+  rep 0 promoe-paper              6.32 tok/s  TPOT  158.27 ms  TTFT  1617.8 ms  loading 86.5%  hit 0.281  identical=True trace-mismatch=0
+  rep 0 ours-layer                6.13 tok/s  TPOT  163.18 ms  TTFT  1616.2 ms  loading 86.6%  hit 0.292  identical=True trace-mismatch=0
+  rep 1 lru-layer                 5.91 tok/s  TPOT  169.22 ms  TTFT  1626.9 ms  loading 87.8%  hit 0.285  identical=True trace-mismatch=0
+  rep 1 lru                       5.65 tok/s  TPOT  177.14 ms  TTFT  1850.0 ms  loading 88.4%  hit 0.236  identical=True trace-mismatch=0
+  rep 1 static                    4.89 tok/s  TPOT  204.43 ms  TTFT  1623.8 ms  loading 89.8%  hit 0.132  identical=True trace-mismatch=0
+  rep 1 fate                      6.31 tok/s  TPOT  158.59 ms  TTFT  1828.5 ms  loading 86.3%  hit 0.262  identical=True trace-mismatch=0
+  rep 1 hobbit                    6.09 tok/s  TPOT  164.13 ms  TTFT  1809.0 ms  loading 86.8%  hit 0.250  identical=True trace-mismatch=0
+  rep 1 promoe                    6.08 tok/s  TPOT  164.48 ms  TTFT  1822.7 ms  loading 87.0%  hit 0.243  identical=True trace-mismatch=0
+  rep 1 ours-near                 6.12 tok/s  TPOT  163.42 ms  TTFT  1819.2 ms  loading 86.9%  hit 0.246  identical=True trace-mismatch=0
+  rep 1 ours                      6.00 tok/s  TPOT  166.53 ms  TTFT  1793.5 ms  loading 87.0%  hit 0.266  identical=True trace-mismatch=0
+  rep 1 perfect-far               6.19 tok/s  TPOT  161.57 ms  TTFT  1796.3 ms  loading 86.7%  hit 0.248  identical=True trace-mismatch=0
+  rep 1 promoe-paper              6.32 tok/s  TPOT  158.28 ms  TTFT  1617.6 ms  loading 86.5%  hit 0.281  identical=True trace-mismatch=0
+  rep 1 ours-layer                6.13 tok/s  TPOT  163.24 ms  TTFT  1615.7 ms  loading 86.6%  hit 0.292  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_DeepSeek-V2-Lite-Chat__promoe__e4_r125.json

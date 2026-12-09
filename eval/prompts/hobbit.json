@@ -1,0 +1,482 @@
+[
+{
+"dataset": "alpaca",
+"index": 60,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 61,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 62,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 63,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 64,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 65,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 66,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 67,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 68,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 69,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 70,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 71,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 72,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 73,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 74,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 75,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 76,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 77,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 78,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 79,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 80,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 81,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 82,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 83,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 84,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 85,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 86,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 87,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 88,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 89,
+"mode": "exact",
+"length": 16,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 100,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 101,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 102,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 103,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 104,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 105,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 106,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 107,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 108,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 109,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 110,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 111,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 112,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 113,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 114,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 115,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 116,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 117,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 118,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 119,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 120,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 121,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 122,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 123,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 124,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 125,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 126,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 127,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 128,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+},
+{
+"dataset": "alpaca",
+"index": 129,
+"mode": "exact",
+"length": 128,
+"out": 128,
+"eos": false
+}
+]

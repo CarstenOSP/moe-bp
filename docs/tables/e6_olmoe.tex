@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrr}
+\toprule
+configuration & tok/s & $\times$ cache only & loading share & hit rate & GoodPred \\
+\midrule
+cache only & 12.06 {\scriptsize$\pm$0.01} & 1.000 & 85.7\% & 0.407 & 0.000 \\
++ gate (d=1) & 12.66 {\scriptsize$\pm$0.00} & 1.050 & 84.2\% & 0.428 & 0.354 \\
++ tables (d=1) & 13.12 {\scriptsize$\pm$0.00} & 1.088 & 83.6\% & 0.439 & 0.393 \\
++ far horizon (d=1,8) & 13.04 {\scriptsize$\pm$0.01} & 1.082 & 83.7\% & 0.469 & 0.439 \\
++ chunked transfers & 13.08 {\scriptsize$\pm$0.00} & 1.084 & 83.4\% & 0.467 & 0.436 \\
++ early preemption & 13.97 {\scriptsize$\pm$0.02} & 1.158 & 82.1\% & 0.473 & 0.441 \\
++ reordered execution & 14.11 {\scriptsize$\pm$0.01} & 1.171 & 80.4\% & 0.455 & 0.424 \\
+\midrule
+gate + all mechanisms & 13.67 {\scriptsize$\pm$0.00} & 1.134 & 81.3\% & 0.416 & 0.340 \\
+cache + all mechanisms & 12.40 {\scriptsize$\pm$0.01} & 1.028 & 83.7\% & 0.407 & 0.000 \\
+\bottomrule
+\end{tabular}

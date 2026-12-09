@@ -1,0 +1,24 @@
+\begin{tabular}{lrrrrr}
+\toprule
+how the predictions are used & DS-V2-Lite & OLMoE 25\% & DS-MoE-16B & Qwen1.5 & DS-V2-L-Chat \\
+\midrule
+ours: fetch k at $d$=1 & +0.0 & +0.0 & +0.0 & +0.2 & +0.2 \\
+ours: fetch k at $d$=1 and 8 (frozen design) & -0.1 & +0.3 & -0.0 & +0.9 & +0.3 \\
+ours: k at $d$=1, top 1 at $d$=8 & +0.1 & +0.1 & +0.2 & +0.7 & +0.4 \\
+ours: k at $d$=1, top 2 at $d$=8 & +0.3 & +0.2 & +0.4 & +1.1 & +0.8 \\
+ours: k at $d$=1, top $k/2$ at $d$=8 & +0.2 & +0.3 & +0.4 & +1.1 & +0.8 \\
+ours: k at $d$=1; $d$=8 protects only (k) & -0.1 & -0.0 & -0.1 & +0.2 & +0.1 \\
+ours: k at $d$=1; $d$=8 protects only (2k) & -0.5 & -0.1 & -0.1 & +0.2 & -0.0 \\
+ours: k at $d$=1; $d$=8 and 16 protect only (k) & -0.5 & +0.0 & -0.1 & +0.2 & +0.1 \\
+ours: k at $d$=1; $d$=2,4,8 protect only (k) & -0.2 & -0.1 & -0.1 & +0.2 & -0.0 \\
+ours: k at $d$=1, top 1 at $d$=8, rest of k protected & +0.0 & +0.0 & +0.1 & +0.7 & +0.4 \\
+ours: k at $d$=1 and 2 & -0.1 & +0.0 & +0.1 & +0.3 & +0.1 \\
+ours: k at $d$=1 and 4 & -0.1 & +0.1 & -0.0 & +0.7 & +0.2 \\
+ours: k at $d$=1, 2 and 4 & -0.0 & +0.1 & +0.0 & +0.6 & +0.2 \\
+ours: k at $d$=1; $d$=4 protects only (k) & -0.1 & -0.1 & -0.0 & +0.2 & +0.1 \\
+ours: k at $d$=1, top $k/2$ at $d$=2 & +0.1 & +0.1 & +0.0 & +0.3 & +0.2 \\
+ours: tapered k, $k/2$, $k/3$, 1 at $d$=1/2/4/8 & +0.2 & +0.2 & +0.3 & +0.8 & +0.6 \\
+ours: tapered k, $k/2$, $k/3$, 1 at $d$=1/2/4/8, rest of k protected & +0.1 & -0.0 & +0.1 & +0.7 & +0.3 \\
+ours: k at $d$=1, also protect ranks $k{+}1..2k$ at $d$=1 & -0.3 & +0.1 & -0.0 & +0.3 & +0.1 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,722 @@
+[
+{
+"dataset": "chatgpt",
+"index": 80,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 81,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 82,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 83,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 84,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 85,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 86,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 87,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 88,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 89,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 80,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 81,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 82,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 83,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 84,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 85,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 86,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 87,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 88,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 89,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 80,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 81,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 82,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 83,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 84,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 85,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 86,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 87,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 88,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 89,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 80,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 81,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 82,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 83,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 84,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 85,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 86,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 87,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 88,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 89,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 80,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 81,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 82,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 83,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 84,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 85,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 86,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 87,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 88,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 89,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 80,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 81,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 82,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 83,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 84,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 85,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 86,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 87,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 88,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "humaneval",
+"index": 89,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 80,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 81,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 82,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 83,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 84,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 85,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 86,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 87,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 88,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 89,
+"mode": "exact",
+"length": 128,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 80,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 81,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 82,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 83,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 84,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 85,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 86,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 87,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 88,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 89,
+"mode": "exact",
+"length": 256,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 80,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 81,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 82,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 83,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 84,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 85,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 86,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 87,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 88,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+},
+{
+"dataset": "gsm8k",
+"index": 89,
+"mode": "exact",
+"length": 512,
+"out": 1,
+"eos": true
+}
+]

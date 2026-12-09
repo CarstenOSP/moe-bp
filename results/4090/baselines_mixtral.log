@@ -1,0 +1,67 @@
+/home/carsten/moe-bp/baselines/build.py:85: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(epoch=ep + 1, loss=float(loss), train_acc=acc(tr_idx[:4096]), eval_acc=acc(ev_idx), seconds=time.time() - t0))
+model=mistralai/Mixtral-8x7B-Instruct-v0.1 train tokens=8868 sequences=59 layers=32 experts=8 k=2 hidden=4096
+    mlp d=1 epoch 1/10 loss 0.3631 train 0.744 eval(10% split) 0.649 5s
+    mlp d=1 epoch 2/10 loss 0.1927 train 0.954 eval(10% split) 0.774 6s
+    mlp d=1 epoch 3/10 loss 0.1310 train 0.985 eval(10% split) 0.788 7s
+    mlp d=1 epoch 4/10 loss 0.0696 train 0.994 eval(10% split) 0.791 8s
+    mlp d=1 epoch 5/10 loss 0.0361 train 0.997 eval(10% split) 0.797 9s
+    mlp d=1 epoch 6/10 loss 0.0178 train 0.999 eval(10% split) 0.799 10s
+    mlp d=1 epoch 7/10 loss 0.0123 train 0.999 eval(10% split) 0.799 10s
+    mlp d=1 epoch 8/10 loss 0.0072 train 1.000 eval(10% split) 0.801 11s
+    mlp d=1 epoch 9/10 loss 0.0057 train 1.000 eval(10% split) 0.801 12s
+    mlp d=1 epoch 10/10 loss 0.0057 train 1.000 eval(10% split) 0.801 13s
+    mlp d=2 epoch 1/10 loss 0.3676 train 0.735 eval(10% split) 0.637 1s
+    mlp d=2 epoch 2/10 loss 0.2048 train 0.948 eval(10% split) 0.759 2s
+    mlp d=2 epoch 3/10 loss 0.1396 train 0.983 eval(10% split) 0.769 3s
+    mlp d=2 epoch 4/10 loss 0.0756 train 0.993 eval(10% split) 0.772 4s
+    mlp d=2 epoch 5/10 loss 0.0403 train 0.997 eval(10% split) 0.778 4s
+    mlp d=2 epoch 6/10 loss 0.0196 train 0.998 eval(10% split) 0.780 5s
+    mlp d=2 epoch 7/10 loss 0.0125 train 0.999 eval(10% split) 0.781 6s
+    mlp d=2 epoch 8/10 loss 0.0076 train 0.999 eval(10% split) 0.782 7s
+    mlp d=2 epoch 9/10 loss 0.0064 train 1.000 eval(10% split) 0.782 8s
+    mlp d=2 epoch 10/10 loss 0.0063 train 1.000 eval(10% split) 0.782 9s
+    mlp d=4 epoch 1/10 loss 0.3786 train 0.721 eval(10% split) 0.622 1s
+    mlp d=4 epoch 2/10 loss 0.2229 train 0.939 eval(10% split) 0.735 2s
+    mlp d=4 epoch 3/10 loss 0.1531 train 0.980 eval(10% split) 0.745 3s
+    mlp d=4 epoch 4/10 loss 0.0886 train 0.992 eval(10% split) 0.751 3s
+    mlp d=4 epoch 5/10 loss 0.0499 train 0.996 eval(10% split) 0.751 4s
+    mlp d=4 epoch 6/10 loss 0.0228 train 0.998 eval(10% split) 0.756 5s
+    mlp d=4 epoch 7/10 loss 0.0147 train 0.999 eval(10% split) 0.757 6s
+    mlp d=4 epoch 8/10 loss 0.0093 train 0.999 eval(10% split) 0.758 6s
+    mlp d=4 epoch 9/10 loss 0.0068 train 1.000 eval(10% split) 0.759 7s
+    mlp d=4 epoch 10/10 loss 0.0069 train 1.000 eval(10% split) 0.759 8s
+    mlp d=8 epoch 1/10 loss 0.3900 train 0.707 eval(10% split) 0.607 1s
+    mlp d=8 epoch 2/10 loss 0.2446 train 0.922 eval(10% split) 0.706 1s
+    mlp d=8 epoch 3/10 loss 0.1817 train 0.972 eval(10% split) 0.712 2s
+    mlp d=8 epoch 4/10 loss 0.1087 train 0.988 eval(10% split) 0.715 3s
+    mlp d=8 epoch 5/10 loss 0.0626 train 0.994 eval(10% split) 0.719 3s
+    mlp d=8 epoch 6/10 loss 0.0318 train 0.997 eval(10% split) 0.721 4s
+    mlp d=8 epoch 7/10 loss 0.0188 train 0.998 eval(10% split) 0.721 5s
+    mlp d=8 epoch 8/10 loss 0.0122 train 0.999 eval(10% split) 0.722 5s
+    mlp d=8 epoch 9/10 loss 0.0102 train 0.999 eval(10% split) 0.723 6s
+    mlp d=8 epoch 10/10 loss 0.0095 train 0.999 eval(10% split) 0.723 7s
+    mlp d=12 epoch 1/10 loss 0.4083 train 0.693 eval(10% split) 0.583 1s
+    mlp d=12 epoch 2/10 loss 0.2621 train 0.913 eval(10% split) 0.686 1s
+    mlp d=12 epoch 3/10 loss 0.1961 train 0.965 eval(10% split) 0.691 2s
+    mlp d=12 epoch 4/10 loss 0.1234 train 0.985 eval(10% split) 0.697 2s
+    mlp d=12 epoch 5/10 loss 0.0722 train 0.993 eval(10% split) 0.698 3s
+    mlp d=12 epoch 6/10 loss 0.0390 train 0.996 eval(10% split) 0.701 4s
+    mlp d=12 epoch 7/10 loss 0.0244 train 0.998 eval(10% split) 0.701 4s
+    mlp d=12 epoch 8/10 loss 0.0155 train 0.998 eval(10% split) 0.703 5s
+    mlp d=12 epoch 9/10 loss 0.0131 train 0.999 eval(10% split) 0.704 6s
+    mlp d=12 epoch 10/10 loss 0.0115 train 0.999 eval(10% split) 0.703 6s
+    mlp d=16 epoch 1/10 loss 0.4224 train 0.677 eval(10% split) 0.568 0s
+    mlp d=16 epoch 2/10 loss 0.2750 train 0.905 eval(10% split) 0.671 1s
+    mlp d=16 epoch 3/10 loss 0.2132 train 0.961 eval(10% split) 0.677 1s
+    mlp d=16 epoch 4/10 loss 0.1367 train 0.981 eval(10% split) 0.681 2s
+    mlp d=16 epoch 5/10 loss 0.0821 train 0.991 eval(10% split) 0.686 2s
+    mlp d=16 epoch 6/10 loss 0.0472 train 0.995 eval(10% split) 0.691 3s
+    mlp d=16 epoch 7/10 loss 0.0310 train 0.997 eval(10% split) 0.688 3s
+    mlp d=16 epoch 8/10 loss 0.0194 train 0.998 eval(10% split) 0.689 4s
+    mlp d=16 epoch 9/10 loss 0.0173 train 0.998 eval(10% split) 0.690 4s
+    mlp d=16 epoch 10/10 loss 0.0143 train 0.999 eval(10% split) 0.690 4s
+  hobbit        acc@k on layers T>=d  mlp 0.760/0.737/0.709/0.668  eap 0.420/0.416/0.393/0.396  eap_online 0.442/0.434/0.421/0.420  moe_infinity 0.285/0.285/0.286/0.289   (d=1/2/4/8)
+  promoe        acc@k on layers T>=d  mlp 0.750/0.725/0.695/0.661  eap 0.412/0.406/0.385/0.388  eap_online 0.442/0.435/0.423/0.421  moe_infinity 0.283/0.283/0.285/0.285   (d=1/2/4/8)
+saved /home/carsten/moe-bp/baselines/../results/4090/baselines_Mixtral-8x7B-Instruct-v0.1.json

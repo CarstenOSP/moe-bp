@@ -1,6 +1,25 @@
+# data and environments
 traces/
 moe-bp/
-results/download_*.log
+local/
+plan.md
+
+# build products
 __pycache__/
 *.pyc
-plan.md
+predictors/*.so
+
+# logs that only record downloads and job scheduling
+results/download_*.log
+results/*/download_*.log
+results/*/queue.log
+results/*/keepalive.out
+
+# LaTeX intermediates
+docs/*.aux
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.synctex.gz

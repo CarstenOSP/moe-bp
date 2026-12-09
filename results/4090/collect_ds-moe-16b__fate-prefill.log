@@ -1,0 +1,17 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2744.07it/s]
+model=deepseek-ai/deepseek-moe-16b-chat experts=64 topk=6 moe_layers=27 expert=17.3 MB slots=1146 (66% of experts) non-expert=2.94 GB set=fate-prefill prompts=90
+  seq 1/90 tokens=136 elapsed=3s (49.5 tok/s) hit=0.00
+  seq 11/90 tokens=1624 elapsed=28s (59.0 tok/s) hit=0.00
+  seq 21/90 tokens=4520 elapsed=53s (85.8 tok/s) hit=0.00
+  seq 31/90 tokens=9336 elapsed=78s (119.2 tok/s) hit=0.00
+  seq 41/90 tokens=10824 elapsed=103s (104.9 tok/s) hit=0.00
+  seq 51/90 tokens=13720 elapsed=128s (106.9 tok/s) hit=0.00
+  seq 61/90 tokens=18536 elapsed=154s (120.4 tok/s) hit=0.00
+  seq 71/90 tokens=20024 elapsed=179s (112.0 tok/s) hit=0.00
+  seq 81/90 tokens=22920 elapsed=204s (112.4 tok/s) hit=0.00
+  seq 90/90 tokens=27600 elapsed=227s (121.6 tok/s) hit=0.00
+saved /home/carsten/moe-bp/collect/../traces/deepseek-moe-16b-chat__fate-prefill.npz tokens=27600 (decode 0) in 260s; self-check: float16-logit top-k differs from the router's choice on 2396/745200 lookups (3.22e-03)

@@ -1,0 +1,30 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+reference failed for deepseek-moe-16b-chat:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 381, in from_pretrained
+    model_class = get_class_from_dynamic_module(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/dynamic_module_utils.py", line 625, in get_class_from_dynamic_module
+    return get_class_in_module(class_name, final_module, force_reload=force_download)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/dynamic_module_utils.py", line 309, in get_class_in_module
+    module_spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/carsten/.cache/huggingface/modules/transformers_modules/deepseek_hyphen_ai/deepseek_hyphen_moe_hyphen_16b_hyphen_chat/eefd8ac7e8dc90e095129fe1a537d5e236b2e57c/modeling_deepseek.py", line 50, in <module>
+    from transformers.utils.import_utils import is_torch_fx_available
+ImportError: cannot import name 'is_torch_fx_available' from 'transformers.utils.import_utils' (/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/utils/import_utils.py). Did you mean: 'is_torch_available'?
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2687.36it/s]
+  lru, every slot              identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+  lru 12.5%, 3 chunks          identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+  per-layer pools of k         identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+  per-layer pools of 1         identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+  arc per layer                identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+  hobbit policy                identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+  no reorder, no early drop    identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+  gate prefetch p=3, 3 chunks  identical across configurations: True   vs reference: tokens -, logits bit-identical -, max |diff| 0
+saved /home/carsten/moe-bp/runtime/../results/4090/selfcheck_deepseek-moe-16b-chat.json

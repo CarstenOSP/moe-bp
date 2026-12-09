@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{tables + gate (ours)} & gate & \multicolumn{4}{c}{decode tok/s in a real run} & \multicolumn{2}{c}{ProMoE MLP} \\
+model & state & offline & inline: tables & inline: gate & inline & ours, & ours, & gate, & gate, & params / layer & training \\
+ & (MB / $d$) & ($\mu$s) & ($\mu$s / layer) & + copy ($\mu$s) & ($\mu$s) & dump & inline & dump & inline & (M) & (s, GPU) \\
+\midrule
+OLMoE-1B-7B & 1.11 & 3.0 & 62 & 153 & 100 & 14.09 & 14.02 & 13.68 & 13.67 & -- & -- \\
+DeepSeek-V2-Lite & 1.14 & 3.0 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+DeepSeekMoE-16B-chat & 1.15 & 3.0 & 42 & 162 & 99 & 19.11 & 18.36 & 19.38 & 19.04 & 2.00 & 18 \\
+Qwen1.5-MoE-A2.7B-Chat & 1.07 & 2.8 & 40 & 143 & 93 & 30.38 & 28.56 & 30.08 & 29.42 & 2.00 & 29 \\
+DeepSeek-V2-Lite-Chat & 1.14 & 3.1 & 41 & 139 & 86 & 22.46 & 21.18 & 22.70 & 22.30 & 2.00 & 26 \\
+Mixtral-8x7B-Instruct & 0.21 & 0.5 & -- & -- & -- & -- & -- & -- & -- & 2.00 & 13 \\
+\bottomrule
+\end{tabular}

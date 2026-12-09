@@ -1,0 +1,999 @@
+\section{The predictor}
+\label{sec:predictor}
+
+Other predictor variants were tested earlier in the project; they are documented in \code{findings.md} and
+not here. This section describes two things only: the predictor that every later experiment uses, and the
+\emph{ladder} tables, a smaller alternative to its tables that was built and measured alongside it.
+
+\subsection{Overview}
+\label{pred:overview}
+
+The predictor answers one question: for the token being processed, which experts will a later MoE layer
+use? The answer lets the runtime start copying those experts' weights to the GPU before the layer runs.
+The default configuration has four parts:
+
+\begin{enumerate}\itemsep0.1em
+  \item the \textbf{cross-layer gate}: the published heuristic of Fate and HOBBIT, used as it is. The
+        router input of an earlier layer is pushed through the router of the target layer;
+  \item \textbf{summed vote tables}: seven tables of small per-expert counters, each indexed by a different
+        piece of routing history;
+  \item a \textbf{per-expert combiner}: a small logistic model per layer that merges the gate and the seven
+        tables into one score per expert;
+  \item \textbf{early tables}: three further vote tables, with a combiner of their own, for the first
+        layers of each token, which have no earlier layer in the same token to predict from.
+\end{enumerate}
+
+The tables and the combiners are learned online, while the model generates. Nothing is trained offline and
+the predictor needs no data other than the routing it observes. Figure~\ref{pred:fig-pipeline} shows the
+data flow for one prediction.
+
+The predictor exists in two forms, and the numbers in this section come from both.
+
+\begin{itemize}\itemsep0.1em
+  \item The \textbf{design study} (Sections~\ref{pred:design} to~\ref{pred:ladder}) is in Python:
+        \code{predictors/votes.py} holds the tables and \code{predictors/combiner.py} the combiner and the
+        scoring; \code{python predictors/combiner.py} with no options runs the default configuration. Its
+        tables grow without limit. It was run on the two development models, OLMoE-1B-7B and
+        DeepSeek-V2-Lite, on the development traces collected on the project's earlier server (an RTX
+        A6000 machine).
+  \item The \textbf{bounded implementation} (Section~\ref{pred:bounded}) is in C:
+        \code{predictors/fastpred.c}, driven by \code{predictors/fast.py}. It is the same design with tables
+        of fixed size, about 1.1\,MB of state per lookahead for a model with 64 experts per layer. Every
+        later experiment in this report uses this form, and its configuration was frozen before any
+        held-out trace existed (Section~\ref{pred:freeze}).
+\end{itemize}
+
+In the design study, predicting one layer ahead, the default names 88\% of the needed experts on OLMoE and
+83\% on DeepSeek-V2-Lite, against 82\% and 80\% for the cross-layer gate alone. Eight layers ahead it names
+80\% and 66\%, against 46\% and 50\%. Those figures are for the layers that have a hidden state $d$ layers
+earlier in the same token. The first $d$ layers of each token do not, and are predicted from the previous
+token by the early tables; over all layers, the default names 88\% and 82\% one layer ahead and 77\% and
+63\% eight layers ahead.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=5pt, font=\small},
+    lab/.style={font=\footnotesize, align=center},
+    >={Stealth[length=2mm]}, node distance=7mm and 11mm]
+  \node[box] (heur) {Cross-layer gate\\$h = W_T\,x_{T-d}$};
+  \node[box, right=of heur] (comb) {Combiner\\$s_e = w_{T,e}^\top x_e + b_{T,e}$};
+  \node[box, right=of comb] (out) {Prefetch set\\top $k$ or $2k$};
+  \node[box, below=10mm of heur] (votes) {Vote tables\\7 tables, one counter per expert};
+  \node[box, below=10mm of out] (truth) {Layer $T$ runs:\\true set $S_T$};
+  \draw[->] (heur) -- (comb);
+  \draw[->] (comb) -- (out);
+  \draw[->] (votes.east) -| (comb.south);
+  \draw[->] (out) -- (truth);
+  \draw[->, dashed] (truth.south) -- ++(0,-5mm) -| node[lab, pos=0.25, below] {updates} (votes.south);
+  \draw[->, dashed] (truth.north west) -- (comb.south east);
+\end{tikzpicture}
+\caption{The default configuration for one prediction of a layer $T \ge d$. Solid arrows: prediction, made
+$d$ layers before layer $T$ runs. Dashed arrows: updates, made once layer $T$ has run and the truth is
+known. For the layers $T < d$ the picture is the same without the gate and with the three early tables in
+place of the seven vote tables.}
+\label{pred:fig-pipeline}
+\end{figure}
+
+\subsection{Setting, notation and terms}
+\label{pred:setting}
+
+A model has $L$ MoE layers, each with $E$ experts, of which $k$ are used per token. At layer $T$ the router
+computes one score per expert, the \emph{logits} $r_T = W_T\,x_T \in \mathbb{R}^{E}$, from its input $x_T$
+(the token's hidden state as it enters the router). The \emph{top $k$} of a score vector are the $k$ experts
+with the largest scores. The \emph{true set} $S_T$ is the top $k$ of $r_T$: the experts the layer really
+runs. OLMoE-1B-7B has $L=16$, $E=64$, $k=8$; DeepSeek-V2-Lite has $L=26$, $E=64$, $k=6$.
+
+\begin{description}\itemsep0.2em
+\item[Lookahead $d$] (also \emph{lead} or \emph{horizon}). A prediction for layer $T$ at lookahead $d$ is
+  made when layer $T-d$ of the same token runs. It may use anything known at that point: the router input
+  $x_{T-d}$, the experts used at layer $T-d$, the token id, and everything about earlier tokens. The larger
+  $d$, the more compute time there is to hide a copy behind, and the less is known about layer $T$.
+\item[One predictor per lookahead.] Each lookahead has its own independent copy of every component below
+  (tables, combiner weights), and predicts all layers. The design study uses $d \in \{1,2,4,8\}$.
+\item[Layers $T \ge d$ and layers $T < d$.] A layer $T \ge d$ has a layer $d$ steps earlier in the same
+  token. A layer $T < d$ does not; it is one of the \emph{early layers} and is treated in
+  Section~\ref{pred:early}.
+\item[Recall@$k$.] The share of the true set $S_T$ that is contained in the predicted set, averaged over
+  the scored lookups. When the predicted set has exactly $k$ experts this is the same number as the
+  ``accuracy'' of the later sections ($|\text{predicted} \cap \text{true}|/k$). Recall@8 is reported for
+  OLMoE and recall@6 for DeepSeek-V2-Lite.
+\item[Prefetch $k$ and prefetch $2k$.] With \emph{prefetch $k$} the predicted set is the $k$ best-scored
+  experts. With \emph{prefetch $2k$} it is the $2k$ best-scored experts, and recall is still measured
+  against the $k$ true ones: fetching twice as many candidates raises the chance of covering the true
+  set, at the price of more copies.
+\item[Prefill and decode tokens.] Prefill tokens are the tokens of the prompt; decode tokens are the tokens
+  the model generates. All predictors learn from both and are scored on decode tokens only.
+\item[Online.] Every table and weight starts empty or at a fixed initial value and is updated after each
+  layer of each token, from the routing just observed. There is no separate training phase.
+\end{description}
+
+\subsection{Design of the default configuration}
+\label{pred:design}
+
+\subsubsection{Component 1: the cross-layer gate}
+\label{pred:gate}
+
+Fate and HOBBIT predict layer $T$'s experts by pushing an earlier layer's router input through layer $T$'s
+router:
+\begin{equation}
+  h = W_T\,x_{T-d} \in \mathbb{R}^{E}.
+  \label{pred:eq-gate}
+\end{equation}
+This is the \emph{cross-layer gate}. The design study and the code call it the \emph{heuristic}
+(\code{heur}); the two names mean the same thing. Below, ``the gate'' always means this cross-layer
+product, never a layer's own router. It needs no state and nothing is learned. It is accurate one layer
+ahead and decays quickly with $d$, because the hidden state changes between layer $T-d$ and layer $T$. The
+default uses it unchanged. Used alone, it predicts the top $k$ (or $2k$) of $h$.
+
+\paragraph{Scaling.} Before it enters the combiner, $h$ is standardised with the mean and standard deviation
+of its own $2k$ largest entries, so that the experts near the decision boundary are on a comparable scale
+from one prediction to the next:
+\begin{equation}
+  \phi(h) = \frac{h - \operatorname{mean}_{\text{top }2k}(h)}{\operatorname{std}_{\text{top }2k}(h) + \epsilon},
+  \qquad \epsilon = 10^{-6}.
+  \label{pred:eq-scale}
+\end{equation}
+
+\paragraph{Which logits.} The default uses the gate's logits for all $E$ experts when the traces have them
+(collected with \code{-{}-full-xlayer}) and falls back to its top-$2k$ logits otherwise. All numbers in this
+section use the logits of all experts.
+
+\subsubsection{Component 2: summed vote tables}
+\label{pred:votes}
+
+Each table is indexed by a different feature of the lookup. A row holds one small counter per expert. A
+counter in the row for some feature value says how often that expert was in the true set when the feature
+had that value. A lookup reads one row from each table (two of the tables sum several rows), divides it by
+its largest counter so that it lies in $[0,1]$, and passes the result to the combiner as one input column.
+Table~\ref{pred:tab-votes} lists the seven tables.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Table & Row index for target layer $T$ & Uses \\
+\midrule
+\code{pairwise}     & each expert in $S_{T-d}$ (rows summed) & this token's earlier layer \\
+\code{token}        & token id & token only \\
+\code{token+top1}   & token id, top-1 expert at layer $T-d$ & token and earlier layer \\
+\code{token+top2}   & token id, top-2 experts at layer $T-d$ & token and earlier layer \\
+\code{token+prev}   & token id, previous token id & two tokens \\
+\code{prev-experts} & each expert the previous token used at layer $T$ (rows summed) & previous token \\
+\code{prev-token}   & previous token id & previous token \\
+\bottomrule
+\end{tabular}
+\caption{The vote tables. Every row index also includes the target layer $T$. ``Top-$m$ experts at layer
+$T-d$'' are the $m$ experts with the highest router logits there; the two of \code{token+top2} are taken as
+an unordered pair. The last three tables and \code{token} need nothing from the current token's layers.}
+\label{pred:tab-votes}
+\end{table}
+
+\paragraph{The two summed tables.} \code{pairwise} and \code{prev-experts} have one row per (target layer,
+expert), so $L \cdot E$ rows each, stored densely. For \code{pairwise}, each of the $k$ experts used at
+layer $T-d$ selects a row, and the $k$ rows are added: every source expert votes for the experts that have
+followed it at layer $T$. \code{prev-experts} does the same with the $k$ experts that the previous token
+used at layer $T$ itself. The sum is divided by its largest entry.
+
+\paragraph{The five keyed tables.} The other five tables are indexed by a key made of token ids and expert
+ids (and the layer). In the design study each is a dictionary from the exact key to a row, so a row is
+created the first time its key is updated and two keys never share a row.
+
+\paragraph{Update.} After layer $T$ runs, every row that was read gets $+1$ on the counters of the experts in
+$S_T$. When any counter in a row reaches 7 the whole row is halved, so recent behaviour outweighs old
+behaviour and a counter fits in 3 bits. For the two summed tables the $k$ rows read by one lookup are
+treated as one block: all are halved together when any counter in any of them reaches 7. Of the caps tried
+(3, 7, 15, 31, 127), 7 was best: up to 1.1 points above 31 at $d=8$, with rows 40\% smaller. Every table is
+updated on every lookup. A row that has never been seen contributes zeros.
+
+\paragraph{Relation to branch predictors.} This is the structure of perceptron and GEHL branch predictors:
+several tables of small counters indexed by different histories, summed to a decision. It differs from
+TAGE-style tables, which store one answer per entry and let the longest matching entry answer alone; the
+ladder of Section~\ref{pred:ladder} is of that kind. Here every table contributes graded evidence on every
+lookup, so there is no all-or-nothing match.
+
+\paragraph{Size.} In the design study rows are created on demand and never evicted, so the keyed tables are
+unbounded. On the development traces they hold 70{,}000 to 275{,}000 rows per keyed table
+(Table~\ref{pred:tab-state}). Section~\ref{pred:bounded} gives the form with a fixed size.
+
+\subsubsection{Component 3: the per-expert combiner}
+\label{pred:combiner}
+
+For each expert $e$ the combiner forms an input vector $x_e \in \mathbb{R}^{8}$: the seven normalised vote
+columns and $\phi(h)_e$. Every expert has its own weight vector $w_{T,e} \in \mathbb{R}^{8}$ and bias
+$b_{T,e}$ at each layer:
+\begin{equation}
+  s_e = w_{T,e}^\top x_e + b_{T,e},
+  \label{pred:eq-score}
+\end{equation}
+and the predicted set is the $k$ (or $2k$) experts with the largest $s_e$. Weights start at 1 and biases at 0.
+
+After layer $T$ runs, let $y_e = 1$ if $e \in S_T$ and 0 otherwise, and $p_e = \sigma(s_e)$, where $\sigma$
+is the logistic function and $s_e$ is clipped to $[-30, 30]$. One gradient step on the logistic loss
+follows, with $\eta_w = 0.05$ and $\eta_b = 0.02$:
+\begin{equation}
+  w_{T,e} \leftarrow w_{T,e} - \eta_w\,(p_e - y_e)\,x_e, \qquad
+  b_{T,e} \leftarrow b_{T,e} - \eta_b\,(p_e - y_e).
+  \label{pred:eq-sgd}
+\end{equation}
+The two learning rates are fixed: they are the same for every model, layer and lookahead. Because every
+expert is scored separately, the combiner can reorder experts near the top-$k$ boundary using all the
+evidence at once. The bias $b_{T,e}$ learns how popular expert $e$ is at layer $T$ independently of any
+input. The state is 576 numbers per layer for $E=64$: 8 weights and 1 bias for each expert.
+
+Table~\ref{pred:tab-weights} shows what is learned: the gate carries most of the weight one layer ahead and
+much less eight layers ahead, where the tables have gained.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Input & $d=1$ & $d=2$ & $d=4$ & $d=8$ \\
+\midrule
+Cross-layer gate      & 3.30 & 2.44 & 1.54 & 0.88 \\
+\code{token+top2}     & 0.92 & 1.00 & 1.09 & 1.19 \\
+\code{pairwise}       & 0.87 & 0.95 & 1.08 & 1.03 \\
+\code{token+prev}     & 0.79 & 0.89 & 0.98 & 1.04 \\
+\code{token+top1}     & 0.70 & 0.78 & 0.89 & 1.05 \\
+\code{prev-experts}   & 0.68 & 0.76 & 0.87 & 0.80 \\
+\code{prev-token}     & 0.64 & 0.67 & 0.72 & 0.79 \\
+\code{token}          & 0.47 & 0.56 & 0.76 & 1.20 \\
+\bottomrule
+\end{tabular}
+\caption{Mean learned combiner weights on OLMoE-1B-7B in the design study, averaged over experts, layers and
+decode tokens.}
+\label{pred:tab-weights}
+\end{table}
+
+\subsubsection{Early tables: the first \texorpdfstring{$d$}{d} layers of a token}
+\label{pred:early}
+
+\paragraph{The gap.} A prediction $d$ layers ahead of layer $T$ is made when layer $T-d$ of the same token
+runs. For the first $d$ layers of a token there is no such layer: to have the same lead, the prediction must
+be made while the \emph{previous} token is still running. At that point the new token's id is not yet
+known, it has no hidden state, and none of its experts have been chosen. The gate and the same-token
+tables therefore cannot predict these layers at any lead. They are $d/L$ of all lookups: a quarter of
+OLMoE's layers at $d=4$ and half at $d=8$.
+
+\paragraph{Early tables.} What is known during the previous token is its id, the token before it, and its
+own experts at every layer it has already run, which includes layer $T$. Three vote tables use exactly that
+(\code{EarlyTables} in
+\code{predictors/votes.py}), with the same counters and update rule as the main tables:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Table & Row index for target layer $T < d$ \\
+\midrule
+\code{prev-token}      & previous token id \\
+\code{prev-two-tokens} & previous token id and the one before it \\
+\code{prev-experts}    & each expert the previous token used at layer $T$ (rows summed) \\
+\bottomrule
+\end{tabular}
+\caption{The early tables. Every row index also includes the target layer $T$. \code{prev-experts} is
+stored densely with one row per (early layer, expert); the other two are keyed.}
+\label{pred:tab-early-tables}
+\end{table}
+
+Their votes go through a combiner of the same form as in Section~\ref{pred:combiner}, with its own weights
+and biases (three weights and one bias per early layer and expert, weights starting at 1) and no gate
+input. The early tables are separate from the main tables: a lookahead-$d$ predictor has its seven main
+tables for the layers $T \ge d$ and its three early tables for the layers $T < d$. The first token of a
+sequence has no previous token; its early layers are not predicted, and in the design study they count as
+missed if the token is a decode token.
+
+\subsubsection{Order of operations}
+\label{pred:order}
+
+For each token, in sequence order, the first $d$ layers are predicted as described in
+Section~\ref{pred:early}. Then, for each target layer $T \ge d$:
+\begin{enumerate}\itemsep0.1em
+  \item Compute $h$ and the seven vote columns.
+  \item Score all $E$ experts with the combiner and take the top $k$ (or $2k$).
+  \item If the token is a decode token, record recall against $S_T$.
+  \item Update the combiner, then the vote tables, using $S_T$.
+\end{enumerate}
+Prediction always comes before the update for the same lookup, so nothing is scored on data it has already
+seen. Prefill tokens go through the same steps and update everything, but are not scored. No state is reset
+between sequences or workloads. The only per-sequence rule concerns the first token of a sequence, which
+has no previous token: \code{prev-experts} contributes nothing for it, and the two tables keyed on the
+previous token id see a reserved ``no previous token'' id.
+
+\subsection{Results of the design study (unbounded tables)}
+\label{pred:study}
+
+\paragraph{Traces.} Three workloads (WikiText-103, GSM8K, HumanEval), greedy decoding at batch 1;
+51{,}598 tokens for OLMoE-1B-7B (28{,}800 decode) and 30{,}596 for DeepSeek-V2-Lite (15{,}254 decode).
+These are the development traces of the earlier server (RTX A6000); the three workloads are replayed as one
+stream in the order GSM8K, HumanEval, WikiText. One run of the default configuration scores the three
+predictors in Table~\ref{pred:tab-results} side by side, each with its own online weights, so the table
+doubles as the ablation of the two inputs.
+
+\subsubsection{Layers with an earlier layer in the same token (\texorpdfstring{$T \ge d$}{T >= d})}
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Predictor & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Gate alone                    & 0.822 & 0.756 & 0.637 & 0.461 & 0.801 & 0.728 & 0.628 & 0.502 \\
+Vote tables alone             & 0.822 & 0.817 & 0.807 & 0.791 & 0.681 & 0.672 & 0.654 & 0.628 \\
+\textbf{Default (gate + vote tables)} & \textbf{0.882} & \textbf{0.856} & \textbf{0.826} & \textbf{0.796} & \textbf{0.833} & \textbf{0.783} & \textbf{0.722} & \textbf{0.655} \\
+\midrule
+Gate, prefetch $2k$           & 0.959 & 0.921 & 0.828 & 0.653 & 0.955 & 0.907 & 0.818 & 0.684 \\
+Default, prefetch $2k$        & 0.986 & 0.976 & 0.958 & 0.935 & 0.973 & 0.944 & 0.894 & 0.827 \\
+\bottomrule
+\end{tabular}
+\caption{Design study: recall on decode tokens for the layers $T \ge d$, from
+\code{results/combiner\_<model>.json}. ``Vote tables alone'' is the combiner with the seven vote columns and
+no gate input.}
+\label{pred:tab-results}
+\end{table}
+
+Three observations follow from the table. The vote tables are nearly flat in $d$, while the gate decays.
+The tables alone pass the gate from $d=2$ on OLMoE and from $d=4$ on DeepSeek-V2-Lite, with no hidden-state
+input at all. And the two are complementary: together they beat either alone at every lookahead on both
+models, although at $d=8$ on OLMoE the gate adds only 0.5 points to the tables.
+
+\subsubsection{The early layers (\texorpdfstring{$T < d$}{T < d})}
+
+Table~\ref{pred:tab-early} scores the early tables on the first $d$ layers of each decode token. For
+comparison it also gives \emph{popularity only}: the same combiner with no inputs, which leaves the learned
+per-expert bias. That is what a predictor without history tables can do for these layers, and it is what
+the gate alone is paired with below.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Predictor for layers $T<d$ & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Share of all lookups              & 6\% & 12\% & 25\% & 50\% & 4\% & 8\% & 15\% & 31\% \\
+\midrule
+Popularity only                   & 0.313 & 0.318 & 0.335 & 0.396 & 0.191 & 0.179 & 0.187 & 0.206 \\
+\textbf{Early tables}             & \textbf{0.791} & \textbf{0.764} & \textbf{0.739} & \textbf{0.734} & \textbf{0.599} & \textbf{0.625} & \textbf{0.613} & \textbf{0.587} \\
+\bottomrule
+\end{tabular}
+\caption{Design study: recall on the first $d$ layers of each decode token, predicted from the previous
+token only.}
+\label{pred:tab-early}
+\end{table}
+
+\subsubsection{All layers at a true lead of \texorpdfstring{$d$}{d}}
+
+Table~\ref{pred:tab-all} counts every layer of every decode token at a true lead of $d$ layers. Each
+predictor is paired with an early-layer predictor of its own kind: the gate alone with popularity only;
+anything that uses tables with the early tables.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+All layers, prefetch $k$ & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Gate alone                         & 0.791 & 0.701 & 0.561 & 0.429 & 0.777 & 0.686 & 0.560 & 0.411 \\
+Vote tables alone                  & 0.820 & 0.810 & 0.790 & 0.763 & 0.678 & 0.669 & 0.648 & 0.615 \\
+Gate + ladder                      & 0.863 & 0.827 & 0.782 & 0.746 & 0.818 & 0.758 & 0.685 & 0.608 \\
+\textbf{Default (gate + vote tables)} & \textbf{0.876} & \textbf{0.844} & \textbf{0.804} & \textbf{0.765} & \textbf{0.824} & \textbf{0.771} & \textbf{0.705} & \textbf{0.634} \\
+\midrule
+All layers, prefetch $2k$ & & & & & & & & \\
+\midrule
+Gate alone                         & 0.930 & 0.867 & 0.749 & 0.617 & 0.931 & 0.861 & 0.742 & 0.579 \\
+Vote tables alone                  & 0.942 & 0.936 & 0.923 & 0.904 & 0.832 & 0.825 & 0.807 & 0.779 \\
+Gate + ladder                      & 0.977 & 0.958 & 0.928 & 0.895 & 0.962 & 0.925 & 0.861 & 0.782 \\
+\textbf{Default (gate + vote tables)} & \textbf{0.982} & \textbf{0.965} & \textbf{0.937} & \textbf{0.907} & \textbf{0.965} & \textbf{0.931} & \textbf{0.874} & \textbf{0.803} \\
+\bottomrule
+\end{tabular}
+\caption{Design study: recall over all layers of every decode token at a lead of $d$ layers, from the
+\code{\_all} fields of \code{results/combiner\_<model>[\_ladder].json}. The ladder is described in
+Section~\ref{pred:ladder}; its row uses the early tables for $T<d$, which are not bounded.}
+\label{pred:tab-all}
+\end{table}
+
+Counting all layers lowers every row, and lowers the gate alone the most, because its early layers fall
+back to popularity. The early layers can only be predicted from history. With the early tables the default
+keeps 0.876 and 0.824 one layer ahead and 0.765 and 0.634 eight layers ahead (OLMoE and DeepSeek-V2-Lite),
+against 0.791, 0.777, 0.429 and 0.411 for the gate alone.
+
+\subsubsection{State}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Component & State per lookahead & Notes \\
+\midrule
+Cross-layer gate & none & reuses the model's router weights \\
+Vote tables & about 18\,MB / 21\,MB at $d=1$ & 3 bits per counter; unbounded \\
+Early tables & about 4\,MB / 3\,MB at $d=8$ & 3 bits per counter; unbounded \\
+Combiner   & 576 numbers per layer & 8 weights and 1 bias for each of 64 experts \\
+\bottomrule
+\end{tabular}
+\caption{Design study: state held by one lookahead distance on the development traces. Where two sizes are
+given they are for OLMoE-1B-7B and DeepSeek-V2-Lite.}
+\label{pred:tab-state}
+\end{table}
+
+In more detail, the vote tables take 17.9\,MB on OLMoE and 21.2\,MB on DeepSeek-V2-Lite per lookahead at
+$d=1$, and 9.5 and 14.9\,MB at $d=8$, at 3 bits per counter and ignoring the storage of keys. The early
+tables add 0.5 and 0.3\,MB at $d=1$ and 4.2 and 2.8\,MB at $d=8$. These sizes are what the traces happened
+to fill, not a budget: a longer trace would grow them further.
+
+\subsubsection{Prefetch \texorpdfstring{$2k$}{2k} by configuration}
+\label{pred:2k}
+
+Table~\ref{pred:tab-2k} collects the prefetch-$2k$ recall of the configurations covered in this section,
+including the ladder of Section~\ref{pred:ladder}. In every case $2k$ experts are fetched and recall is
+measured against the $k$ true ones. How the $2k$ are chosen depends on the predictor: the gate takes its
+$2k$ largest logits; the ladder its answer plus the $k$ best base-voted experts not in it; the combiner the
+$2k$ highest scores.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llcccc@{\hskip 1.2em}cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{OLMoE-1B-7B} & \multicolumn{4}{c}{DeepSeek-V2-Lite} \\
+\cmidrule(r{1.2em}){3-6}\cmidrule{7-10}
+Configuration & File & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Gate only}} \\
+Cross-layer gate                      & H  & 0.959 & 0.921 & 0.828 & 0.653 & 0.955 & 0.907 & 0.818 & 0.684 \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Tables only}} \\
+Ladder, 16 KB                         & T  & 0.889 & 0.888 & 0.884 & 0.867 & 0.750 & 0.741 & 0.723 & 0.696 \\
+Ladder, 64 KB                         & T  & 0.904 & 0.902 & 0.896 & 0.880 & 0.772 & 0.764 & 0.746 & 0.720 \\
+Ladder, 256 KB                        & T  & 0.911 & 0.909 & 0.903 & 0.886 & 0.788 & 0.780 & 0.762 & 0.734 \\
+Combiner: ladder inputs only          & Cl & 0.906 & 0.905 & 0.899 & 0.883 & 0.774 & 0.766 & 0.749 & 0.724 \\
+Combiner: vote tables only            & C  & 0.944 & 0.942 & 0.939 & 0.929 & 0.835 & 0.829 & 0.815 & 0.792 \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Gate and tables}} \\
+Combiner: gate + ladder               & Cl & 0.982 & 0.968 & 0.946 & 0.911 & 0.970 & 0.937 & 0.878 & 0.797 \\
+\textbf{Combiner: gate + vote tables (default)} & C & \textbf{0.986} & \textbf{0.976} & \textbf{0.958} & \textbf{0.935} & \textbf{0.973} & \textbf{0.944} & \textbf{0.894} & \textbf{0.827} \\
+\bottomrule
+\end{tabular}
+\caption{Design study: prefetch-$2k$ recall on decode tokens, layers $T \ge d$: recall@8 with 16 experts
+fetched on OLMoE-1B-7B, recall@6 with 12 fetched on DeepSeek-V2-Lite. Files under \code{results/}:
+H = \code{headroom\_<model>.json}; T = \code{tage\_<model>.json}; C = \code{combiner\_<model>.json} and
+Cl = \code{combiner\_<model>\_ladder.json}. The ladder sizes are those of its tagged tables; the combiner
+rows with the ladder use the 64 KB ladder.}
+\label{pred:tab-2k}
+\end{table}
+
+Fetching $2k$ narrows every gap. At $d=1$ the gate already reaches 0.96 on both models, so the default adds
+about 2 points; at $d=8$ it adds 28 points on OLMoE and 14 on DeepSeek-V2-Lite. The vote tables alone stay
+above 0.92 on OLMoE at every lookahead. The 64 KB ladder with the gate is within 3 points of the vote
+tables with the gate at every lookahead on both models.
+
+The gate's prefetch-$2k$ recall is also stored per workload for OLMoE (Table~\ref{pred:tab-2kwork}). It
+is similar on the three workloads at $d=1$ and $d=2$ and decays less on WikiText at $d=4$ and $d=8$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Workload & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+GSM8K     & 0.961 & 0.924 & 0.821 & 0.629 \\
+HumanEval & 0.953 & 0.910 & 0.813 & 0.623 \\
+WikiText  & 0.964 & 0.931 & 0.849 & 0.706 \\
+\bottomrule
+\end{tabular}
+\caption{Design study: prefetch-$2k$ recall of the cross-layer gate alone per workload on OLMoE-1B-7B
+(recall@8, 16 fetched), from \code{results/<workload>/headroom\_OLMoE-1B-7B-0924.json}.}
+\label{pred:tab-2kwork}
+\end{table}
+
+\subsection{The ladder tables: a bounded alternative to the vote tables}
+\label{pred:ladder}
+
+The ladder is a second history predictor. It takes the place of the vote tables when
+\code{predictors/combiner.py} is run with \code{-{}-history ladder}; the gate, the combiner and the early
+tables stay. It is modelled on TAGE, a CPU branch predictor built from a simple base predictor and several
+\emph{tagged} tables that are indexed with increasingly specific history; the most specific table that
+recognises the current situation gives the answer. The implementation is \code{predictors/tage.py}, with
+the table layout \code{0:1,1:1,1:2,1:4} (written as layers of history\,:\,experts kept from that layer,
+least specific first; \code{0:1} is the token-only table).
+
+In the design study the ladder was the history predictor with a fixed memory budget: 64 KB of tagged tables
+plus a base table. It consists of a \emph{base} table that always has an answer and four tagged tables, the
+tiers of the ladder, each keyed on more of the lookup than the one before (Figure~\ref{pred:fig-ladder}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    tier/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, minimum width=29mm, inner sep=4pt, font=\small},
+    lab/.style={font=\footnotesize, align=center},
+    >={Stealth[length=2mm]}, node distance=5mm]
+  \node[tier] (t0) {Tier 0\\token};
+  \node[tier, right=of t0] (t1) {Tier 1\\token + top-1};
+  \node[tier, right=of t1] (t2) {Tier 2\\token + top-2};
+  \node[tier, right=of t2] (t3) {Tier 3\\token + top-4};
+  \node[tier, below=9mm of t0, minimum width=29mm] (base) {Base\\pairwise votes};
+  \draw[->] ([yshift=5mm]t0.north west) -- node[lab, above] {more specific key: fewer lookups match, each match more accurate} ([yshift=5mm]t3.north east);
+  \node[lab, right=6mm of base, anchor=west] (rule) {The most specific tier with a matching entry answers.\\If no tier matches, the base answers.};
+\end{tikzpicture}
+\caption{The ladder. ``Top-$m$'' means the $m$ experts with the highest router logits at the source layer
+$T-d$. Every key also includes the target layer $T$.}
+\label{pred:fig-ladder}
+\end{figure}
+
+\paragraph{Why a ladder.} An entry keyed on the token and the top-4 experts of the source layer is the most
+accurate kind of entry when it answers (Table~\ref{pred:tab-tiers}), but that key recurs too rarely to
+answer often: even with unlimited memory, the key (token, top-4 experts) had been seen before on only 72\%
+of lookups on OLMoE and 48\% on DeepSeek-V2-Lite. What limits such a table is coverage, not accuracy. The
+ladder therefore keeps one layer of history and varies
+how much of it the key demands: token only, then the token with the top-1, top-2 and top-4 experts of the
+source layer. A lookup that the most specific tier has never seen can still be answered by a less specific
+one.
+
+\paragraph{Base table.} One counter per (target layer, source expert, target expert). Each expert in
+$S_{T-d}$ votes for the experts that have followed it at layer $T$; the base predicts the $k$ experts with
+the most votes. It has the same structure as \code{pairwise} in Table~\ref{pred:tab-votes}, but its rows
+are halved at 31, not 7. It is reported as 32 KB on OLMoE and 52 KB on DeepSeek-V2-Lite at 4 bits per
+counter; counters that saturate at 31 need 5 bits, so 40 KB and 65 KB is the accurate figure.
+
+\paragraph{Keys and hashing.} The key of tier $i$ for target layer $T$ is the list
+\begin{equation}
+  \bigl(\,T,\ \ i,\ \ \text{token id},\ \ \text{the top-}m_i\text{ experts at layer }T-d\text{, sorted by id}\,\bigr),
+  \qquad m_i = 0, 1, 2, 4 .
+  \label{pred:eq-ladder-key}
+\end{equation}
+It is hashed to 64 bits with a per-tier salt. The entry index is the hash modulo the tier's size, and a
+12-bit tag is taken from other bits of the same hash. Each tier is direct-mapped: one entry per index. A
+lookup matches when the stored tag equals the computed one; the full key is never stored.
+
+\paragraph{Entries.} An entry holds the 12-bit tag, one stored expert set ($k$ ids of 6 bits), a 2-bit
+confidence counter and a 2-bit useful counter: 64 bits on OLMoE and 52 on DeepSeek-V2-Lite. The 64 KB is
+split equally, giving 2{,}048 entries per tier on OLMoE and 2{,}520 on DeepSeek-V2-Lite.
+
+\paragraph{Prediction.} All four tiers are looked up. The most specific tier that matches is the
+\emph{provider}; the next match, or the base, is the \emph{alternate}. The answer is the provider's stored
+set, or the base's top $k$ if nothing matches. For prefetch $2k$, the $k$ best base-voted experts not
+already in the answer are added.
+
+\paragraph{Update,} after layer $T$ has run:
+\begin{itemize}\itemsep0.1em
+  \item \textbf{Confidence.} If the provider's set contains at least 75\% of $S_T$, its confidence goes up by
+        one (to at most 3). Otherwise it goes down by one; at zero, the stored set is replaced by $S_T$.
+  \item \textbf{Useful.} If provider and alternate predicted different sets, the provider's useful counter
+        goes up when it was the better of the two and down when it was the worse.
+  \item \textbf{Allocation.} If the answer contained less than 87.5\% of $S_T$, the least specific tier above
+        the provider whose entry has useful $=0$ is overwritten with the new tag and $S_T$. If no such entry
+        is free, the useful counters of those candidates are decremented.
+  \item \textbf{Aging.} Every 65{,}536 updates all useful counters are halved.
+  \item \textbf{Base.} Always updated.
+\end{itemize}
+Unlike the vote tables, only the provider's entry learns from a lookup, and a new entry appears only after a
+misprediction.
+
+\paragraph{Who answers.} Table~\ref{pred:tab-tiers} shows how lookups divide between the tiers one layer
+ahead. The base still answers a fifth to a quarter of them, at much lower recall than any tier.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{OLMoE-1B-7B} & \multicolumn{2}{c}{DeepSeek-V2-Lite} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Answered by & Key & share & recall & share & recall \\
+\midrule
+Base   & source experts vote & 20\% & 0.65 & 26\% & 0.49 \\
+Tier 0 & token               & 17\% & 0.75 & 21\% & 0.54 \\
+Tier 1 & token + top-1       & 17\% & 0.78 & 18\% & 0.63 \\
+Tier 2 & token + top-2       & 20\% & 0.79 & 19\% & 0.67 \\
+Tier 3 & token + top-4       & 26\% & 0.80 & 15\% & 0.76 \\
+\bottomrule
+\end{tabular}
+\caption{The 64 KB ladder in the design study: share of lookups each part answers at $d=1$, and its recall
+on those lookups.}
+\label{pred:tab-tiers}
+\end{table}
+
+\paragraph{In the combiner.} The ladder supplies three inputs per expert in place of the seven vote columns:
+the base table's vote share (the expert's votes divided by the largest vote), whether the expert is in the
+ladder's answer when a tier answered, and whether the previous token used the expert at layer $T$. The
+weights of the first two start at 1 and that of the third at 0. The gate input, the bias and the update are
+as in the default, so the combiner state is 320 numbers per layer for $E=64$: four weights and one bias
+per expert.
+
+\paragraph{Results.} Table~\ref{pred:tab-ladder} sets the ladder against the vote tables in the same roles.
+Without the gate the vote tables are ahead by about 6 points on OLMoE and by 7 to 8 on DeepSeek-V2-Lite.
+With the gate the ladder is 1.4 to 3.9 points behind the vote tables on OLMoE and 0.7 to 3.7 behind on
+DeepSeek-V2-Lite, using about 0.1\,MB where the vote tables use 18 to 21\,MB. Over the gate alone, the gate
+with the ladder gains 5, 8, 16 and 30 points on OLMoE and 2.5, 4, 7 and 12 on DeepSeek-V2-Lite at
+$d = 1, 2, 4, 8$. The all-layer figures are the ``Gate + ladder'' rows of Table~\ref{pred:tab-all} and the
+prefetch-$2k$ figures, including tagged tables of 16 and 256 KB, are in Table~\ref{pred:tab-2k}; the
+ladder's own recall depends only weakly on its size.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{\hskip 1.5em}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.5em}){2-5}\cmidrule{6-9}
+Predictor & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Ladder tables alone            & 0.757 & 0.755 & 0.746 & 0.732 & 0.601 & 0.594 & 0.579 & 0.557 \\
+Vote tables alone              & 0.822 & 0.817 & 0.807 & 0.791 & 0.681 & 0.672 & 0.654 & 0.628 \\
+\midrule
+Gate + ladder                  & 0.868 & 0.836 & 0.796 & 0.757 & 0.826 & 0.770 & 0.698 & 0.618 \\
+Gate + vote tables (default)   & 0.882 & 0.856 & 0.826 & 0.796 & 0.833 & 0.783 & 0.722 & 0.655 \\
+\bottomrule
+\end{tabular}
+\caption{Design study: the ladder tables (64 KB) against the vote tables, recall on decode tokens for the
+layers $T \ge d$. ``Ladder tables alone'' is the ladder's own answer, with no combiner.}
+\label{pred:tab-ladder}
+\end{table}
+
+\subsection{The bounded implementation}
+\label{pred:bounded}
+
+The design study leaves one question open: its vote tables grow with the trace. The bounded implementation
+answers it. \code{predictors/fastpred.c} is the default configuration of Section~\ref{pred:design} with
+every table of fixed size, written in C so that one lookup costs microseconds. It is the predictor of every
+later experiment in this report: \code{predictors/fast.py} replays it over traces to score it and to write
+prediction dumps, and the runtime calls the same code inline, feeding it each layer's routing as it
+happens (Section~\ref{sec:system}).
+
+\subsubsection{How large the tables need to be}
+\label{pred:sizing}
+
+Before the C code was written, the bounded form was tried as a scratch experiment in Python on the
+development traces of the design study (21 November 2026; the code and result files of that experiment are
+not in the repository). The rows of the keyed vote tables were placed in tables of fixed size behind tags,
+and the total size was varied. Table~\ref{pred:tab-size} gives the result, with the ladder and the
+unbounded default for reference. All rows are combined with the gate through the per-expert combiner and
+scored on the layers $T \ge d$, like the default. Sizes include the two dense summed tables but not the
+combiner.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llcccc@{\hskip 1.2em}cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{OLMoE-1B-7B (recall@8)} & \multicolumn{4}{c}{DeepSeek-V2-Lite (recall@6)} \\
+\cmidrule(r{1.2em}){3-6}\cmidrule{7-10}
+Gate + tables & Size & $d{=}1$ & $2$ & $4$ & $8$ & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Ladder (Section~\ref{pred:ladder})  & 0.1\,MB & 0.868 & 0.836 & 0.796 & 0.757 & 0.826 & 0.770 & 0.698 & 0.618 \\
+\midrule
+Vote-table rows in tagged tables    & 0.1\,MB & 0.869 & 0.837 & 0.799 & 0.761 & 0.824 & 0.766 & 0.691 & 0.606 \\
+Same                                & 1.1\,MB & 0.880 & 0.854 & 0.823 & 0.792 & 0.832 & 0.780 & 0.715 & 0.646 \\
+Same                                & 4\,MB   & 0.882 & 0.856 & 0.826 & 0.796 & 0.833 & 0.783 & 0.721 & 0.654 \\
+\midrule
+Unbounded vote tables (study default) & 18 / 21\,MB & 0.882 & 0.856 & 0.826 & 0.796 & 0.833 & 0.783 & 0.722 & 0.655 \\
+\bottomrule
+\end{tabular}
+\caption{Scratch experiment of 21 November 2026 on the development traces: the vote tables at a fixed size.
+Recall on decode tokens, layers $T \ge d$.}
+\label{pred:tab-size}
+\end{table}
+
+About 1\,MB is within 0.9 points of the unbounded vote tables at every lookahead, and within 0.3 points at
+$d \le 2$; at 4\,MB the difference has all but disappeared. At 0.1\,MB the bounded vote tables and the
+ladder are close, with the vote tables slightly ahead on OLMoE and the ladder ahead on DeepSeek-V2-Lite. The
+C implementation uses keyed tables of $2^{13}$ rows, which comes to about 1.1\,MB per lookahead at 64
+experts (Section~\ref{pred:bounded-size}).
+
+\subsubsection{Table layout}
+\label{pred:layout}
+
+One predictor instance serves one lookahead $d$. Its state is listed in Table~\ref{pred:tab-bounded}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+Part & Form in \code{fastpred.c} \\
+\midrule
+Summed tables, $T \ge d$ & \code{pairwise} and \code{prev-experts}: dense arrays of $L \times E$ rows, as
+  in the design study. They were never unbounded. \\
+Keyed tables, $T \ge d$ & \code{token}, \code{token+top1}, \code{token+top2}, \code{token+prev},
+  \code{prev-token}: five direct-mapped tables of $2^{13}$ rows each, every row with a 16-bit tag. \\
+Early summed table, $T < d$ & \code{prev-experts}: a dense array of $\min(d,L) \times E$ rows. \\
+Early keyed tables, $T < d$ & \code{prev-token}, \code{prev-two-tokens}: two direct-mapped tables of
+  $2^{11}$ rows each, every row with a 16-bit tag. \\
+Row & $E$ counters of 3 bits. The row is halved when a counter reaches 7. \\
+Partition & Every keyed table is split into equal regions, one per target layer; a layer only ever reads
+  and writes its own region. \\
+Replacement & On a tag mismatch at update time the row is cleared and taken over by the new key (last
+  writer wins). \\
+Combiner, $T \ge d$ & 8 weights and 1 bias per (layer, expert), 32-bit floats; weights start at 1, biases
+  at 0. \\
+Combiner, $T < d$ & 3 weights and 1 bias per (early layer, expert), same form. \\
+Learning rates & 0.05 for the weights, 0.02 for the biases. \\
+\bottomrule
+\end{tabular}
+\caption{State of the bounded predictor for one lookahead. The defaults of \code{fast.py} are
+\code{-{}-log2rows 13}, \code{-{}-log2rows-early 11}, \code{-{}-lr 0.05} and \code{-{}-bias-lr 0.02}; the
+counter cap is 7.}
+\label{pred:tab-bounded}
+\end{table}
+
+\paragraph{Direct-mapped, tagged.} A \emph{direct-mapped} table has exactly one possible row for each key:
+the key is hashed, and the hash selects the row. Different keys can select the same row. To tell them
+apart, each row also stores a \emph{tag}, a few more bits of the same hash. A lookup trusts a row only when
+the stored tag equals the tag of the key being looked up. The key itself is never stored.
+
+\paragraph{Partition by target layer.} A keyed table of $2^{13}$ rows is divided into $L$ regions of
+$R = \lfloor 2^{13}/L \rfloor$ rows, and the lookups for target layer $T$ use region $T$ only
+(Figure~\ref{pred:fig-table}). The early keyed tables are divided in the same way into $\min(d,L)$ regions
+of $\lfloor 2^{11}/\min(d,L) \rfloor$ rows. The dense tables and the combiner weights are indexed by layer
+already. All state of the predictor is therefore partitioned by target layer: what the predictor knows
+about layer $T$ is changed only by updates for layer $T$. Section~\ref{pred:freeze} explains why this
+matters.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    cell/.style={draw, align=center, minimum height=7mm, inner sep=3pt, font=\footnotesize},
+    lab/.style={font=\footnotesize, align=center},
+    >={Stealth[length=2mm]}]
+  \node[cell, minimum width=20mm] (l0) {layer $0$};
+  \node[cell, minimum width=20mm, right=0mm of l0] (l1) {layer $1$};
+  \node[cell, minimum width=12mm, right=0mm of l1] (la) {$\cdots$};
+  \node[cell, minimum width=20mm, right=0mm of la, fill=black!10] (lT) {layer $T$};
+  \node[cell, minimum width=12mm, right=0mm of lT] (lb) {$\cdots$};
+  \node[cell, minimum width=20mm, right=0mm of lb] (lL) {layer $L-1$};
+  \node[lab, above=2mm of la.north east] {one keyed table: $2^{13}$ rows in $L$ regions of $R = \lfloor 2^{13}/L \rfloor$ rows};
+  \node[cell, minimum width=24mm, below=14mm of l1.south west, anchor=north west] (tag) {tag, 16 bits};
+  \node[cell, minimum width=12mm, right=0mm of tag] (c0) {$c_0$};
+  \node[cell, minimum width=12mm, right=0mm of c0] (c1) {$c_1$};
+  \node[cell, minimum width=16mm, right=0mm of c1] (cd) {$\cdots$};
+  \node[cell, minimum width=12mm, right=0mm of cd] (cE) {$c_{E-1}$};
+  \node[lab, right=3mm of cE] {one row:\\$E$ counters of 3 bits};
+  \draw[->] (lT.south) -- node[lab, right] {row $T \cdot R + (\text{hash} \bmod R)$} (lT.south |- tag.north);
+\end{tikzpicture}
+\caption{One keyed table of the bounded predictor. The lookups for target layer $T$ fall in region $T$; the
+hash of the key selects one row of that region, and the row's tag decides whether it is believed.}
+\label{pred:fig-table}
+\end{figure}
+
+\paragraph{Hashing.} The fields of a key are folded into one 64-bit hash by nested applications of a 64-bit
+mixing function (the SplitMix64 finaliser), starting from a number that identifies the table. For a lookup
+with target layer $T$ and hash $q$, the row is number $T \cdot R + (q \bmod R)$ and the tag is bits 40 to
+55 of $q$ with the lowest of those bits set to one. A row that has never been written has tag zero, which
+no key can produce, so an empty row never matches. Table~\ref{pred:tab-keys} lists the fields.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Table & Table number & Further fields of the key \\
+\midrule
+\code{token}             & 1   & $T$, token id \\
+\code{token+top1}        & 2   & $T$, token id, top-1 expert at layer $T-d$ \\
+\code{token+top2}        & 3   & $T$, token id, top-2 experts at layer $T-d$ in ascending id order \\
+\code{token+prev}        & 4   & $T$, token id, previous token id \\
+\code{prev-token}        & 5   & $T$, previous token id \\
+\midrule
+early \code{prev-token}      & 100 & $T$, previous token id \\
+early \code{prev-two-tokens} & 101 & $T$, previous token id, the token id before it \\
+\bottomrule
+\end{tabular}
+\caption{Keys of the keyed tables in \code{fastpred.c}. A missing previous token is encoded as id $-1$.}
+\label{pred:tab-keys}
+\end{table}
+
+\subsubsection{Prediction and update}
+\label{pred:bounded-ops}
+
+The C code has two entry points per lookup, because in a real run the prediction for layer $T$ is made $d$
+layers before the truth for layer $T$ is known.
+
+\paragraph{\code{pred\_predict}.} For a layer $T \ge d$ the caller supplies the token id, the previous two
+token ids, the experts of layer $T-d$ best first, the previous token's experts at layer $T$, and the gate
+logits $h$ for layer $T$. The function then
+\begin{enumerate}\itemsep0.1em
+  \item computes the index and tag of the five keyed rows;
+  \item fills the seven vote columns: the two summed tables as in Section~\ref{pred:votes}; for each keyed
+        table, the row divided by its largest counter if the tag matches, and zeros if it does not. A
+        lookup never writes to a table;
+  \item standardises $h$ as in Equation~\ref{pred:eq-scale} to obtain the eighth column;
+  \item scores every expert with Equation~\ref{pred:eq-score} and returns the $m$ best experts, best first;
+  \item keeps the row indices, the tags and the input columns in a per-layer record for the update.
+\end{enumerate}
+For a layer $T < d$ it does the same with the three early tables, three weights per expert and no gate. The
+\code{prev-experts} column is left at zero when the token has no previous token in its sequence, and the
+gate column when no gate logits are supplied. How many of the $m$ returned experts are fetched is a setting
+of the runtime, not of the predictor; the dumps written by \code{fast.py} hold up to 16 experts per
+prediction, best first.
+
+\paragraph{\code{pred\_update}.} When the true set $S_T$ is known the function takes the record that
+\code{pred\_predict} left for layer $T$ and
+\begin{enumerate}\itemsep0.1em
+  \item recomputes the scores from the stored input columns, clips them to $[-30,30]$ and takes the gradient
+        step of Equation~\ref{pred:eq-sgd} on every expert's weights and bias;
+  \item updates the summed tables: $+1$ on the counters of the experts in $S_T$ in each of the $k$ rows
+        read, and all $k$ rows halved if any of their counters has reached 7;
+  \item updates each keyed row: if the stored tag differs from the lookup's tag, the tag is replaced and all
+        counters of the row are set to zero; then $+1$ on the counters of the experts in $S_T$, and the row
+        is halved if a counter has reached 7.
+\end{enumerate}
+Step 3 is the whole replacement policy. A row belongs to the key that last updated it. There are no
+confidence or usefulness bits and nothing protects an established row: when two keys that are both in use
+select the same row with different tags, each update by one erases what the other had counted. With
+16-bit tags, two different keys that select the same row are almost always told apart; when they are not,
+they share the row's counters.
+
+\paragraph{Subsets of the inputs.} An instance can be created with any subset of its eight inputs. A
+disabled input has weight zero and is neither used nor trained. \code{fast.py} runs two instances per
+lookahead, one with all inputs (``tables + gate'', the configuration of this report) and one with the seven
+vote columns only (``tables alone''), and reads the gate alone from the traces. The gate input is used up
+to $d=8$; at longer lookaheads the predictor has the vote tables alone (Section~\ref{sec:e1}).
+
+\paragraph{Offline and inline use.} Offline, \code{pred\_run} walks a trace in order and calls
+\code{pred\_predict} and \code{pred\_update} back to back for every token and layer; the layers $T<d$ of a
+token without a previous token in its sequence are skipped. Sets of prompts can be replayed first to warm
+the predictor without being scored (\code{-{}-warm}); otherwise it starts cold, with empty tables. Inline,
+the runtime calls \code{pred\_predict} for layer $T$ while layer $T-d$ runs and \code{pred\_update} once
+layer $T$ has run. During prefill all prompt tokens reach a layer together; \code{pred\_prefill\_layer}
+then predicts and updates for each prompt token in order at that layer, with no lead. Because all state is
+partitioned by target layer, these three orders leave the predictor in exactly the same state.
+
+\paragraph{Agreement with the design study.} With the keyed tables made large enough not to collide
+($2^{20}$ rows) the C code reproduces the Python implementation's accuracy to three decimals on OLMoE
+(0.882, 0.826 and 0.797 at $d=1$, 4 and 8, on the OLMoE development traces collected on the evaluation
+machine). What separates the two forms in accuracy is therefore the finite, tagged and partitioned
+tables, not the arithmetic.
+
+\subsubsection{State size}
+\label{pred:bounded-size}
+
+The size reported for an instance counts 3 bits per counter, 16 bits per tag and 4 bytes per combiner
+number. Let $b = 3$ be the bits per counter, $N$ and $N_e$ the rows of a main and of an early keyed table
+($2^{13}$ and $2^{11}$, rounded down to a multiple of the number of regions), and $d_e = \min(d, L)$ the
+number of early layers. The three parts are then, in bytes,
+\begin{align}
+  \text{tables} &= 2\,L\,E^2\,\tfrac{b}{8} \;+\; 5\,N\,\bigl(E\,\tfrac{b}{8} + 2\bigr), \label{pred:eq-size}\\
+  \text{early tables} &= d_e\,E^2\,\tfrac{b}{8} \;+\; 2\,N_e\,\bigl(E\,\tfrac{b}{8} + 2\bigr), \notag\\
+  \text{combiner} &= 4\,\bigl(9\,L\,E + 4\,d_e\,E\bigr). \notag
+\end{align}
+For the two development models \code{fast.py} reports, per lookahead, tables of 1.11\,MB on OLMoE-1B-7B and
+1.14\,MB on DeepSeek-V2-Lite, early tables of 0.11\,MB on both, and a combiner of 0.04 and 0.06\,MB (the
+early-table and combiner figures are those of the $d=1$ instance). This is the ``about 1.1\,MB per
+lookahead at 64 experts'' quoted elsewhere in the report; the state column of Table~\ref{tab:e8} lists it
+for every model. The running C code stores each counter in a byte for speed, so the memory it occupies is
+larger than the reported size; the reported size is what a packed table would need.
+
+Against the 18 and 21\,MB that the unbounded vote tables reached on the development traces
+(Table~\ref{pred:tab-state}) this is a fixed budget that does not grow with the amount of text seen. What it
+costs in accuracy on the evaluation machine's traces is reported in Section~\ref{sec:e1}: 0.2 to 0.3 points
+at $d=1$ and 0.8 to 1.8 points at $d=8$ against tables of 136\,MB.
+
+\subsubsection{Latency}
+\label{pred:latency}
+
+Two measurements exist for this configuration.
+
+\paragraph{Stand-in, before the implementation.} A C stand-in for one prediction plus one update (7 row
+reads at unpredictable addresses, the per-expert weighted sum, top-8 selection, counter increments) was
+timed on one core of a Xeon Gold 6418H for several table sizes (Table~\ref{pred:tab-latency}). One layer
+takes about 1\,ms of compute on the RTX A6000, so the predictor is 0.1 to 0.2\% of a layer at any of these
+sizes, and table size is not a latency constraint. Not included in the stand-in: computing the gate (one
+router matrix-vector product, common to Fate and HOBBIT) and moving each layer's router choice from the GPU
+to the host. The Python implementation of the design study is far slower and was not timed.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Table size & 64 KB to 1\,MB & 20\,MB & 100\,MB & 1\,GB \\
+\midrule
+Time per (token, layer) & 1.0\,$\mu$s & 1.5\,$\mu$s & 1.7\,$\mu$s & 2.0\,$\mu$s \\
+\bottomrule
+\end{tabular}
+\caption{C stand-in for one prediction plus one update of the default configuration, one core of a Xeon
+Gold 6418H (21 November 2026).}
+\label{pred:tab-latency}
+\end{table}
+
+\paragraph{The implementation.} \code{fast.py} times the replay of \code{fastpred.c} over a trace. On the
+evaluation machine this gives 3.0\,$\mu$s per lookup (prediction plus update) for both development models
+(the ``offline'' column of Table~\ref{tab:e8}). Called from inside the runtime the cost per layer is higher,
+and most of it is not the tables but the gate input, which needs one extra router product per lookahead on
+the GPU and a copy of the result to the host. Those costs, and what they do to decode speed, are measured
+in Section~\ref{sec:e8}.
+
+\subsubsection{The freeze and its one amendment}
+\label{pred:freeze}
+
+\paragraph{The freeze.} The predictor was designed on the two development models. To keep the held-out
+models held out, its configuration was frozen on 30 November 2026 at 21:02:25 EST, before the first held-out
+trace was collected. \code{eval/predictor\_freeze.json} records the frozen defaults (seven vote tables with
+keyed tables of $2^{13}$ rows plus the cross-layer gate, early tables of $2^{11}$ rows, 3-bit counters, a
+per-expert logistic combiner, learning rate 0.05 and bias learning rate 0.02) and the SHA-256 hashes of
+\code{predictors/fastpred.c}, \code{predictors/fast.py} and \code{predictors/metrics.py}. The rule written
+into the file is that \code{fastpred.c} must keep its hash for every held-out result, while \code{fast.py}
+and \code{metrics.py} may change only outside the predictor (input, output and reporting).
+
+\paragraph{The amendment.} The file records one amendment, made on the same day at 22:22:10 EST.
+
+\emph{What was found.} \code{eval/inline\_check.py} runs the predictor inline inside the runtime and
+compares every prediction with the one the offline replay made for the same prompt. On OLMoE only 60\% of
+the inline predictions equalled the offline ones.
+
+\emph{Why.} In the frozen code the keyed tables were shared by all target layers: the layer was part of the
+key, but a row could be used by any layer. When two keys of different layers selected the same row, the
+content of that row at the moment of a lookup depended on which layer had been updated last. The order of
+updates differs between a real run and the trace replay. In a real run the prediction for layer $T$ is made
+$d$ layers before the update for layer $T$, with updates for other layers in between, and prefill proceeds
+layer by layer over all prompt tokens. The replay proceeds token by token and updates each layer
+immediately after predicting it. With shared tables the two orders gave different table contents and
+therefore different predictions. Neither was wrong as a predictor, but the accuracy scored offline would
+not have been the accuracy of the predictor that runs.
+
+\emph{What was changed.} The keyed tables are now partitioned by target layer: each layer owns its share of
+the rows of every keyed table (Section~\ref{pred:layout}). The summed tables and the combiner weights were
+indexed by layer before. With every piece of state owned by one layer, the order in which different layers
+are updated no longer matters, and predicting $d$ layers before updating gives the same result as doing
+both back to back. After the change the inline predictions equal the offline dump exactly: 305{,}280 of
+305{,}280 ranked lists on OLMoE, and likewise on the other models listed in Section~\ref{sec:checks}.
+
+\emph{What had been seen.} No held-out score had been seen before the change. The training and HOBBIT
+prompt-set traces of DeepSeekMoE-16B-chat had been collected by then, but no predictor had been run on any
+held-out trace.
+
+\emph{Effect on the development model.} Table~\ref{pred:tab-amend} gives the accuracy of the bounded
+predictor on the OLMoE development traces before and after. It is unchanged at $d=1$ and $d=2$ and slightly
+lower at $d=4$ and $d=8$. The ``after'' row is the configuration used for every result in
+Section~\ref{sec:results}; it matches the ``tables + gate'' row of Table~\ref{tab:e1olmoe}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Bounded predictor, OLMoE-1B-7B development traces & $d{=}1$ & $2$ & $4$ & $8$ \\
+\midrule
+Frozen code, keyed tables shared by all layers & 0.880 & 0.853 & 0.822 & 0.792 \\
+Amended code, keyed tables partitioned by layer & 0.880 & 0.853 & 0.821 & 0.788 \\
+\bottomrule
+\end{tabular}
+\caption{Effect of the amendment on the development model (accuracy at prefetch $k$, decode tokens, layers
+$T \ge d$), from \code{eval/predictor\_freeze.json}.}
+\label{pred:tab-amend}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{fastpred.c} & SHA-256 \\
+\midrule
+at the freeze       & \code{f4400e2b77ed67e075d19784197693b31af26d2258bf46156e217fe5a2c2eeb7} \\
+after the amendment & \code{cbea3dbdc6574946f8aa11c3bb53940f33e2e4256460d5f36395ee90d4b42506} \\
+\bottomrule
+\end{tabular}
+\caption{Hashes of the predictor source recorded in \code{eval/predictor\_freeze.json}. The file in the
+repository has the second hash.}
+\label{pred:tab-hash}
+\end{table}
+
+\subsection{Limitations}
+\label{pred:limits}
+
+\begin{itemize}\itemsep0.1em
+  \item \textbf{The design-study numbers are for unbounded tables.} Tables~\ref{pred:tab-results}
+        to~\ref{pred:tab-2k} are a ceiling for the vote-table design, not a result at a fixed memory budget.
+        The numbers at a fixed budget are those of the bounded implementation
+        (Tables~\ref{pred:tab-size} and~\ref{pred:tab-amend}, Section~\ref{sec:e1}).
+  \item \textbf{Recall is not speed.} Lead time, contention for the link and cache capacity do not enter any
+        number in this section. The later sections measure them.
+  \item \textbf{The early-layer numbers rest on a simplification.} Lead is counted in layers across the
+        token boundary, ignoring the time spent choosing the next token.
+  \item \textbf{The design was chosen on the traces it is scored on in this section.} Learning is online, so
+        no labels leak, but every design decision (which tables, the counter cap, the learning rates, the
+        table size) was made on the two development models and their three workloads. Held-out models and
+        prompt sets are scored in Section~\ref{sec:e1}.
+  \item \textbf{One sequence at a time.} The tables keyed on the previous token adapt to the sequence being
+        generated; interleaved requests are untested.
+  \item \textbf{No replacement policy beyond last writer wins.} The bounded keyed tables have no mechanism
+        that keeps a frequently used row from being overwritten by a rare key.
+\end{itemize}

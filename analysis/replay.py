@@ -32,7 +32,7 @@ from multiprocessing import get_context
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from headroom import load, true_topk  # noqa: E402
+from headroom import load, true_topk, truth  # noqa: E402
 
 COMPUTE_MS = {"OLMoE-1B-7B-0924": 16.1, "DeepSeek-V2-Lite": 28.3}     # per decode token, experts resident, RTX A6000
 EXPERT_MB = {"OLMoE-1B-7B-0924": 12.6, "DeepSeek-V2-Lite": 17.3}
@@ -461,7 +461,7 @@ def main():
     tr, meta = load(args.traces)
     E, k, L = meta["num_experts"], meta["topk"], meta["num_moe_layers"]
     model = meta["model"].split("/")[-1]
-    G.update(tk=true_topk(tr["logits"], k), seq=tr["seq_id"], phase=tr["phase"], L=L, E=E, k=k, pred={})
+    G.update(tk=truth(tr, k), seq=tr["seq_id"], phase=tr["phase"], L=L, E=E, k=k, pred={})
     for name, (tag, key) in PREDICTORS.items():
         path = f"{args.predictions}/{model}__{tag}.npz"
         if os.path.exists(path):

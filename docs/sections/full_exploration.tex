@@ -1,0 +1,490 @@
+\section{After the freeze: what else was tried}
+\label{sec:explore}
+
+Everything in Sections~\ref{sec:protocol}--\ref{sec:results} follows the frozen protocol: the predictor's
+configuration and the rule for acting on its predictions (fetch the top $k$ experts one layer ahead and
+eight layers ahead) were fixed on the two development models before any held-out model was traced. This
+section records what was looked at afterwards, once the held-out results existed. It is exploratory in
+three ways, and none of it enters the verification in Section~\ref{sec:verification}:
+
+\begin{itemize}\itemsep0.1em
+\item the questions were asked \emph{after} seeing held-out results, so a variant that looks good here may
+  be fitted to them (where the development models would have picked the same variant, that is said);
+\item almost all of it is \textbf{replay} (Section~\ref{sec:system}), not real runs;
+\item the predictor's own compute cost is \textbf{not charged} (the replay has no predictor cost;
+  Section~\ref{sec:e8} measures it for two configurations only).
+\end{itemize}
+
+\subsection{Three levels of evidence}
+\label{sec:levels}
+
+The numbers in this report come from three kinds of run, and it matters which one a number is.
+
+\begin{enumerate}\itemsep0.1em
+\item \textbf{Replay.} No GPU. A simulator steps through the recorded routing with the measured compute
+  and transfer times, using the same cache and queue code as the runtime. Used for full prompt sets,
+  other link rates, the lookahead sweeps and everything in this section. Predictor cost: zero.
+\item \textbf{Real run, predictions read from a file.} The real runtime on the GPU, real copies, real
+  timing; the ranked predictions were computed beforehand by running the predictor over the trace in
+  order (it only ever learns from what it has already seen) and are fed in at the right layer. Almost all
+  speed tables (E2, E3, E4, E6) are of this kind. Predictor cost: zero. The inline check
+  (Section~\ref{sec:checks}) shows that the predictor computed live emits exactly the same lists, so this
+  level measures the right predictions; it just does not charge for computing them.
+\item \textbf{Real run, predictor computed live.} Gate products, table lookups and updates run inside the
+  runtime for every layer, and their time is in the measurement. This is E8 only: the gate at $d=1$ and
+  ours at $d=1$ and 8, six prompts per model, not on Mixtral.
+\end{enumerate}
+
+\subsection{Does the far horizon help the real predictor?}
+\label{sec:farhelps}
+
+Not with the frozen rule, on any of the three mid-size held-out models. Table~\ref{tab:farhelps} puts the
+relevant rows of the E2 tables side by side.
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrrr}
+\toprule
+model & prompt set & ours, $d=1$ & ours, $d=1$ and 8 & change & perfect, $d=1$ & perfect, $d=1$ and 8 \\
+\midrule
+DeepSeekMoE-16B & hobbit & 20.31 & 20.27 & $-0.2\%$ & 21.37 & 24.37 \\
+ & fate-decode & 18.67 & 18.32 & $-1.9\%$ & 19.81 & 22.85 \\
+ & promoe & 19.88 & 19.76 & $-0.6\%$ & 21.13 & 24.23 \\
+Qwen1.5-MoE & hobbit & 31.04 & 30.54 & $-1.6\%$ & 33.43 & 41.52 \\
+ & fate-decode & 30.22 & 30.65 & $+1.4\%$ & 32.70 & 40.70 \\
+ & promoe & 30.81 & 31.02 & $+0.7\%$ & 33.07 & 41.20 \\
+DeepSeek-V2-Lite-Chat & hobbit & 22.92 & 22.53 & $-1.7\%$ & 24.79 & 29.98 \\
+ & fate-decode & 21.48 & 21.39 & $-0.4\%$ & 23.20 & 28.15 \\
+ & promoe & 24.01 & 23.82 & $-0.8\%$ & 25.93 & 31.50 \\
+OLMoE (25\% cache) & dev-gsm8k & 16.51 & 16.56 & $+0.3\%$ & 16.64 & 17.87 \\
+Mixtral & promoe & 0.54 & 0.58 & $+8\%$ & 0.54 & 0.77 \\
+\bottomrule
+\end{tabular}}
+\caption{Real runs at 24\,GB, decode tokens per second, predictions read from dumps. Adding the
+eight-layer horizon to ours with the frozen rule (fetch $k$ at both leads).}
+\label{tab:farhelps}
+\end{table}
+
+Other views of the same question agree:
+
+\begin{itemize}\itemsep0.1em
+\item \textbf{Smaller caches (E4, real).} On DeepSeekMoE-16B and Qwen1.5-MoE the far horizon is slower at
+  every reduced cache size (Qwen at 50\%: 15.96 to 15.48 tok/s). On OLMoE it helps at 50\% (25.3 to 26.4,
+  $+4\%$) and at 25\% ($+1\%$) and hurts at 12.5\%.
+\item \textbf{Without the runtime mechanisms (E6, real).} Adding the far horizon alone costs speed on all
+  three mid-size models (DeepSeekMoE-16B 18.14 to 17.53 tok/s).
+\item \textbf{Lookahead sweep (E7, replay, full prompt sets).} Every real predictor is fastest acting on
+  one and two layers ahead, not eight.
+\item \textbf{SSD tier (E10, real, OLMoE).} Using eight-layer predictions to pull experts into RAM makes
+  ours slower (223 to 229\,ms per token); perfect predictions make it faster (194 to 175).
+\end{itemize}
+
+The exception is Mixtral, for a reason that has nothing to do with accuracy
+(Section~\ref{sec:mixtralwhy}).
+
+The cause is accuracy at that distance combined with a saturated link. Eight layers ahead ours names
+65\% of the needed experts on DeepSeekMoE-16B, 60\% on Qwen1.5-MoE and 63\% on DeepSeek-V2-Lite-Chat,
+against 79\% on OLMoE, the model it was designed on. The link is busy nearly all the time, so the wrong
+third of those early fetches delays copies that are needed now. Accuracy alone does not fix it either:
+ProMoE's MLP is more accurate than ours at eight layers on all three of these models (0.669 against 0.648
+on DeepSeekMoE-16B, 0.627 against 0.600 on Qwen1.5-MoE, 0.654 against 0.632 on DeepSeek-V2-Lite-Chat) and gains nothing from that lead in the replay.
+
+\subsection{What a perfect far predictor gains, and from what}
+\label{sec:perfectfar}
+
+A perfect predictor does not reduce how much has to be copied by much; it lets the copying start early
+enough to hide behind compute.
+
+\begin{itemize}\itemsep0.1em
+\item \textbf{Why one layer of lead is not enough.} On DeepSeekMoE-16B a layer computes in about 0.6\,ms
+  and one expert takes 1.44\,ms to copy, and a layer often misses several. A perfect prediction made one
+  layer ahead arrives too late; loading is still about two thirds of each token.
+\item \textbf{What eight layers of lead buy.} The link works continuously instead of in bursts. Copies for
+  a layer with many misses are spread over the compute time of the layers before it; layers with few
+  misses lend their link time.
+\item \textbf{Better evictions.} Knowing what is needed soon also tells the cache what not to evict.
+\end{itemize}
+
+Table~\ref{tab:needed} shows where each needed expert came from in one repeat of the real
+DeepSeekMoE-16B run. Most prefetches start before the layer needs them but have not landed when it does:
+the layer then waits for the rest of a copy already under way, which is shorter than a copy started on
+demand. The perfect far predictor does not deliver more experts ``in time'' than ours; its gain is in the
+last column and in more cache hits.
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+system & already cached & prefetch landed in time & prefetch in flight, layer waited & loaded on demand \\
+\midrule
+LRU only & 74,438 & 0 & 0 & 23,370 \\
+HOBBIT's gate & 73,897 & 1,064 & 19,151 & 3,696 \\
+ours & 74,731 & 2,361 & 16,873 & 3,843 \\
+perfect, $d=1$ and 8 & 76,523 & 2,319 & 18,788 & 178 \\
+\bottomrule
+\end{tabular}}
+\caption{DeepSeekMoE-16B at 24\,GB, ProMoE prompt set, first repeat of the real run: the experts that
+layers needed, by how they were obtained.}
+\label{tab:needed}
+\end{table}
+
+The limit is the link. If the bytes missed per token exceed what the link can move during one token's
+compute, no lead removes the stall. That is why even perfect far prediction (24--41 tok/s on the three
+mid-size models) stays far below the no-stall ceiling (55--69), and why the replay shows a larger gain at
+25\,GB/s.
+
+\subsection{Precision by rank eight layers ahead}
+\label{sec:rank}
+
+The frozen rule fetches all $k$ predictions at every lead. A look at the prediction dumps shows that the
+predictor's first choices are much more reliable than its last ones (Table~\ref{tab:rank}): on
+DeepSeekMoE-16B the first-ranked expert at $d=8$ is needed 92\% of the time and the sixth 37\%. This is
+what suggested fetching fewer experts at long lead.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+model & predictor & rank 1 & rank 2 & rank 3 & last rank & all $k$ \\
+\midrule
+DeepSeekMoE-16B ($k=6$) & ours & 0.92 & 0.82 & 0.71 & 0.37 & 0.65 \\
+DeepSeekMoE-16B ($k=6$) & ProMoE's MLP & 0.94 & 0.85 & 0.74 & 0.37 & 0.67 \\
+Qwen1.5-MoE ($k=4$) & ours & 0.84 & 0.68 & 0.51 & 0.36 & 0.60 \\
+\bottomrule
+\end{tabular}
+\caption{Share of predictions at each rank that the target layer then used, eight layers ahead (ProMoE
+prompt set). Full per-rank values for ours: 0.92, 0.82, 0.71, 0.59, 0.47, 0.37 on DeepSeekMoE-16B and
+0.84, 0.68, 0.51, 0.36 on Qwen1.5-MoE.}
+\label{tab:rank}
+\end{table}
+
+\subsection{One fetch count for all leads (the sweep inside the protocol)}
+\label{sec:fetchcount}
+
+The protocol's replay sweep (E7, section ``fetch'' of \code{eval/replay\_matrix.py}) varies the number of
+experts fetched, but only as one count applied to every lead at once (Table~\ref{tab:fetchcount}).
+More than $k$ is always worse. Fewer than $k$ appears only through Fate's link-capacity formula, which
+comes to one expert per layer on this machine; that is worse than $k$ because it starves the one-layer
+lead, where precision is high. With one expert per layer, adding the eight-layer lead does help (18.19 to
+18.66 on DeepSeekMoE-16B, 28.85 to 29.78 on Qwen1.5-MoE), the first hint that the far horizon suffers from
+fetching too much rather than from being useless.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+fetch count, same at every lead & \multicolumn{2}{c}{DeepSeekMoE-16B} & \multicolumn{2}{c}{Qwen1.5-MoE} \\
+ & $d=1$ & $d=1$ and 8 & $d=1$ & $d=1$ and 8 \\
+\midrule
+$k$ & 19.44 & 19.43 & 30.44 & 30.75 \\
+$2k$ & 18.66 & 18.56 & 28.75 & 28.72 \\
+top quarter of the layer's experts (Fate) & 18.20 & 18.18 & 26.99 & 26.89 \\
+link-limited (Fate's formula; 1 here) & 18.19 & 18.66 & 28.85 & 29.78 \\
+\bottomrule
+\end{tabular}
+\caption{Replay, ours, tok/s at 24\,GB on the ProMoE prompt set.}
+\label{tab:fetchcount}
+\end{table}
+
+A different count per lead, a score threshold instead of a fixed count, and counts between 1 and $k$ were
+not part of the protocol. The conclusion ``the far horizon does not help'' therefore holds for the
+top-$k$ rule, not for long-range prediction in general. The next two subsections test the alternatives.
+
+\subsection{Could retention alone do it? A miss count}
+\label{sec:retention}
+
+If the value of knowing the future lay in \emph{keeping} the right experts rather than in fetching early,
+the predictor could be used to guide eviction only, which costs no link time. A quick count on
+DeepSeekMoE-16B (24\,GB cache, 40 prompts of the ProMoE set, no prefetching at all) asks how many loads
+eviction protection removes if the future is known perfectly for a given distance
+(Table~\ref{tab:retention}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lr}
+\toprule
+future known perfectly for & misses per decode token \\
+\midrule
+nothing (LRU) & 29.3 \\
+8 layers & 28.4 \\
+1 token & 26.7 \\
+4 tokens & 21.7 \\
+16 tokens & 12.8 \\
+64 tokens or more & 9.0 \\
+\bottomrule
+\end{tabular}
+\caption{DeepSeekMoE-16B, 1146 slots: misses per token when cached experts known to be needed within
+the stated distance are never evicted. A miss count from a short script, not a timed run.}
+\label{tab:retention}
+\end{table}
+
+\begin{itemize}\itemsep0.1em
+\item \textbf{At eight layers of lead, keeping buys about 3\%.} LRU almost never evicts something needed
+  in the next eight layers; its victims were last used many tokens ago. On this model the gain of a
+  perfect far predictor (18.3 to 24.2 tok/s) is therefore nearly all early fetching, not retention.
+\item \textbf{Over tens of tokens, keeping is the bigger lever.} Knowing reuse 16 tokens ahead halves
+  the misses, and ideal eviction removes 69\% of them. At 1.44\,ms per load that is roughly 42\,ms of
+  loading per token down to 13\,ms (arithmetic from the count, not a measurement), more than perfect
+  eight-layer prefetching achieves (about 25\,ms).
+\end{itemize}
+
+The second point is a different prediction problem from the one this project studies: ``which cached
+experts will be reused in the next 16--64 tokens'', not ``which experts does layer $l+8$ need''. None of
+the predictors here looks that far. It was not pursued.
+
+\subsection{Other ways to act on a far prediction (replay sweep)}
+\label{sec:avenues}
+
+\paragraph{The variants.} \code{analysis/avenues.py} replays the same traces and prediction dumps as the
+main study through the same engine, with two per-lead settings added on top of it:
+
+\begin{itemize}\itemsep0.1em
+\item \textbf{Fetch count per lead.} At lead $d$ only the first $n_d$ experts of the ranked list are
+  requested (the frozen rule: $n_d=k$ at every lead used).
+\item \textbf{Protect-only leads.} The experts of the list that are \emph{not} fetched (up to a given
+  rank) are \emph{protected} if they already sit on the GPU.
+\end{itemize}
+
+\emph{Protecting} an expert means telling the GPU cache not to evict it yet. The cache holds a fixed number
+of experts; when one has to come in and every slot is full, it evicts the one used longest ago, blind to
+the future. A protected expert is (i) tagged as wanted until its target layer has run, so the eviction
+search skips it, and (ii) moved to the recently-used end of the queue, so it also survives longer once
+the tag has lapsed. Nothing is copied. Two limits: protection only matters for experts already on the
+GPU, and it is not absolute: if the layer running now needs a slot and everything else is tagged or in
+use, a tagged expert is evicted anyway. The mechanism was already in the engine (a fetch request for a
+resident expert had this effect); the variants use it on its own. The asymmetry is the point: a wrong far
+fetch costs 1.44\,ms of link time on the mid-size models, a wrong far protection costs one slot held a
+little longer.
+
+The \textbf{tapered} variant asks the predictor at four leads and fetches more of the list as the layer
+gets closer: $k$, $\lfloor k/2\rfloor$, $\lfloor k/3\rfloor$ and 1 experts at $d=1$, 2, 4 and 8 (6/3/2/1
+on the DeepSeek models, 8/4/2/1 on OLMoE, 4/2/1/1 on Qwen1.5-MoE, 2/1/1/1 on Mixtral), and in its second
+form protects the rest of the top $k$ at $d=2$, 4 and 8. The counts follow that fixed rule and were not
+tuned. Everything else is inherited from the engine: each lead is a fresh ranking made with the routing
+seen so far; prefetches queue behind anything the current layer is waiting for; a prefetch still queued
+when the target layer's real routing is known is dropped; leads wrap from the last layers of one token
+to the first layers of the next.
+
+\paragraph{Results.} Table~\ref{tab:avenues} gives every variant on every model as gain over the LRU
+cache; Figure~\ref{fig:avenues} shows the main rows; Table~\ref{tab:avtransfers} gives the copies per
+token behind them.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{avenues}
+\caption{Exploratory replay: gain in decode speed over the LRU cache, in percent. Full prompt sets
+(dev-gsm8k for the two development models, the ProMoE set for the three mid-size held-out models, the
+HOBBIT set for Mixtral); cache as at a 24\,GB budget (25\% for OLMoE, which otherwise fits); chunked
+transfers, early preemption and reordered execution on; predictor cost not charged. ``Protects only
+($2k$)'' protects the first $2k$ ranks instead of $k$. The Mixtral column uses a compute profile measured
+while other jobs ran (Section~\ref{sec:log}); loading is 98\% of its token time, so the percentages should
+move little with a clean profile.}
+\label{tab:avenues}
+\end{table}
+
+\begin{figure}[H]\centering
+\fig{avenues}{\linewidth}
+\caption{The main rows of Table~\ref{tab:avenues}. Blue: fetch $k$ at every lead used (the study's rule).
+Orange: fewer fetches at longer lead, or protection only. Grey: perfect predictions.}
+\label{fig:avenues}
+\end{figure}
+
+\begin{table}[H]\centering\footnotesize
+\wtab{avenues_transfers}
+\caption{The same replays: expert copies started per decode token (wasted ones included).}
+\label{tab:avtransfers}
+\end{table}
+
+\begin{itemize}\itemsep0.1em
+\item \textbf{Protection costs nothing and works.} Dropping the $d=8$ fetches and only protecting beats
+  fetching $k$ at $d=8$ on five of six models and is 0.2 points behind on the sixth (DeepSeek-V2-Lite),
+  with two to three fewer copies per token on the mid-size models. Adding $d=16$ protection helps further on every model.
+\item \textbf{Fewer far fetches help on the chat models.} Fetching only the top two at $d=8$ beats
+  fetching all $k$ on the three mid-size held-out models (by 1.1 to 1.8 points).
+\item \textbf{Two short leads are worth about the same as one short and one long.} Fetching $k$ at $d=1$
+  plus $d=2$ or $d=4$ adds 0.8 to 2.7 points over $d=1$ alone on the five models other than Mixtral, and on
+  the three mid-size held-out models both beat the frozen $\{1,8\}$ rule by 1.2 to 1.5 points. Fetching at all three ($d=1$, 2, 4) adds nothing
+  over two of them. Fetching half as many at $d=2$ loses 0.1 to 0.6 points: most of the value at $d=2$ is
+  in the top of the list.
+\item \textbf{Protection pays more the further it reaches.} Protection at $d=4$ alone is weaker than at
+  $d=8$ on every model, consistent with the miss count of Section~\ref{sec:retention}.
+\item \textbf{The combination is best on four of six models.} Tapered fetching with the rest protected
+  gains 14.5 to 17.2\% on the two DeepSeek-V2-Lite models, DeepSeekMoE-16B and Qwen1.5-MoE, against 9.8
+  to 12.1\% for the frozen rule, and comes close to a perfect one-layer predictor on DeepSeekMoE-16B and
+  DeepSeek-V2-Lite-Chat. It is also the variant the development model DeepSeek-V2-Lite would have picked.
+  On OLMoE at a 25\% cache the protect-only variants are best (21.9\% protecting $2k$ ranks at $d=8$,
+  21.1\% protecting $k$ ranks at $d=8$ and 16), and on Mixtral protection at $d=8$ and 16 (26.1\%).
+\item \textbf{The perfect far predictor is still far ahead} on the mid-size models ($+30.5$ to $+48.3\%$).
+  A perfect predictor that fetches at $d=1$ and only protects at $d=8$ reaches $+18.7$ to $+22.1\%$, two
+  to three points above perfect at $d=1$ alone: on these models most of the far horizon's value does come
+  from early fetching, as the miss count suggested.
+\end{itemize}
+
+\paragraph{Caveats.} Replay only. The variants were defined after the held-out results existed. The
+tapered variant needs predictions at four leads instead of two (four sets of tables, about 4.5\,MB, and
+gate products at four leads per layer), so its live cost will exceed the 4--6\% measured for the frozen
+design in E8; the protect-only variants cost about the same as the frozen design. A real-run check of the
+two best variants needs a small default-off addition to the shared engine (per-lead fetch and protect
+counts) and about ten minutes of GPU per model. It was planned and not run.
+
+\subsection{Why the gains on Mixtral are small, and where they come from}
+\label{sec:mixtralwhy}
+
+On Mixtral the link is saturated to a degree that prediction cannot change.
+
+\begin{itemize}\itemsep0.1em
+\item Every token needs 64 experts (32 layers $\times$ 2) and about 54 fit on the GPU at 24\,GB. With one
+  LRU pool every expert is evicted before it comes round again: the hit rate is zero and all 64 are
+  copied for every token.
+\item Each copy takes 28.7\,ms (352\,MB at 12.3\,GB/s). 64 copies are 1.84\,s per token, against roughly
+  45\,ms of compute. Loading is 98\% of the token.
+\item Early fetching only hides copies behind compute. With 45\,ms of compute to hide 1,840\,ms of
+  copying behind, the most a perfect predictor can gain that way is about 2\%, which is what ``perfect,
+  $d=1$'' shows ($+2.0\%$).
+\end{itemize}
+
+So the only thing that helps is copying fewer experts, which means keeping the right ones
+(Table~\ref{tab:mixcopies}). Even perfect knowledge eight layers ahead still copies 46 experts per token,
+because the cache holds 21\% of the model while each token uses 25\% of it. The mid-size models are the
+opposite case: the cache holds 66--77\% of the experts and a token touches under 10\% of them, so about
+80\% of needs are hits before any prediction.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}
+\toprule
+ & copies per token & gain over LRU \\
+\midrule
+LRU, or any $d=1$ prediction & 64.0 & 0--1\% \\
+ours, fetch $k$ at $d=1$ and 8 (frozen design) & 55.6 & $+8.9\%$ \\
+ours, $d=8$ protects only & 55.5 & $+14.9\%$ \\
+ours, $d=8$ and 16 protect only & 50.2 & $+26.1\%$ \\
+perfect, $d=8$ protects only & 46.5 & $+40.1\%$ \\
+perfect, fetch $k$ at $d=1$ and 8 & 46.7 & $+39.9\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Mixtral, replay, HOBBIT prompt set.}
+\label{tab:mixcopies}
+\end{table}
+
+Three things follow. Leads under eight layers do nothing or hurt ($-0.2\%$ and $-1.8\%$ for $d=2$ and
+$d=4$): nothing short of eight layers of lead beats a 29\,ms copy. Protection at $d=8$ and 16 triples the
+frozen design's gain, and a perfect predictor that only protects gains as much as one that fetches: on
+Mixtral the far horizon's value is almost entirely retention, the opposite of the mid-size models.
+Tapering does not help, because $k=2$ leaves nothing to taper. This is a capacity problem, not a
+prediction problem; what would fix it lies outside the lossless scope of this study or outside this
+machine: smaller copies (HOBBIT loads low-precision versions of missed experts, which is how it reaches
+usable Mixtral speeds on the same card), more GPU memory, or a faster link.
+
+\subsection{Table size: $2^{13}$ rows against $2^{20}$}
+\label{sec:tablesize}
+
+The bounded predictor (Section~\ref{sec:predictor}) uses $2^{13}$ rows per keyed table, about 1.1\,MB
+per lead on the 60--64-expert models and 0.2\,MB on Mixtral: 2.2\,MB for the frozen design's two leads,
+about 4.5\,MB for the tapered variant's four. For comparison, ProMoE's MLP has 2.0\,M parameters per
+layer and lead, about 54\,M for DeepSeekMoE-16B. The tables do not grow: each key has exactly one row it
+can live in, and the most recent writer takes it.
+
+\begin{enumerate}\itemsep0.1em
+\item \emph{Hash to a row.} The key (for example the current token plus the source layer's top expert) is
+  hashed to one row inside the target layer's own block of rows; the hash also gives a 16-bit tag.
+\item \emph{Predict.} If the row's tag equals the key's tag, the row's per-expert counters are the
+  table's votes. If not, the table abstains and the other tables and the gate decide.
+\item \emph{Update, tag matches.} Once the layer's real experts are known their counters go up by one;
+  when a counter reaches its maximum (7) every counter in the row is halved.
+\item \emph{Update, tag differs.} The row is taken over: the tag is replaced, the counters are cleared
+  and the new key's experts are counted. What the previous key had learned is gone.
+\end{enumerate}
+
+No recency or frequency is tracked, so a rare key can wipe a frequent one, and two keys that share a row
+and alternate keep wiping each other. That is the accuracy cost of small tables, and it grows with lead,
+because far-lead tables rely on rarer, more specific keys. A false match (different key, same row, same
+tag) happens about once in 65,536 collisions. Layers cannot disturb each other, which is also what makes
+the live predictor identical to the offline one (Section~\ref{sec:checks}).
+
+\paragraph{Accuracy.} With $2^{20}$ rows (136\,MB per lead, the size the unbounded tables of the first
+study reached; at that size the C predictor matches the unbounded Python version to three decimals on
+OLMoE) accuracy changes as in Table~\ref{tab:size}. Bounding hardly matters one layer ahead, where the
+gate carries the prediction, and costs 3 to 6 points from $d=8$ on, where the tables do the work; the
+tables on their own lose about 6 points at every lead. On OLMoE the difference is 0.2 points at $d=1$
+(0.880 against 0.882) and 0.9 at $d=8$ (0.788 against 0.797).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+lead & ours, $2^{13}$ rows & ours, $2^{20}$ rows & tables alone, $2^{13}$ & tables alone, $2^{20}$ \\
+\midrule
+$d=1$ & 0.830 & 0.834 & 0.572 & 0.635 \\
+$d=4$ & 0.676 & 0.692 & -- & -- \\
+$d=8$ & 0.563 & 0.591 & 0.482 & 0.541 \\
+$d=12$ & 0.442 & 0.501 & -- & -- \\
+$d=16$ & 0.410 & 0.465 & 0.410 & 0.465 \\
+\bottomrule
+\end{tabular}
+\caption{DeepSeekMoE-16B, ProMoE set, accuracy over \emph{all} layers including the first $d$ of each
+token (which is why $d=1$ reads 0.83 here and 0.85 in the E1 table, which covers the layers with a
+source layer in the same token). Beyond $d=8$ the frozen design does not use the gate, so ours equals
+the tables alone at $d=16$.}
+\label{tab:size}
+\end{table}
+
+\paragraph{Speed.} The accuracy gained at long lead does not turn into speed. Replaying every variant of
+Table~\ref{tab:avenues} with predictions from $2^{20}$-row tables moves the gain over LRU by at most
+half a point on three models, 0.8 points on DeepSeek-V2-Lite-Chat and 1.1 points on Qwen1.5-MoE
+(Table~\ref{tab:r20}). 120 times the
+memory buys nothing measurable; the 1\,MB tables are the right size for this use. Larger sizes
+($2^{22}$, $2^{24}$) were not run.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{avenues_r20}
+\caption{Gain over LRU with $2^{20}$-row tables minus the gain with $2^{13}$-row tables, in percentage
+points, for every variant of Table~\ref{tab:avenues} (replay; Mixtral not run).}
+\label{tab:r20}
+\end{table}
+
+\paragraph{Not tried.} Because the design was frozen: taking over a row only when its counters are low (a
+confidence check), or two candidate rows per key. Either would protect frequent keys from one-off ones at
+no extra memory.
+
+\subsection{Ours against the gate, one layer ahead}
+\label{sec:oursgate}
+
+One layer ahead, ours is 2 to 4\% faster than the cross-layer gate before either predictor's own cost is
+charged (Table~\ref{tab:oursgate}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+model & \multicolumn{3}{c}{real run (E6 rows, 6 prompts)} & \multicolumn{3}{c}{replay, full prompt set} \\
+ & gate & ours & gain & gate & ours & gain \\
+\midrule
+DeepSeekMoE-16B & 17.71 & 18.14 & $+2.4\%$ & 19.15 & 19.44 & $+1.5\%$ \\
+Qwen1.5-MoE & 28.00 & 28.63 & $+2.3\%$ & 29.86 & 30.44 & $+1.9\%$ \\
+DeepSeek-V2-Lite-Chat & 20.81 & 21.24 & $+2.1\%$ & 22.86 & 23.27 & $+1.8\%$ \\
+OLMoE (25\% cache) & 12.66 & 13.12 & $+3.6\%$ & 14.65 & 14.98 & $+2.3\%$ \\
+DeepSeek-V2-Lite (dev) & \multicolumn{3}{c}{not run} & 24.03 & 24.63 & $+2.5\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Decode tokens per second, both predictors acting at $d=1$ with $k$ fetches, predictions from
+dumps, ProMoE's runtime mechanisms off in the real runs.}
+\label{tab:oursgate}
+\end{table}
+
+That margin is not safe once the predictor is computed inside the run. The only live measurement of ours
+is with two leads ($d=1$ and 8), where it costs 4--6\% against about 2\% for the gate
+(Section~\ref{sec:e8}). Ours at $d=1$ alone was not run live. It needs the same gate product plus about
+40\,\textmu s of table work per layer, so roughly 1--2\% of extra cost would be expected, which would
+cancel most of the gain; that figure is an estimate, not a measurement. It is about six minutes of GPU
+per model and remains open.
+
+\subsection{Named but not tested}
+\label{sec:untested}
+
+\begin{itemize}\itemsep0.1em
+\item A \textbf{score threshold} instead of a fixed fetch count per lead.
+\item A \textbf{learned long-range input} to the combiner. The combination is carried by the gate, which
+  decays fast with lead (0.57 at eight layers on DeepSeekMoE-16B) and is not used beyond eight layers;
+  ProMoE's MLP holds up better (0.67 at 8, 0.63 at 12 on its own split). Feeding its scores into the
+  combiner at long leads should beat either alone, at the price of offline training.
+\item \textbf{Reuse over tens of tokens} as the prediction target (Section~\ref{sec:retention}).
+\item \textbf{Protect-only on the SSD tier.} It costs no disk read when wrong, and the RAM cache is where
+  it would be expected to help most.
+\item \textbf{Real-run validation} of the protect-only and tapered variants, from dumps and live; ours at
+  $d=1$ live; a $d=\{1,2\}$ configuration in real runs (the only real runs at $d=2$ and 3 are HOBBIT's
+  gate).
+\item \textbf{Smarter row replacement} in the bounded tables (Section~\ref{sec:tablesize}); table sizes
+  above $2^{20}$ rows.
+\end{itemize}

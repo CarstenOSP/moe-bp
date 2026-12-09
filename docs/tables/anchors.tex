@@ -1,0 +1,20 @@
+\begin{tabular}{llp{0.34\linewidth}rrr}
+\toprule
+paper & model here & quantity & published & reproduced & difference \\
+ & & & & & (points) \\
+\midrule
+Fate & Qwen1.5-MoE-A2.7B-Chat & cross-layer gate, top-k (decode); fate-decode & 0.788 & 0.718 & -7.0 \\
+Fate & Qwen1.5-MoE-A2.7B-Chat & cross-layer gate, 75th-percentile rule; fate-decode & 0.972 & 0.949 & -2.2 \\
+Fate & DeepSeekMoE-16B-chat & cross-layer gate, top-k (decode); fate-decode & 0.788 & 0.812 & +2.4 \\
+Fate & DeepSeekMoE-16B-chat & cross-layer gate, 75th-percentile rule; fate-decode & 0.972 & 0.985 & +1.3 \\
+HOBBIT & Mixtral-8x7B-Instruct & gate, next layer, top-1 (reading b: in true top-k); hobbit & 0.960 & 0.958 & -0.2 \\
+HOBBIT & Mixtral-8x7B-Instruct & gate, next layer, top-1 (reading a: equals true top-1); hobbit & 0.960 & 0.843 & -11.7 \\
+HOBBIT & Mixtral-8x7B-Instruct & gate, 2 layers ahead, top-1 (b); hobbit & 0.900 & 0.926 & +2.6 \\
+HOBBIT & Mixtral-8x7B-Instruct & gate, 3 layers ahead, top-1 (b); hobbit & 0.900 & 0.894 & -0.6 \\
+ProMoE & DeepSeekMoE-16B-chat & MLP, layer-wise (average of DS-16B and Qwen2-57B); its own 10\% split & 0.847 & 0.824 & -2.3 \\
+ProMoE & DeepSeekMoE-16B-chat & MLP, stride (about 5 points lower); its own 10\% split & 0.797 & 0.799 & +0.2 \\
+ProMoE & Qwen1.5-MoE-A2.7B-Chat & MLP, layer-wise (no figure published for this model; shown: DS-16B / Qwen2-57B average); its own 10\% split & 0.847 & 0.771 & -7.6 \\
+ProMoE & DeepSeek-V2-Lite-Chat & MLP, layer-wise (no figure published for this model; shown: DS-16B / Qwen2-57B average); its own 10\% split & 0.847 & 0.814 & -3.3 \\
+ProMoE & Mixtral-8x7B-Instruct & MLP, layer-wise (no figure published for this model; shown: DS-16B / Qwen2-57B average); its own 10\% split & 0.847 & 0.801 & -4.6 \\
+\bottomrule
+\end{tabular}

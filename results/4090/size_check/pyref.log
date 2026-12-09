@@ -1,0 +1,14 @@
+model=allenai/OLMoE-1B-7B-0924 tokens=51418 decode=28620 layers=16 experts=64 k=8 history=votes correct=none
+replayed 3 horizons in 153s
+  d |   heur tables  h+tab   comb |   heur2k tables2k  h+tab2k   comb2k
+  1 |  0.823  0.822  0.882  0.882 |    0.960    0.944    0.986    0.986
+  4 |  0.637  0.808  0.826  0.826 |    0.828    0.939    0.958    0.958
+  8 |  0.461  0.792  0.797  0.797 |    0.652    0.930    0.935    0.935
+all layers at lead d (layers T < d predicted from the previous token; they are 6% / 25% / 50% of lookups)
+  d |   heur tables  h+tab   comb |   heur2k tables2k  h+tab2k   comb2k | early layers only:       bias     tables
+  1 |  0.791  0.820  0.876  0.876 |    0.930    0.942    0.982    0.982 |                        0.312      0.790
+  4 |  0.562  0.791  0.805  0.805 |    0.749    0.923    0.937    0.937 |                        0.335      0.739
+  8 |  0.428  0.763  0.766  0.766 |    0.617    0.905    0.907    0.907 |                        0.396      0.734
+state per lookahead: history 17.90 MB (rows {'pairwise': 1024, 'token': 70545, 'token+top1': 144714, 'token+top2': 201192, 'token+prev': 256650, 'prev-experts': 1024, 'prev-token': 70530}); corrector 0 numbers/layer; combiner 576 numbers/layer
+mean combiner weights: d=1: pairwise:0.88 token:0.47 token+top1:0.70 token+top2:0.91 token+prev:0.80 prev-experts:0.68 prev-token:0.63 heur:3.30 | d=4: pairwise:1.08 token:0.75 token+top1:0.89 token+top2:1.09 token+prev:0.99 prev-experts:0.87 prev-token:0.72 heur:1.54 | d=8: pairwise:1.03 token:1.20 token+top1:1.06 token+top2:1.19 token+prev:1.05 prev-experts:0.79 prev-token:0.78 heur:0.87
+saved /tmp/claude-1002/-home-carsten-moe-bp/dbb1ca16-d41a-4e9e-8ac4-d304ed0f2e5e/scratchpad/size/pyref/combiner_OLMoE-1B-7B-0924.json and .png

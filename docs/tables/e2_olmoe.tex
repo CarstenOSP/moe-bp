@@ -1,0 +1,21 @@
+\begin{tabular}{lrr}
+\toprule
+system & \multicolumn{2}{c}{dev-gsm8k} \\
+ & tok/s & $\times$LRU \\
+\midrule
+on demand, no cache & 7.07 {\scriptsize$\pm$0.00} & 0.48 \\
+LRU, per-layer pools & 15.51 {\scriptsize$\pm$0.01} & 1.05 \\
+LRU, one pool & 14.75 {\scriptsize$\pm$0.00} & 1.00 \\
+gate, top quarter (Fate) & 16.26 {\scriptsize$\pm$0.00} & 1.10 \\
+gate, 3 layers (HOBBIT) & 16.00 {\scriptsize$\pm$0.01} & 1.08 \\
+tables + gate, $d{=}1$ (ours) & 16.51 {\scriptsize$\pm$0.00} & 1.12 \\
+tables + gate, $d{=}1$ and far (ours) & 16.56 {\scriptsize$\pm$0.01} & 1.12 \\
+perfect, $d{=}1$ & 16.64 {\scriptsize$\pm$0.01} & 1.13 \\
+perfect, $d{=}1$ and far & 17.87 {\scriptsize$\pm$0.00} & 1.21 \\
+Fate: gate + ARC, shallow layers pinned & 11.27 {\scriptsize$\pm$0.00} & 0.76 \\
+HOBBIT: gate + weighted eviction & 13.74 {\scriptsize$\pm$0.01} & 0.93 \\
+ours with per-layer pools & 16.85 {\scriptsize$\pm$0.01} & 1.14 \\
+\midrule
+no stalls (compute only, 10.6 ms/token) & 94.20 & -- \\
+\bottomrule
+\end{tabular}

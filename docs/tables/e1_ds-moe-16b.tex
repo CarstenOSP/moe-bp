@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+predictor & $d{=}1$ & $d{=}2$ & $d{=}3$ & $d{=}4$ & $d{=}8$ & $d{=}12$ & $d{=}16$ \\
+\midrule
+cross-layer gate (Fate, HOBBIT) & 0.833 & 0.771 & 0.726 & 0.689 & 0.567 & 0.475 & 0.403 \\
+MLP (ProMoE) & 0.799 & 0.769 & -- & 0.727 & 0.669 & 0.628 & 0.593 \\
+EAP (Fate's baseline) & 0.495 & 0.482 & 0.471 & 0.463 & 0.424 & 0.390 & 0.365 \\
+request matching (MoE-Infinity) & 0.183 & 0.185 & 0.186 & 0.188 & 0.191 & 0.188 & 0.183 \\
+vote tables alone (ours) & 0.579 & 0.571 & 0.563 & 0.558 & 0.533 & 0.508 & 0.483 \\
+tables + gate, cold start (ours) & 0.844 & 0.794 & 0.757 & 0.730 & 0.646 & 0.504 & 0.480 \\
+tables + gate, warm (ours) & 0.847 & 0.795 & 0.758 & 0.730 & 0.648 & 0.508 & 0.483 \\
+\bottomrule
+\end{tabular}

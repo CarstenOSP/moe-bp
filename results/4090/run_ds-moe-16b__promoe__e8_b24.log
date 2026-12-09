@@ -1,0 +1,22 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2975.74it/s]
+model=deepseek-ai/deepseek-moe-16b-chat set=promoe suite=e8 prompts=6 repeats=3 slots=1146/1728 (66.3%) non-expert=2.94 GB expert=17.3 MB
+  rep 0 lru                      18.00 tok/s  TPOT   55.56 ms  TTFT  1197.6 ms  loading 69.9%  hit 0.744  identical=True trace-mismatch=0
+  rep 0 gate-dump                19.43 tok/s  TPOT   51.46 ms  TTFT  1147.9 ms  loading 66.1%  hit 0.746  identical=True trace-mismatch=0
+  rep 0 gate-inline              19.04 tok/s  TPOT   52.52 ms  TTFT  1149.2 ms  loading 62.6%  hit 0.745  identical=True trace-mismatch=0
+  rep 0 ours-dump                19.14 tok/s  TPOT   52.24 ms  TTFT   939.2 ms  loading 65.8%  hit 0.771  identical=True trace-mismatch=0
+  rep 0 ours-inline              18.36 tok/s  TPOT   54.46 ms  TTFT  1173.6 ms  loading 56.6%  hit 0.754  identical=True trace-mismatch=0
+  rep 1 lru                      18.04 tok/s  TPOT   55.44 ms  TTFT  1197.4 ms  loading 70.1%  hit 0.744  identical=True trace-mismatch=0
+  rep 1 gate-dump                19.39 tok/s  TPOT   51.56 ms  TTFT  1150.1 ms  loading 66.1%  hit 0.745  identical=True trace-mismatch=0
+  rep 1 gate-inline              19.05 tok/s  TPOT   52.50 ms  TTFT  1148.8 ms  loading 62.4%  hit 0.745  identical=True trace-mismatch=0
+  rep 1 ours-dump                19.07 tok/s  TPOT   52.44 ms  TTFT   940.2 ms  loading 65.9%  hit 0.770  identical=True trace-mismatch=0
+  rep 1 ours-inline              18.36 tok/s  TPOT   54.45 ms  TTFT  1172.9 ms  loading 56.5%  hit 0.754  identical=True trace-mismatch=0
+  rep 2 lru                      17.99 tok/s  TPOT   55.58 ms  TTFT  1196.7 ms  loading 70.0%  hit 0.744  identical=True trace-mismatch=0
+  rep 2 gate-dump                19.31 tok/s  TPOT   51.79 ms  TTFT  1149.0 ms  loading 65.6%  hit 0.746  identical=True trace-mismatch=0
+  rep 2 gate-inline              19.03 tok/s  TPOT   52.55 ms  TTFT  1149.4 ms  loading 62.4%  hit 0.745  identical=True trace-mismatch=0
+  rep 2 ours-dump                19.12 tok/s  TPOT   52.30 ms  TTFT   939.1 ms  loading 65.7%  hit 0.771  identical=True trace-mismatch=0
+  rep 2 ours-inline              18.36 tok/s  TPOT   54.47 ms  TTFT  1175.9 ms  loading 56.6%  hit 0.754  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_deepseek-moe-16b-chat__promoe__e8_b24.json

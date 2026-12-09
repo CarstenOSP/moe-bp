@@ -1,0 +1,10 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 45.04it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 127.89it/s]Loading weights:  22%|██▏       | 39/179 [00:00<00:01, 105.17it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 116.75it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 126.83it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 132.81it/s]Loading weights:  70%|███████   | 126/179 [00:00<00:00, 136.94it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 140.62it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 143.07it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 138.58it/s]
+model=allenai/OLMoE-1B-7B-0924 experts=64 topk=8 moe_layers=16 expert=12.6 MB slots=1024 (100% of experts) non-expert=0.95 GB set=dev-humaneval prompts=60
+  seq 1/60 tokens=282 elapsed=4s (76.6 tok/s) hit=0.96
+  seq 11/60 tokens=3032 elapsed=25s (119.0 tok/s) hit=1.00
+  seq 21/60 tokens=5640 elapsed=47s (119.0 tok/s) hit=1.00
+  seq 31/60 tokens=8079 elapsed=69s (116.9 tok/s) hit=1.00
+  seq 41/60 tokens=10978 elapsed=91s (120.6 tok/s) hit=1.00
+  seq 51/60 tokens=13677 elapsed=113s (121.4 tok/s) hit=1.00
+  seq 60/60 tokens=15958 elapsed=132s (120.6 tok/s) hit=1.00
+saved /home/carsten/moe-bp/collect/../traces/OLMoE-1B-7B-0924__dev-humaneval.npz tokens=15958 (decode 9540) in 144s; self-check: float16-logit top-k differs from the router's choice on 0/255328 lookups (0.00e+00)

@@ -1,0 +1,30 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:07, 22.45it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:03, 44.77it/s]Loading weights:  11%|█         | 20/179 [00:00<00:04, 32.78it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:04, 37.49it/s]Loading weights:  17%|█▋        | 31/179 [00:01<00:05, 25.86it/s]Loading weights:  21%|██        | 37/179 [00:01<00:04, 29.27it/s]Loading weights:  23%|██▎       | 41/179 [00:01<00:06, 21.21it/s]Loading weights:  27%|██▋       | 48/179 [00:01<00:04, 26.89it/s]Loading weights:  29%|██▉       | 52/179 [00:02<00:06, 20.69it/s]Loading weights:  33%|███▎      | 59/179 [00:02<00:04, 26.33it/s]Loading weights:  35%|███▌      | 63/179 [00:02<00:05, 21.22it/s]Loading weights:  39%|███▉      | 70/179 [00:02<00:04, 27.02it/s]Loading weights:  41%|████▏     | 74/179 [00:02<00:04, 21.47it/s]Loading weights:  45%|████▌     | 81/179 [00:03<00:03, 26.37it/s]Loading weights:  47%|████▋     | 85/179 [00:03<00:04, 21.90it/s]Loading weights:  51%|█████▏    | 92/179 [00:03<00:03, 27.92it/s]Loading weights:  54%|█████▎    | 96/179 [00:03<00:03, 23.04it/s]Loading weights:  58%|█████▊    | 103/179 [00:03<00:02, 29.42it/s]Loading weights:  60%|█████▉    | 107/179 [00:04<00:03, 23.86it/s]Loading weights:  64%|██████▎   | 114/179 [00:04<00:02, 31.25it/s]Loading weights:  66%|██████▋   | 119/179 [00:04<00:02, 26.41it/s]Loading weights:  70%|██████▉   | 125/179 [00:04<00:01, 31.37it/s]Loading weights:  73%|███████▎  | 130/179 [00:05<00:02, 24.16it/s]Loading weights:  76%|███████▌  | 136/179 [00:05<00:01, 27.01it/s]Loading weights:  78%|███████▊  | 140/179 [00:05<00:01, 20.47it/s]Loading weights:  82%|████████▏ | 147/179 [00:05<00:01, 25.52it/s]Loading weights:  84%|████████▍ | 151/179 [00:05<00:01, 24.30it/s]Loading weights:  89%|████████▉ | 159/179 [00:06<00:00, 22.74it/s]Loading weights:  94%|█████████▍| 169/179 [00:06<00:00, 32.15it/s]Loading weights:  97%|█████████▋| 174/179 [00:06<00:00, 24.92it/s]Loading weights: 100%|██████████| 179/179 [00:06<00:00, 26.56it/s]
+model=allenai/OLMoE-1B-7B-0924 set=dev-wikitext suite=e6 prompts=6 repeats=3 slots=256/1024 (25.0%) non-expert=0.95 GB expert=12.6 MB
+  rep 0 cache only               12.07 tok/s  TPOT   82.88 ms  TTFT  1066.0 ms  loading 85.7%  hit 0.407  identical=True trace-mismatch=0
+  rep 0 + gate (d=1)             12.66 tok/s  TPOT   78.97 ms  TTFT   984.7 ms  loading 84.3%  hit 0.427  identical=True trace-mismatch=0
+  rep 0 + tables (d=1)           13.12 tok/s  TPOT   76.22 ms  TTFT   977.1 ms  loading 83.7%  hit 0.439  identical=True trace-mismatch=0
+  rep 0 + far horizon (d=1,8)    13.04 tok/s  TPOT   76.69 ms  TTFT   926.5 ms  loading 83.7%  hit 0.469  identical=True trace-mismatch=0
+  rep 0 + chunked transfers      13.08 tok/s  TPOT   76.45 ms  TTFT   947.5 ms  loading 83.3%  hit 0.467  identical=True trace-mismatch=0
+  rep 0 + early preemption       13.95 tok/s  TPOT   71.68 ms  TTFT   939.1 ms  loading 81.7%  hit 0.473  identical=True trace-mismatch=0
+  rep 0 + reordered execution    14.12 tok/s  TPOT   70.81 ms  TTFT   932.7 ms  loading 80.4%  hit 0.455  identical=True trace-mismatch=0
+  rep 0 gate + all mechanisms    13.67 tok/s  TPOT   73.18 ms  TTFT   993.8 ms  loading 81.3%  hit 0.416  identical=True trace-mismatch=0
+  rep 0 cache + all mechanisms   12.41 tok/s  TPOT   80.56 ms  TTFT  1023.3 ms  loading 83.7%  hit 0.407  identical=True trace-mismatch=0
+  rep 1 cache only               12.07 tok/s  TPOT   82.86 ms  TTFT  1065.1 ms  loading 85.7%  hit 0.407  identical=True trace-mismatch=0
+  rep 1 + gate (d=1)             12.67 tok/s  TPOT   78.94 ms  TTFT   984.7 ms  loading 84.3%  hit 0.428  identical=True trace-mismatch=0
+  rep 1 + tables (d=1)           13.12 tok/s  TPOT   76.23 ms  TTFT   976.9 ms  loading 83.7%  hit 0.438  identical=True trace-mismatch=0
+  rep 1 + far horizon (d=1,8)    13.04 tok/s  TPOT   76.70 ms  TTFT   926.4 ms  loading 83.7%  hit 0.469  identical=True trace-mismatch=0
+  rep 1 + chunked transfers      13.07 tok/s  TPOT   76.51 ms  TTFT   947.3 ms  loading 83.4%  hit 0.468  identical=True trace-mismatch=0
+  rep 1 + early preemption       13.99 tok/s  TPOT   71.48 ms  TTFT   938.9 ms  loading 82.3%  hit 0.472  identical=True trace-mismatch=0
+  rep 1 + reordered execution    14.12 tok/s  TPOT   70.81 ms  TTFT   932.4 ms  loading 80.7%  hit 0.455  identical=True trace-mismatch=0
+  rep 1 gate + all mechanisms    13.67 tok/s  TPOT   73.15 ms  TTFT   993.4 ms  loading 81.4%  hit 0.415  identical=True trace-mismatch=0
+  rep 1 cache + all mechanisms   12.39 tok/s  TPOT   80.72 ms  TTFT  1024.0 ms  loading 83.6%  hit 0.407  identical=True trace-mismatch=0
+  rep 2 cache only               12.04 tok/s  TPOT   83.04 ms  TTFT  1065.5 ms  loading 85.6%  hit 0.407  identical=True trace-mismatch=0
+  rep 2 + gate (d=1)             12.66 tok/s  TPOT   78.98 ms  TTFT   984.5 ms  loading 84.2%  hit 0.428  identical=True trace-mismatch=0
+  rep 2 + tables (d=1)           13.12 tok/s  TPOT   76.24 ms  TTFT   976.3 ms  loading 83.6%  hit 0.439  identical=True trace-mismatch=0
+  rep 2 + far horizon (d=1,8)    13.05 tok/s  TPOT   76.61 ms  TTFT   925.6 ms  loading 83.8%  hit 0.469  identical=True trace-mismatch=0
+  rep 2 + chunked transfers      13.08 tok/s  TPOT   76.45 ms  TTFT   947.5 ms  loading 83.4%  hit 0.466  identical=True trace-mismatch=0
+  rep 2 + early preemption       13.96 tok/s  TPOT   71.65 ms  TTFT   940.6 ms  loading 82.3%  hit 0.473  identical=True trace-mismatch=0
+  rep 2 + reordered execution    14.10 tok/s  TPOT   70.92 ms  TTFT   934.2 ms  loading 80.2%  hit 0.456  identical=True trace-mismatch=0
+  rep 2 gate + all mechanisms    13.67 tok/s  TPOT   73.15 ms  TTFT   993.7 ms  loading 81.3%  hit 0.416  identical=True trace-mismatch=0
+  rep 2 cache + all mechanisms   12.41 tok/s  TPOT   80.60 ms  TTFT  1023.7 ms  loading 83.7%  hit 0.407  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_OLMoE-1B-7B-0924__dev-wikitext__e6_r250.json

@@ -1,0 +1,152 @@
+{
+ "per_set": {
+  "DeepSeek-V2-Lite-Chat": {
+   "fate-decode": {
+    "prompts": 60,
+    "same_text": 13,
+    "tokens": 23830,
+    "aligned": 8194,
+    "pre_cells": 81900,
+    "pre_same": 81900,
+    "dec_cells": 131144,
+    "dec_same": 112878
+   },
+   "fate-prefill": {
+    "prompts": 90,
+    "same_text": 90,
+    "tokens": 27600,
+    "aligned": 27600,
+    "pre_cells": 717600,
+    "pre_same": 717600,
+    "dec_cells": 0,
+    "dec_same": 0
+   },
+   "hobbit": {
+    "prompts": 60,
+    "same_text": 7,
+    "tokens": 12420,
+    "aligned": 7631,
+    "pre_cells": 124800,
+    "pre_same": 124800,
+    "dec_cells": 73606,
+    "dec_same": 67771
+   },
+   "promoe": {
+    "prompts": 100,
+    "same_text": 9,
+    "tokens": 18083,
+    "aligned": 9828,
+    "pre_cells": 149344,
+    "pre_same": 149344,
+    "dec_cells": 106184,
+    "dec_same": 98501
+   },
+   "train": {
+    "prompts": 244,
+    "same_text": 72,
+    "tokens": 46165,
+    "aligned": 32335,
+    "pre_cells": 477100,
+    "pre_same": 477100,
+    "dec_cells": 363610,
+    "dec_same": 332682
+   }
+  },
+  "DeepSeek-V2-Lite": {
+   "dev-gsm8k": {
+    "prompts": 60,
+    "same_text": 15,
+    "tokens": 13927,
+    "aligned": 9328,
+    "pre_cells": 114062,
+    "pre_same": 114062,
+    "dec_cells": 128466,
+    "dec_same": 119338
+   },
+   "dev-humaneval": {
+    "prompts": 60,
+    "same_text": 47,
+    "tokens": 16122,
+    "aligned": 14763,
+    "pre_cells": 175552,
+    "pre_same": 175552,
+    "dec_cells": 208286,
+    "dec_same": 184408
+   },
+   "dev-wikitext": {
+    "prompts": 60,
+    "same_text": 13,
+    "tokens": 22456,
+    "aligned": 16859,
+    "pre_cells": 335816,
+    "pre_same": 335816,
+    "dec_cells": 102518,
+    "dec_same": 95822
+   }
+  },
+  "Mixtral-8x7B-Instruct-v0.1": {
+   "hobbit": {
+    "prompts": 30,
+    "same_text": 5,
+    "tokens": 6240,
+    "aligned": 4421,
+    "pre_cells": 77760,
+    "pre_same": 77760,
+    "dec_cells": 63712,
+    "dec_same": 62881
+   },
+   "promoe": {
+    "prompts": 20,
+    "same_text": 7,
+    "tokens": 4049,
+    "aligned": 3118,
+    "pre_cells": 51392,
+    "pre_same": 51392,
+    "dec_cells": 48384,
+    "dec_same": 47908
+   },
+   "train": {
+    "prompts": 59,
+    "same_text": 34,
+    "tokens": 8868,
+    "aligned": 8033,
+    "pre_cells": 165760,
+    "pre_same": 165760,
+    "dec_cells": 91296,
+    "dec_same": 90229
+   }
+  }
+ },
+ "per_model": {
+  "DeepSeek-V2-Lite-Chat": {
+   "prompts": 554,
+   "same_text": 191,
+   "tokens": 128098,
+   "aligned": 85588,
+   "pre_cells": 1550744,
+   "pre_same": 1550744,
+   "dec_cells": 674544,
+   "dec_same": 611832
+  },
+  "DeepSeek-V2-Lite": {
+   "prompts": 180,
+   "same_text": 75,
+   "tokens": 52505,
+   "aligned": 40950,
+   "pre_cells": 625430,
+   "pre_same": 625430,
+   "dec_cells": 439270,
+   "dec_same": 399568
+  },
+  "Mixtral-8x7B-Instruct-v0.1": {
+   "prompts": 109,
+   "same_text": 46,
+   "tokens": 19157,
+   "aligned": 15572,
+   "pre_cells": 294912,
+   "pre_same": 294912,
+   "dec_cells": 203392,
+   "dec_same": 201018
+  }
+ }
+}

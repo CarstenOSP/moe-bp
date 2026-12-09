@@ -1,0 +1,314 @@
+{
+ "models": {
+  "olmoe": {
+   "id": "allenai/OLMoE-1B-7B-0924",
+   "role": "dev",
+   "chat": false
+  },
+  "dsv2-lite": {
+   "id": "deepseek-ai/DeepSeek-V2-Lite",
+   "role": "dev",
+   "chat": false
+  },
+  "ds-moe-16b": {
+   "id": "deepseek-ai/deepseek-moe-16b-chat",
+   "role": "core",
+   "chat": true,
+   "papers": "Fate, ProMoE"
+  },
+  "qwen1.5-moe": {
+   "id": "Qwen/Qwen1.5-MoE-A2.7B-Chat",
+   "role": "core",
+   "chat": true,
+   "papers": "Fate, ProMoE"
+  },
+  "dsv2-lite-chat": {
+   "id": "deepseek-ai/DeepSeek-V2-Lite-Chat",
+   "role": "core",
+   "chat": true,
+   "papers": "ProMoE"
+  },
+  "mixtral": {
+   "id": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+   "role": "core",
+   "chat": true,
+   "papers": "HOBBIT, ProMoE"
+  }
+ },
+ "sets": {
+  "dev-wikitext": [
+   {
+    "dataset": "wikitext",
+    "start": 0,
+    "n": 60,
+    "mode": "max",
+    "length": 256,
+    "out": 160,
+    "eos": true
+   }
+  ],
+  "dev-gsm8k": [
+   {
+    "dataset": "gsm8k",
+    "start": 0,
+    "n": 60,
+    "mode": "max",
+    "length": 256,
+    "out": 160,
+    "eos": true
+   }
+  ],
+  "dev-humaneval": [
+   {
+    "dataset": "humaneval",
+    "start": 0,
+    "n": 60,
+    "mode": "max",
+    "length": 256,
+    "out": 160,
+    "eos": true
+   }
+  ],
+  "train": [
+   {
+    "dataset": "sharegpt",
+    "start": 400,
+    "n": 50,
+    "mode": "max",
+    "length": 256,
+    "out": 128,
+    "eos": true
+   },
+   {
+    "dataset": "chatgpt",
+    "start": 200,
+    "n": 50,
+    "mode": "max",
+    "length": 256,
+    "out": 128,
+    "eos": true
+   },
+   {
+    "dataset": "alpaca",
+    "start": 400,
+    "n": 50,
+    "mode": "max",
+    "length": 256,
+    "out": 128,
+    "eos": true
+   },
+   {
+    "dataset": "gsm8k",
+    "start": 400,
+    "n": 50,
+    "mode": "max",
+    "length": 256,
+    "out": 128,
+    "eos": true
+   },
+   {
+    "dataset": "humaneval",
+    "start": 120,
+    "n": 44,
+    "mode": "max",
+    "length": 256,
+    "out": 128,
+    "eos": true
+   }
+  ],
+  "hobbit": [
+   {
+    "dataset": "alpaca",
+    "start": 60,
+    "n": 30,
+    "mode": "exact",
+    "length": 16,
+    "out": 128,
+    "eos": false
+   },
+   {
+    "dataset": "alpaca",
+    "start": 100,
+    "n": 30,
+    "mode": "exact",
+    "length": 128,
+    "out": 128,
+    "eos": false
+   }
+  ],
+  "fate-decode": [
+   {
+    "dataset": "chatgpt",
+    "start": 60,
+    "n": 20,
+    "mode": "max",
+    "length": 64,
+    "out": 1024,
+    "eos": true
+   },
+   {
+    "dataset": "humaneval",
+    "start": 60,
+    "n": 20,
+    "mode": "max",
+    "length": 64,
+    "out": 1024,
+    "eos": true
+   },
+   {
+    "dataset": "gsm8k",
+    "start": 60,
+    "n": 20,
+    "mode": "max",
+    "length": 64,
+    "out": 1024,
+    "eos": true
+   }
+  ],
+  "fate-prefill": [
+   {
+    "dataset": "chatgpt",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 128,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "chatgpt",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 256,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "chatgpt",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 512,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "humaneval",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 128,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "humaneval",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 256,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "humaneval",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 512,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "gsm8k",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 128,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "gsm8k",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 256,
+    "out": 1,
+    "eos": true
+   },
+   {
+    "dataset": "gsm8k",
+    "start": 80,
+    "n": 10,
+    "mode": "exact",
+    "length": 512,
+    "out": 1,
+    "eos": true
+   }
+  ],
+  "promoe": [
+   {
+    "dataset": "sharegpt",
+    "start": 60,
+    "n": 50,
+    "mode": "max",
+    "length": 512,
+    "out": 128,
+    "eos": true
+   },
+   {
+    "dataset": "chatgpt",
+    "start": 100,
+    "n": 50,
+    "mode": "max",
+    "length": 512,
+    "out": 128,
+    "eos": true
+   }
+  ]
+ },
+ "scale": {
+  "mixtral": {
+   "train": {
+    "n": 0.25,
+    "out": 64
+   },
+   "hobbit": {
+    "n": 0.5
+   },
+   "promoe": {
+    "n": 0.2
+   },
+   "fate-decode": null,
+   "fate-prefill": null
+  }
+ },
+ "datasets": {
+  "wikitext": [
+   "Salesforce/wikitext",
+   "wikitext-103-raw-v1/test-00000-of-00001.parquet"
+  ],
+  "gsm8k": [
+   "openai/gsm8k",
+   "main/test-00000-of-00001.parquet"
+  ],
+  "humaneval": [
+   "openai/openai_humaneval",
+   "openai_humaneval/test-00000-of-00001.parquet"
+  ],
+  "alpaca": [
+   "tatsu-lab/alpaca",
+   "data/train-00000-of-00001-a09b74b3ef9c3b56.parquet"
+  ],
+  "chatgpt": [
+   "MohamedRashad/ChatGPT-prompts",
+   "train.csv"
+  ],
+  "sharegpt": [
+   "anon8231489123/ShareGPT_Vicuna_unfiltered",
+   "ShareGPT_V3_unfiltered_cleaned_split_no_imsorry.json"
+  ]
+ }
+}

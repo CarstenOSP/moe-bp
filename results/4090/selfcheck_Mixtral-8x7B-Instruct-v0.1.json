@@ -1,0 +1,51 @@
+{
+ "model": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+ "reference": "accelerate cpu_offload (weights moved to the GPU per module)",
+ "reference_error": null,
+ "tokens": 12,
+ "prompts": 3,
+ "rows": [
+  {
+   "config": "lru, every slot",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": true,
+   "logits_bit_identical_to_reference": true,
+   "max_abs_logit_diff": 0.0
+  },
+  {
+   "config": "lru 12.5%, 3 chunks",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": true,
+   "logits_bit_identical_to_reference": true,
+   "max_abs_logit_diff": 0.0
+  },
+  {
+   "config": "per-layer pools of 1",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": true,
+   "logits_bit_identical_to_reference": true,
+   "max_abs_logit_diff": 0.0
+  },
+  {
+   "config": "hobbit policy",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": true,
+   "logits_bit_identical_to_reference": true,
+   "max_abs_logit_diff": 0.0
+  },
+  {
+   "config": "no reorder, no early drop",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": true,
+   "logits_bit_identical_to_reference": true,
+   "max_abs_logit_diff": 0.0
+  },
+  {
+   "config": "gate prefetch p=3, 3 chunks",
+   "identical_to_first_config": true,
+   "tokens_equal_reference": true,
+   "logits_bit_identical_to_reference": true,
+   "max_abs_logit_diff": 0.0
+  }
+ ]
+}

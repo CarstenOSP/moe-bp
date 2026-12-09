@@ -1,0 +1,22 @@
+\begin{tabular}{lrrrr}
+\toprule
+system & \multicolumn{2}{c}{hobbit} & \multicolumn{2}{c}{promoe} \\
+ & tok/s & $\times$LRU & tok/s & $\times$LRU \\
+\midrule
+on demand, no cache & 0.54 {\scriptsize$\pm$0.00} & 1.00 & 0.54 {\scriptsize$\pm$0.00} & 1.00 \\
+Static (ProMoE's baseline) & 0.62 {\scriptsize$\pm$0.00} & 1.16 & 0.62 {\scriptsize$\pm$0.00} & 1.15 \\
+LRU, per-layer pools & 0.64 {\scriptsize$\pm$0.00} & 1.19 & 0.65 {\scriptsize$\pm$0.00} & 1.21 \\
+LRU, one pool & 0.54 {\scriptsize$\pm$0.00} & 1.00 & 0.54 {\scriptsize$\pm$0.00} & 1.00 \\
+EAP (Fate's baseline) & 0.49 {\scriptsize$\pm$0.00} & 0.91 & 0.49 {\scriptsize$\pm$0.00} & 0.91 \\
+request matching (MoE-Infinity) & 0.51 {\scriptsize$\pm$0.00} & 0.95 & 0.51 {\scriptsize$\pm$0.00} & 0.94 \\
+gate, top quarter (Fate) & 0.54 {\scriptsize$\pm$0.00} & 1.00 & 0.54 {\scriptsize$\pm$0.00} & 1.00 \\
+gate, 3 layers (HOBBIT) & 0.53 {\scriptsize$\pm$0.00} & 0.98 & 0.53 {\scriptsize$\pm$0.00} & 0.98 \\
+MLP (ProMoE) & 0.53 {\scriptsize$\pm$0.00} & 0.98 & 0.53 {\scriptsize$\pm$0.00} & 0.98 \\
+tables + gate, $d{=}1$ (ours) & 0.54 {\scriptsize$\pm$0.00} & 1.00 & 0.54 {\scriptsize$\pm$0.00} & 1.00 \\
+tables + gate, $d{=}1$ and far (ours) & 0.58 {\scriptsize$\pm$0.00} & 1.09 & 0.58 {\scriptsize$\pm$0.00} & 1.09 \\
+perfect, $d{=}1$ & 0.54 {\scriptsize$\pm$0.00} & 1.01 & 0.54 {\scriptsize$\pm$0.00} & 1.01 \\
+perfect, $d{=}1$ and far & 0.75 {\scriptsize$\pm$0.00} & 1.41 & 0.77 {\scriptsize$\pm$0.00} & 1.43 \\
+\midrule
+no stalls (compute only, 43.1 ms/token) & 23.23 & -- & 23.23 & -- \\
+\bottomrule
+\end{tabular}

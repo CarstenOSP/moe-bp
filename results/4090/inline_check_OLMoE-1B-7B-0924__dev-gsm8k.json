@@ -1,0 +1,19 @@
+{
+ "model": "allenai/OLMoE-1B-7B-0924",
+ "set": "dev-gsm8k",
+ "prompts": 60,
+ "decode_tokens": 9540,
+ "horizons": [
+  1,
+  8
+ ],
+ "predictions_compared": 305280,
+ "identical": 305280,
+ "share_identical": 1.0,
+ "token_mismatch_vs_trace": 0,
+ "first_differences": [],
+ "calls": 153600,
+ "gate_us_per_layer": 125.24531275734792,
+ "tables_us_per_layer": 40.36140643852567,
+ "seconds": 151.27856731414795
+}

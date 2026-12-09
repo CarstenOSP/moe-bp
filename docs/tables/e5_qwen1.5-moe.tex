@@ -1,0 +1,26 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+system & hit rate & loading & accuracy & fetch rate & GoodPred & \multicolumn{3}{c}{needed experts that were} \\
+ & & share & & & & cached & prefetched in time & late / on demand \\
+\midrule
+on demand, no cache & 0.000 & 88.2\% & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+Static (ProMoE's baseline) & 0.773 & 65.6\% & 0.000 & 0.000 & 0.000 & 0.773 & 0.000 & 0.227 \\
+LRU, per-layer pools & 0.804 & 59.9\% & 0.000 & 0.000 & 0.000 & 0.804 & 0.000 & 0.196 \\
+LRU, one pool & 0.757 & 59.4\% & 0.000 & 0.000 & 0.000 & 0.757 & 0.000 & 0.243 \\
+EAP (Fate's baseline) & 0.753 & 58.0\% & 0.496 & 0.774 & 0.366 & 0.737 & 0.016 & 0.247 \\
+request matching (MoE-Infinity) & 0.764 & 58.4\% & 0.128 & 0.978 & 0.111 & 0.759 & 0.005 & 0.236 \\
+gate, top quarter (Fate) & 0.731 & 59.0\% & 0.937 & 0.813 & 0.697 & 0.708 & 0.023 & 0.269 \\
+gate, 3 layers (HOBBIT) & 0.771 & 53.5\% & 0.827 & 0.795 & 0.645 & 0.749 & 0.022 & 0.229 \\
+MLP (ProMoE) & 0.761 & 54.4\% & 0.764 & 0.764 & 0.577 & 0.751 & 0.010 & 0.239 \\
+MLP, stride (ProMoE) & 0.766 & 53.2\% & 0.706 & 0.773 & 0.537 & 0.753 & 0.013 & 0.234 \\
+tables + gate, $d{=}1$ (ours) & 0.765 & 53.4\% & 0.808 & 0.777 & 0.619 & 0.754 & 0.011 & 0.235 \\
+tables + gate, $d{=}1$ and far (ours) & 0.805 & 52.3\% & 0.835 & 0.853 & 0.681 & 0.763 & 0.042 & 0.195 \\
+perfect, $d{=}1$ & 0.768 & 50.3\% & 0.991 & 0.769 & 0.762 & 0.763 & 0.005 & 0.232 \\
+perfect, $d{=}1$ and far & 0.838 & 37.4\% & 0.991 & 0.838 & 0.831 & 0.792 & 0.046 & 0.162 \\
+EAP with Fate's cache & 0.797 & 63.3\% & 0.496 & 0.789 & 0.390 & 0.748 & 0.048 & 0.203 \\
+Fate: gate + ARC, shallow layers pinned & 0.796 & 66.6\% & 0.937 & 0.788 & 0.737 & 0.717 & 0.080 & 0.204 \\
+HOBBIT: gate + weighted eviction & 0.816 & 57.3\% & 0.827 & 0.813 & 0.673 & 0.797 & 0.019 & 0.184 \\
+ProMoE: MLP + per-layer LRU & 0.801 & 54.8\% & 0.764 & 0.804 & 0.615 & 0.787 & 0.013 & 0.199 \\
+ours with per-layer pools & 0.819 & 53.4\% & 0.835 & 0.864 & 0.697 & 0.773 & 0.046 & 0.181 \\
+\bottomrule
+\end{tabular}

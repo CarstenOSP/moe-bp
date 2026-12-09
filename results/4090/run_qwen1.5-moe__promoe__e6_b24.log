@@ -1,0 +1,30 @@
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|▏         | 5/387 [00:00<00:09, 41.14it/s]Loading weights:   5%|▌         | 21/387 [00:00<00:03, 98.96it/s]Loading weights:  10%|▉         | 37/387 [00:00<00:02, 124.54it/s]Loading weights:  18%|█▊        | 68/387 [00:00<00:01, 186.53it/s]Loading weights:  22%|██▏       | 87/387 [00:00<00:02, 149.96it/s]Loading weights:  30%|██▉       | 116/387 [00:00<00:01, 183.33it/s]Loading weights:  35%|███▌      | 136/387 [00:00<00:01, 159.44it/s]Loading weights:  42%|████▏     | 164/387 [00:01<00:01, 185.87it/s]Loading weights:  48%|████▊     | 184/387 [00:01<00:01, 162.46it/s]Loading weights:  55%|█████▍    | 212/387 [00:01<00:00, 188.70it/s]Loading weights:  60%|██████    | 233/387 [00:01<00:00, 165.13it/s]Loading weights:  67%|██████▋   | 260/387 [00:01<00:00, 187.75it/s]Loading weights:  73%|███████▎  | 281/387 [00:01<00:00, 166.12it/s]Loading weights:  77%|███████▋  | 299/387 [00:01<00:00, 168.09it/s]Loading weights:  84%|████████▎ | 324/387 [00:01<00:00, 186.02it/s]Loading weights:  89%|████████▉ | 344/387 [00:02<00:00, 162.04it/s]Loading weights:  96%|█████████▌| 372/387 [00:02<00:00, 187.61it/s]Loading weights: 100%|██████████| 387/387 [00:02<00:00, 170.93it/s]
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat set=promoe suite=e6 prompts=6 repeats=3 slots=1103/1440 (76.6%) non-expert=3.72 GB expert=17.3 MB
+  rep 0 cache only               27.19 tok/s  TPOT   36.77 ms  TTFT  1091.6 ms  loading 61.2%  hit 0.733  identical=True trace-mismatch=0
+  rep 0 + gate (d=1)             27.99 tok/s  TPOT   35.72 ms  TTFT  1025.4 ms  loading 57.8%  hit 0.736  identical=True trace-mismatch=0
+  rep 0 + tables (d=1)           28.60 tok/s  TPOT   34.96 ms  TTFT  1002.2 ms  loading 56.6%  hit 0.743  identical=True trace-mismatch=0
+  rep 0 + far horizon (d=1,8)    28.46 tok/s  TPOT   35.13 ms  TTFT   744.9 ms  loading 56.6%  hit 0.796  identical=True trace-mismatch=0
+  rep 0 + chunked transfers      28.98 tok/s  TPOT   34.50 ms  TTFT   753.4 ms  loading 55.7%  hit 0.792  identical=True trace-mismatch=0
+  rep 0 + early preemption       29.84 tok/s  TPOT   33.52 ms  TTFT   727.2 ms  loading 54.6%  hit 0.797  identical=True trace-mismatch=0
+  rep 0 + reordered execution    30.51 tok/s  TPOT   32.78 ms  TTFT   709.6 ms  loading 52.6%  hit 0.783  identical=True trace-mismatch=0
+  rep 0 gate + all mechanisms    30.07 tok/s  TPOT   33.26 ms  TTFT   982.1 ms  loading 54.5%  hit 0.733  identical=True trace-mismatch=0
+  rep 0 cache + all mechanisms   28.35 tok/s  TPOT   35.27 ms  TTFT  1029.1 ms  loading 59.4%  hit 0.733  identical=True trace-mismatch=0
+  rep 1 cache only               27.32 tok/s  TPOT   36.61 ms  TTFT  1092.6 ms  loading 61.0%  hit 0.733  identical=True trace-mismatch=0
+  rep 1 + gate (d=1)             27.99 tok/s  TPOT   35.73 ms  TTFT  1025.6 ms  loading 57.5%  hit 0.736  identical=True trace-mismatch=0
+  rep 1 + tables (d=1)           28.65 tok/s  TPOT   34.90 ms  TTFT  1004.1 ms  loading 56.9%  hit 0.743  identical=True trace-mismatch=0
+  rep 1 + far horizon (d=1,8)    28.30 tok/s  TPOT   35.33 ms  TTFT   745.7 ms  loading 56.3%  hit 0.797  identical=True trace-mismatch=0
+  rep 1 + chunked transfers      29.07 tok/s  TPOT   34.40 ms  TTFT   756.1 ms  loading 55.6%  hit 0.791  identical=True trace-mismatch=0
+  rep 1 + early preemption       29.88 tok/s  TPOT   33.47 ms  TTFT   727.5 ms  loading 54.6%  hit 0.797  identical=True trace-mismatch=0
+  rep 1 + reordered execution    30.50 tok/s  TPOT   32.78 ms  TTFT   710.2 ms  loading 52.8%  hit 0.783  identical=True trace-mismatch=0
+  rep 1 gate + all mechanisms    30.06 tok/s  TPOT   33.27 ms  TTFT   982.3 ms  loading 54.5%  hit 0.734  identical=True trace-mismatch=0
+  rep 1 cache + all mechanisms   28.32 tok/s  TPOT   35.31 ms  TTFT  1029.0 ms  loading 59.2%  hit 0.733  identical=True trace-mismatch=0
+  rep 2 cache only               27.46 tok/s  TPOT   36.42 ms  TTFT  1092.4 ms  loading 61.2%  hit 0.733  identical=True trace-mismatch=0
+  rep 2 + gate (d=1)             28.02 tok/s  TPOT   35.69 ms  TTFT  1025.5 ms  loading 57.7%  hit 0.736  identical=True trace-mismatch=0
+  rep 2 + tables (d=1)           28.63 tok/s  TPOT   34.93 ms  TTFT  1002.9 ms  loading 56.5%  hit 0.743  identical=True trace-mismatch=0
+  rep 2 + far horizon (d=1,8)    28.47 tok/s  TPOT   35.12 ms  TTFT   744.0 ms  loading 56.7%  hit 0.797  identical=True trace-mismatch=0
+  rep 2 + chunked transfers      29.02 tok/s  TPOT   34.46 ms  TTFT   755.5 ms  loading 55.4%  hit 0.791  identical=True trace-mismatch=0
+  rep 2 + early preemption       29.76 tok/s  TPOT   33.60 ms  TTFT   728.2 ms  loading 54.2%  hit 0.797  identical=True trace-mismatch=0
+  rep 2 + reordered execution    30.43 tok/s  TPOT   32.86 ms  TTFT   707.5 ms  loading 52.9%  hit 0.783  identical=True trace-mismatch=0
+  rep 2 gate + all mechanisms    30.06 tok/s  TPOT   33.26 ms  TTFT   982.0 ms  loading 54.6%  hit 0.733  identical=True trace-mismatch=0
+  rep 2 cache + all mechanisms   28.17 tok/s  TPOT   35.49 ms  TTFT  1028.5 ms  loading 59.2%  hit 0.733  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_Qwen1.5-MoE-A2.7B-Chat__promoe__e6_b24.json

@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrr}
+\toprule
+system & \multicolumn{2}{c}{16 input tokens} & \multicolumn{2}{c}{128 input tokens} \\
+ & TTFT (ms) & tok/s & TTFT (ms) & tok/s \\
+\midrule
+Static (ProMoE's baseline) & 6353 & 4 & 6456 & 21 \\
+LRU, per-layer pools & 6528 & 4 & 6609 & 21 \\
+LRU, one pool & 7276 & 3 & 7383 & 19 \\
+gate, top quarter (Fate) & 7245 & 3 & 7349 & 19 \\
+gate, 3 layers (HOBBIT) & 7244 & 3 & 7349 & 19 \\
+MLP (ProMoE) & 7244 & 3 & 7349 & 19 \\
+tables + gate, $d{=}1$ and far (ours) & 7232 & 3 & 7339 & 19 \\
+perfect, $d{=}1$ & 7231 & 3 & 7339 & 19 \\
+Fate: gate + ARC, shallow layers pinned & 5892 & 4 & 5998 & 23 \\
+ProMoE: MLP + per-layer LRU & 6501 & 4 & 6612 & 21 \\
+ours with per-layer pools & 6627 & 4 & 6747 & 20 \\
+\bottomrule
+\end{tabular}

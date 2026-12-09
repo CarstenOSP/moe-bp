@@ -1,0 +1,20 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+system & hit rate & loading & accuracy & fetch rate & GoodPred & \multicolumn{3}{c}{needed experts that were} \\
+ & & share & & & & cached & prefetched in time & late / on demand \\
+\midrule
+on demand, no cache & 0.000 & 98.1\% & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+Static (ProMoE's baseline) & 0.129 & 97.8\% & 0.000 & 0.000 & 0.000 & 0.129 & 0.000 & 0.871 \\
+LRU, per-layer pools & 0.166 & 97.7\% & 0.000 & 0.000 & 0.000 & 0.166 & 0.000 & 0.834 \\
+LRU, one pool & 0.000 & 98.0\% & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+EAP (Fate's baseline) & 0.000 & 98.1\% & 0.462 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+request matching (MoE-Infinity) & 0.062 & 98.1\% & 0.338 & 0.157 & 0.062 & 0.060 & 0.001 & 0.938 \\
+gate, top quarter (Fate) & 0.000 & 98.0\% & 0.849 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+gate, 3 layers (HOBBIT) & 0.000 & 98.0\% & 0.886 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+MLP (ProMoE) & 0.000 & 98.0\% & 0.762 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+tables + gate, $d{=}1$ (ours) & 0.000 & 98.0\% & 0.874 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+tables + gate, $d{=}1$ and far (ours) & 0.128 & 97.8\% & 0.910 & 0.149 & 0.128 & 0.128 & 0.001 & 0.872 \\
+perfect, $d{=}1$ & 0.000 & 97.9\% & 0.996 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 \\
+perfect, $d{=}1$ and far & 0.253 & 97.1\% & 0.996 & 0.253 & 0.253 & 0.252 & 0.000 & 0.747 \\
+\bottomrule
+\end{tabular}

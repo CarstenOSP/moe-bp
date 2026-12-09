@@ -1,0 +1,23 @@
+replayed 330 two-tier configurations in 558s (GPU cache 25%)
+
+ms per token, 1 SSD streams (8.9 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             869.5 (     -)   870   818.4 (     -)   818   524.6 (     -)   525   257.9 (     -)   258   144.7 (     -)   145   [best (RAM horizons) / no RAM horizon]
+warm/gate        832.7 (     -)   833   782.6 (     -)   783   500.2 (     -)   500   233.0 (     -)   233   136.4 (4,8,16)   136   [best (RAM horizons) / no RAM horizon]
+warm/tables      831.4 (     -)   831   780.7 (     -)   781   496.1 (     -)   496   229.1 (     -)   229   135.7 (     4)   136   [best (RAM horizons) / no RAM horizon]
+perfect          817.2 (4,8,16)   819   741.1 (4,8,16)   768   445.5 (4,8,16)   476   179.7 (4,8,16)   211   133.5 (    16)   134   [best (RAM horizons) / no RAM horizon]
+
+ms per token, 4 SSD streams (33.5 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             877.6 (     -)   878   828.7 (     -)   829   536.8 (     -)   537   260.8 (     -)   261   144.7 (     -)   145   [best (RAM horizons) / no RAM horizon]
+warm/gate        881.7 (     -)   882   835.8 (     -)   836   547.5 (     -)   547   250.3 (     -)   250   136.4 (     4)   136   [best (RAM horizons) / no RAM horizon]
+warm/tables      874.2 (     -)   874   827.4 (     -)   827   537.6 (     -)   538   243.4 (     -)   243   135.7 (     4)   136   [best (RAM horizons) / no RAM horizon]
+perfect          772.5 (     8)   776   703.5 (4,8,16)   730   423.2 (4,8,16)   458   175.7 (4,8,16)   210   133.5 (  8,16)   134   [best (RAM horizons) / no RAM horizon]
+
+ms per token, 8 SSD streams (60.6 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             903.0 (     -)   903   850.2 (     -)   850   542.0 (     -)   542   261.0 (     -)   261   144.7 (     -)   145   [best (RAM horizons) / no RAM horizon]
+warm/gate        869.2 (     -)   869   825.1 (     -)   825   545.8 (     -)   546   250.5 (     -)   250   136.4 (     4)   136   [best (RAM horizons) / no RAM horizon]
+warm/tables      863.9 (     -)   864   817.8 (     -)   818   534.7 (     -)   535   243.4 (     -)   243   135.7 (     4)   136   [best (RAM horizons) / no RAM horizon]
+perfect          698.9 (4,8,16)   730   639.2 (4,8,16)   689   385.8 (4,8,16)   446   168.2 (4,8,16)   209   133.5 (  8,16)   134   [best (RAM horizons) / no RAM horizon]
+saved /home/carsten/moe-bp/eval/../results/4090/ssd_deepseek-moe-16b-chat__promoe.json

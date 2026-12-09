@@ -1,0 +1,39 @@
+missing traces/predictions/OLMoE-1B-7B-0924__ladder.npz: skipping ladder+heuristic
+missing traces/predictions/OLMoE-1B-7B-0924__lms.npz: skipping corrected heuristic
+missing traces/predictions/OLMoE-1B-7B-0924__lms.npz: skipping corrected+votes
+model=OLMoE-1B-7B-0924 layers=16 experts=64 k=8  compute 16.1 ms/token (1.01 ms/layer)  transfer 1.013 ms/expert  predictors: ['heuristic', 'votes+heuristic (default)']
+self-checks passed: full cache = compute; no cache = compute + 129.6 ms; perfect prediction on an infinitely fast link = compute
+replayed 147 configurations in 52s
+on-demand (no cache, no prediction): 145.7 ms/token; compute alone: 16.1 ms/token (ceiling 9.05x); cache-size monotonicity violations: 0
+
+ms per token, best policy per predictor (horizons acted on / experts fetched per prediction)
+predictor                                 cache 12%              cache 25%              cache 50%              cache 75%
+none                           90.3                   71.5                   41.8                   20.7                
+heuristic                     104.9      (d=8 m=16)   64.3       (d=1 m=8)   36.8       (d=1 m=8)   19.5       (d=1 m=8)
+votes+heuristic (default)      89.1     (d=1,8 m=8)   60.2     (d=1,8 m=8)   32.4     (d=1,8 m=8)   18.3     (d=1,8 m=8)
+perfect                        74.3     (d=1,4 m=8)   51.3     (d=1,8 m=8)   26.9     (d=1,8 m=8)   16.3     (d=1,8 m=8)
+
+ms per token at d=1, k experts fetched per prediction
+none                                           90.3                   71.5                   41.8                   20.7
+heuristic                                     131.7                   64.3                   36.8                   19.5
+votes+heuristic (default)                     116.1                   61.9                   34.5                   18.8
+perfect                                        74.4                   55.9                   30.4                   17.2
+
+ms per token by horizon set at cache 25% (k / 2k experts fetched)
+predictor                              d=1           d=2           d=4           d=8         d=1,4         d=1,8
+heuristic                      64.3/  72.4   65.4/  71.6   68.1/  70.7   69.0/  68.0   67.6/  67.5   68.1/  67.4
+votes+heuristic (default)      61.9/  71.8   61.9/  70.5   61.7/  68.1   60.5/  64.0   61.3/  67.9   60.2/  64.4
+perfect                        55.9/   nan   55.0/   nan   53.7/   nan   51.3/   nan   53.6/   nan   51.3/   nan
+
+link sweep at cache 25%, k fetched (ms per token at 0.5x / 1x / 2x the measured link rate)
+none                         d=-       126.9    71.5    43.8
+heuristic                    d=1       126.8    64.3    34.9
+heuristic                    d=4       134.6    68.1    39.1
+heuristic                    d=1,4     133.8    67.6    38.3
+votes+heuristic (default)    d=1       122.3    61.9    33.0
+votes+heuristic (default)    d=4       122.3    61.7    32.8
+votes+heuristic (default)    d=1,4     121.7    61.3    32.4
+perfect                      d=1       110.8    55.9    29.5
+perfect                      d=4       106.7    53.7    27.7
+perfect                      d=1,4     106.7    53.6    27.7
+saved results/4090/legacy/replay_OLMoE-1B-7B-0924.json and .png

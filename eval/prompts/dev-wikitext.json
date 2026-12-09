@@ -1,0 +1,482 @@
+[
+{
+"dataset": "wikitext",
+"index": 0,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 1,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 2,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 3,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 4,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 5,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 6,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 7,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 8,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 9,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 10,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 11,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 12,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 13,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 14,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 15,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 16,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 17,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 18,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 19,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 20,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 21,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 22,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 23,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 24,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 25,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 26,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 27,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 28,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 29,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 30,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 31,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 32,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 33,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 34,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 35,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 36,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 37,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 38,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 39,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 40,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 41,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 42,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 43,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 44,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 45,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 46,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 47,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 48,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 49,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 50,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 51,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 52,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 53,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 54,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 55,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 56,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 57,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 58,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+},
+{
+"dataset": "wikitext",
+"index": 59,
+"mode": "max",
+"length": 256,
+"out": 160,
+"eos": true
+}
+]

@@ -1,0 +1,802 @@
+[
+{
+"dataset": "sharegpt",
+"index": 60,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 61,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 62,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 63,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 64,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 65,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 66,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 67,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 68,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 69,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 70,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 71,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 72,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 73,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 74,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 75,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 76,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 77,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 78,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 79,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 80,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 81,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 82,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 83,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 84,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 85,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 86,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 87,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 88,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 89,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 90,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 91,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 92,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 93,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 94,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 95,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 96,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 97,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 98,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 99,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 100,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 101,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 102,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 103,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 104,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 105,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 106,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 107,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 108,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "sharegpt",
+"index": 109,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 100,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 101,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 102,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 103,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 104,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 105,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 106,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 107,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 108,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 109,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 110,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 111,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 112,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 113,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 114,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 115,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 116,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 117,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 118,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 119,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 120,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 121,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 122,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 123,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 124,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 125,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 126,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 127,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 128,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 129,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 130,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 131,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 132,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 133,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 134,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 135,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 136,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 137,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 138,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 139,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 140,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 141,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 142,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 143,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 144,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 145,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 146,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 147,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 148,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+},
+{
+"dataset": "chatgpt",
+"index": 149,
+"mode": "max",
+"length": 512,
+"out": 128,
+"eos": true
+}
+]

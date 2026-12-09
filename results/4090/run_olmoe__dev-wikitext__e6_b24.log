@@ -1,0 +1,30 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 47.17it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 131.13it/s]Loading weights:  22%|██▏       | 39/179 [00:00<00:01, 110.63it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:00, 122.99it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 132.90it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 138.82it/s]Loading weights:  70%|███████   | 126/179 [00:00<00:00, 141.58it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 144.89it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 147.31it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 143.73it/s]
+model=allenai/OLMoE-1B-7B-0924 set=dev-wikitext suite=e6 prompts=6 repeats=3 slots=1024/1024 (100.0%) non-expert=0.95 GB expert=12.6 MB
+  rep 0 cache only              100.29 tok/s  TPOT    9.97 ms  TTFT    86.8 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 0 + gate (d=1)             94.53 tok/s  TPOT   10.58 ms  TTFT    82.5 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 0 + tables (d=1)           94.05 tok/s  TPOT   10.63 ms  TTFT    83.6 ms  loading  0.0%  hit 0.982  identical=True trace-mismatch=0
+  rep 0 + far horizon (d=1,8)    93.19 tok/s  TPOT   10.73 ms  TTFT    83.3 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 0 + chunked transfers      95.94 tok/s  TPOT   10.42 ms  TTFT    81.8 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 0 + early preemption       93.37 tok/s  TPOT   10.71 ms  TTFT    83.4 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 0 + reordered execution    93.39 tok/s  TPOT   10.71 ms  TTFT    83.2 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 0 gate + all mechanisms    91.99 tok/s  TPOT   10.87 ms  TTFT    82.9 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 0 cache + all mechanisms   97.89 tok/s  TPOT   10.22 ms  TTFT    81.2 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 1 cache only               99.06 tok/s  TPOT   10.09 ms  TTFT    86.5 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 1 + gate (d=1)             94.10 tok/s  TPOT   10.63 ms  TTFT    82.4 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 1 + tables (d=1)           91.54 tok/s  TPOT   10.92 ms  TTFT    84.6 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 1 + far horizon (d=1,8)    92.93 tok/s  TPOT   10.76 ms  TTFT    83.2 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 1 + chunked transfers      91.27 tok/s  TPOT   10.96 ms  TTFT    84.5 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 1 + early preemption       93.14 tok/s  TPOT   10.74 ms  TTFT    83.4 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 1 + reordered execution    93.19 tok/s  TPOT   10.73 ms  TTFT    83.0 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 1 gate + all mechanisms    94.27 tok/s  TPOT   10.61 ms  TTFT    82.2 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 1 cache + all mechanisms  101.16 tok/s  TPOT    9.89 ms  TTFT    80.4 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 2 cache only               99.23 tok/s  TPOT   10.08 ms  TTFT    86.6 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 2 + gate (d=1)             93.85 tok/s  TPOT   10.66 ms  TTFT    82.6 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 2 + tables (d=1)           94.17 tok/s  TPOT   10.62 ms  TTFT    83.6 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 2 + far horizon (d=1,8)    93.02 tok/s  TPOT   10.75 ms  TTFT    83.3 ms  loading  0.0%  hit 0.981  identical=True trace-mismatch=0
+  rep 2 + chunked transfers      92.36 tok/s  TPOT   10.83 ms  TTFT    83.7 ms  loading  0.0%  hit 0.982  identical=True trace-mismatch=0
+  rep 2 + early preemption       93.62 tok/s  TPOT   10.68 ms  TTFT    83.2 ms  loading  0.0%  hit 0.982  identical=True trace-mismatch=0
+  rep 2 + reordered execution    90.41 tok/s  TPOT   11.06 ms  TTFT    84.0 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 2 gate + all mechanisms    94.74 tok/s  TPOT   10.56 ms  TTFT    82.3 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 2 cache + all mechanisms  102.46 tok/s  TPOT    9.76 ms  TTFT    79.5 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_OLMoE-1B-7B-0924__dev-wikitext__e6_b24.json

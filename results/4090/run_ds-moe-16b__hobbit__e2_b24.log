@@ -1,0 +1,64 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2864.80it/s]
+model=deepseek-ai/deepseek-moe-16b-chat set=hobbit suite=e2 prompts=10 repeats=3 slots=1146/1728 (66.3%) non-expert=2.94 GB expert=17.3 MB
+  rep 0 on-demand                 4.09 tok/s  TPOT  244.59 ms  TTFT  2148.7 ms  loading 91.8%  hit 0.000  identical=True trace-mismatch=0
+  rep 0 lru-layer                18.26 tok/s  TPOT   54.78 ms  TTFT   791.8 ms  loading 70.7%  hit 0.782  identical=True trace-mismatch=0
+  rep 0 lru                      18.61 tok/s  TPOT   53.72 ms  TTFT  1406.0 ms  loading 70.4%  hit 0.741  identical=True trace-mismatch=0
+  rep 0 static                   13.77 tok/s  TPOT   72.60 ms  TTFT   721.7 ms  loading 76.4%  hit 0.732  identical=True trace-mismatch=0
+  rep 0 eap                      18.69 tok/s  TPOT   53.51 ms  TTFT  1381.3 ms  loading 68.4%  hit 0.740  identical=True trace-mismatch=0
+  rep 0 moe-inf                  18.54 tok/s  TPOT   53.95 ms  TTFT  1300.5 ms  loading 68.8%  hit 0.750  identical=True trace-mismatch=0
+  rep 0 fate                     18.82 tok/s  TPOT   53.14 ms  TTFT  1418.6 ms  loading 67.6%  hit 0.730  identical=True trace-mismatch=0
+  rep 0 hobbit                   19.88 tok/s  TPOT   50.31 ms  TTFT  1280.2 ms  loading 65.8%  hit 0.749  identical=True trace-mismatch=0
+  rep 0 promoe                   20.03 tok/s  TPOT   49.93 ms  TTFT  1357.2 ms  loading 66.4%  hit 0.744  identical=True trace-mismatch=0
+  rep 0 promoe-stride            20.25 tok/s  TPOT   49.38 ms  TTFT  1317.1 ms  loading 65.9%  hit 0.747  identical=True trace-mismatch=0
+  rep 0 ours-near                20.33 tok/s  TPOT   49.19 ms  TTFT  1346.6 ms  loading 65.8%  hit 0.745  identical=True trace-mismatch=0
+  rep 0 ours                     20.23 tok/s  TPOT   49.43 ms  TTFT  1110.0 ms  loading 65.0%  hit 0.773  identical=True trace-mismatch=0
+  rep 0 perfect                  21.37 tok/s  TPOT   46.79 ms  TTFT  1333.1 ms  loading 64.1%  hit 0.747  identical=True trace-mismatch=0
+  rep 0 perfect-far              24.33 tok/s  TPOT   41.11 ms  TTFT  1097.4 ms  loading 57.9%  hit 0.788  identical=True trace-mismatch=0
+  rep 0 fate-paper               14.18 tok/s  TPOT   70.52 ms  TTFT   789.6 ms  loading 75.9%  hit 0.777  identical=True trace-mismatch=0
+  rep 0 eap-paper                15.29 tok/s  TPOT   65.39 ms  TTFT   789.7 ms  loading 74.7%  hit 0.774  identical=True trace-mismatch=0
+  rep 0 hobbit-paper             16.75 tok/s  TPOT   59.71 ms  TTFT  1079.5 ms  loading 71.7%  hit 0.779  identical=True trace-mismatch=0
+  rep 0 promoe-paper             19.60 tok/s  TPOT   51.01 ms  TTFT   790.7 ms  loading 66.8%  hit 0.781  identical=True trace-mismatch=0
+  rep 0 ours-layer               19.43 tok/s  TPOT   51.48 ms  TTFT   787.7 ms  loading 66.4%  hit 0.789  identical=True trace-mismatch=0
+  rep 1 on-demand                 4.09 tok/s  TPOT  244.48 ms  TTFT  2148.6 ms  loading 91.7%  hit 0.000  identical=True trace-mismatch=0
+  rep 1 lru-layer                18.22 tok/s  TPOT   54.89 ms  TTFT   792.6 ms  loading 70.6%  hit 0.782  identical=True trace-mismatch=0
+  rep 1 lru                      18.56 tok/s  TPOT   53.87 ms  TTFT  1406.6 ms  loading 70.1%  hit 0.741  identical=True trace-mismatch=0
+  rep 1 static                   13.74 tok/s  TPOT   72.80 ms  TTFT   723.4 ms  loading 76.5%  hit 0.732  identical=True trace-mismatch=0
+  rep 1 eap                      18.63 tok/s  TPOT   53.66 ms  TTFT  1380.1 ms  loading 68.5%  hit 0.739  identical=True trace-mismatch=0
+  rep 1 moe-inf                  18.53 tok/s  TPOT   53.96 ms  TTFT  1300.4 ms  loading 68.7%  hit 0.750  identical=True trace-mismatch=0
+  rep 1 fate                     18.85 tok/s  TPOT   53.06 ms  TTFT  1419.9 ms  loading 67.5%  hit 0.730  identical=True trace-mismatch=0
+  rep 1 hobbit                   19.87 tok/s  TPOT   50.32 ms  TTFT  1280.4 ms  loading 65.8%  hit 0.749  identical=True trace-mismatch=0
+  rep 1 promoe                   19.95 tok/s  TPOT   50.12 ms  TTFT  1357.6 ms  loading 66.2%  hit 0.744  identical=True trace-mismatch=0
+  rep 1 promoe-stride            20.27 tok/s  TPOT   49.34 ms  TTFT  1318.9 ms  loading 65.5%  hit 0.747  identical=True trace-mismatch=0
+  rep 1 ours-near                20.29 tok/s  TPOT   49.29 ms  TTFT  1346.9 ms  loading 65.8%  hit 0.745  identical=True trace-mismatch=0
+  rep 1 ours                     20.29 tok/s  TPOT   49.30 ms  TTFT  1109.0 ms  loading 65.1%  hit 0.773  identical=True trace-mismatch=0
+  rep 1 perfect                  21.38 tok/s  TPOT   46.77 ms  TTFT  1333.4 ms  loading 64.1%  hit 0.747  identical=True trace-mismatch=0
+  rep 1 perfect-far              24.38 tok/s  TPOT   41.01 ms  TTFT  1096.8 ms  loading 58.4%  hit 0.788  identical=True trace-mismatch=0
+  rep 1 fate-paper               14.25 tok/s  TPOT   70.17 ms  TTFT   787.8 ms  loading 76.1%  hit 0.777  identical=True trace-mismatch=0
+  rep 1 eap-paper                15.27 tok/s  TPOT   65.48 ms  TTFT   789.2 ms  loading 74.6%  hit 0.774  identical=True trace-mismatch=0
+  rep 1 hobbit-paper             16.80 tok/s  TPOT   59.52 ms  TTFT  1078.5 ms  loading 71.8%  hit 0.779  identical=True trace-mismatch=0
+  rep 1 promoe-paper             19.60 tok/s  TPOT   51.01 ms  TTFT   791.4 ms  loading 66.7%  hit 0.781  identical=True trace-mismatch=0
+  rep 1 ours-layer               19.43 tok/s  TPOT   51.46 ms  TTFT   787.7 ms  loading 66.2%  hit 0.789  identical=True trace-mismatch=0
+  rep 2 on-demand                 4.09 tok/s  TPOT  244.51 ms  TTFT  2148.2 ms  loading 91.7%  hit 0.000  identical=True trace-mismatch=0
+  rep 2 lru-layer                18.18 tok/s  TPOT   54.99 ms  TTFT   792.4 ms  loading 70.4%  hit 0.782  identical=True trace-mismatch=0
+  rep 2 lru                      18.63 tok/s  TPOT   53.68 ms  TTFT  1404.9 ms  loading 70.4%  hit 0.741  identical=True trace-mismatch=0
+  rep 2 static                   13.78 tok/s  TPOT   72.59 ms  TTFT   724.1 ms  loading 76.6%  hit 0.732  identical=True trace-mismatch=0
+  rep 2 eap                      18.69 tok/s  TPOT   53.50 ms  TTFT  1380.4 ms  loading 68.4%  hit 0.740  identical=True trace-mismatch=0
+  rep 2 moe-inf                  18.53 tok/s  TPOT   53.96 ms  TTFT  1300.6 ms  loading 68.7%  hit 0.750  identical=True trace-mismatch=0
+  rep 2 fate                     18.70 tok/s  TPOT   53.46 ms  TTFT  1421.5 ms  loading 67.5%  hit 0.729  identical=True trace-mismatch=0
+  rep 2 hobbit                   19.79 tok/s  TPOT   50.53 ms  TTFT  1281.5 ms  loading 65.7%  hit 0.749  identical=True trace-mismatch=0
+  rep 2 promoe                   19.99 tok/s  TPOT   50.03 ms  TTFT  1358.0 ms  loading 66.4%  hit 0.744  identical=True trace-mismatch=0
+  rep 2 promoe-stride            20.29 tok/s  TPOT   49.29 ms  TTFT  1316.3 ms  loading 65.8%  hit 0.747  identical=True trace-mismatch=0
+  rep 2 ours-near                20.30 tok/s  TPOT   49.27 ms  TTFT  1346.7 ms  loading 65.8%  hit 0.745  identical=True trace-mismatch=0
+  rep 2 ours                     20.29 tok/s  TPOT   49.29 ms  TTFT  1109.9 ms  loading 65.0%  hit 0.773  identical=True trace-mismatch=0
+  rep 2 perfect                  21.37 tok/s  TPOT   46.80 ms  TTFT  1333.6 ms  loading 64.1%  hit 0.747  identical=True trace-mismatch=0
+  rep 2 perfect-far              24.40 tok/s  TPOT   40.98 ms  TTFT  1097.2 ms  loading 58.4%  hit 0.788  identical=True trace-mismatch=0
+  rep 2 fate-paper               14.22 tok/s  TPOT   70.33 ms  TTFT   788.8 ms  loading 76.0%  hit 0.777  identical=True trace-mismatch=0
+  rep 2 eap-paper                15.28 tok/s  TPOT   65.43 ms  TTFT   789.8 ms  loading 74.6%  hit 0.774  identical=True trace-mismatch=0
+  rep 2 hobbit-paper             16.79 tok/s  TPOT   59.56 ms  TTFT  1079.9 ms  loading 71.8%  hit 0.779  identical=True trace-mismatch=0
+  rep 2 promoe-paper             19.58 tok/s  TPOT   51.08 ms  TTFT   791.4 ms  loading 66.7%  hit 0.781  identical=True trace-mismatch=0
+  rep 2 ours-layer               19.42 tok/s  TPOT   51.48 ms  TTFT   786.8 ms  loading 66.4%  hit 0.789  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_deepseek-moe-16b-chat__hobbit__e2_b24.json

@@ -1,0 +1,29 @@
+[transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2855.21it/s]
+model=deepseek-ai/deepseek-moe-16b-chat set=promoe suite=e4 prompts=6 repeats=2 slots=216/1728 (12.5%) non-expert=2.94 GB expert=17.3 MB
+  rep 0 lru-layer                 5.73 tok/s  TPOT  174.41 ms  TTFT  1686.7 ms  loading 89.4%  hit 0.282  identical=True trace-mismatch=0
+  rep 0 lru                       5.47 tok/s  TPOT  182.89 ms  TTFT  1916.8 ms  loading 89.9%  hit 0.234  identical=True trace-mismatch=0
+  rep 0 static                    4.66 tok/s  TPOT  214.78 ms  TTFT  1674.3 ms  loading 90.6%  hit 0.120  identical=True trace-mismatch=0
+  rep 0 fate                      6.05 tok/s  TPOT  165.27 ms  TTFT  1893.4 ms  loading 88.3%  hit 0.261  identical=True trace-mismatch=0
+  rep 0 hobbit                    5.86 tok/s  TPOT  170.55 ms  TTFT  1872.7 ms  loading 88.7%  hit 0.247  identical=True trace-mismatch=0
+  rep 0 promoe                    5.84 tok/s  TPOT  171.21 ms  TTFT  1887.4 ms  loading 88.8%  hit 0.241  identical=True trace-mismatch=0
+  rep 0 ours-near                 5.87 tok/s  TPOT  170.25 ms  TTFT  1882.8 ms  loading 88.8%  hit 0.243  identical=True trace-mismatch=0
+  rep 0 ours                      5.87 tok/s  TPOT  170.47 ms  TTFT  1855.8 ms  loading 88.7%  hit 0.259  identical=True trace-mismatch=0
+  rep 0 perfect-far               5.92 tok/s  TPOT  168.88 ms  TTFT  1859.7 ms  loading 88.6%  hit 0.244  identical=True trace-mismatch=0
+  rep 0 promoe-paper              6.05 tok/s  TPOT  165.18 ms  TTFT  1675.3 ms  loading 88.3%  hit 0.279  identical=True trace-mismatch=0
+  rep 0 ours-layer                5.97 tok/s  TPOT  167.50 ms  TTFT  1678.2 ms  loading 88.6%  hit 0.284  identical=True trace-mismatch=0
+  rep 1 lru-layer                 5.73 tok/s  TPOT  174.41 ms  TTFT  1686.3 ms  loading 89.3%  hit 0.282  identical=True trace-mismatch=0
+  rep 1 lru                       5.46 tok/s  TPOT  182.98 ms  TTFT  1917.3 ms  loading 89.9%  hit 0.234  identical=True trace-mismatch=0
+  rep 1 static                    4.65 tok/s  TPOT  215.12 ms  TTFT  1674.6 ms  loading 90.4%  hit 0.120  identical=True trace-mismatch=0
+  rep 1 fate                      6.05 tok/s  TPOT  165.26 ms  TTFT  1894.2 ms  loading 88.5%  hit 0.261  identical=True trace-mismatch=0
+  rep 1 hobbit                    5.87 tok/s  TPOT  170.45 ms  TTFT  1871.5 ms  loading 88.7%  hit 0.247  identical=True trace-mismatch=0
+  rep 1 promoe                    5.84 tok/s  TPOT  171.22 ms  TTFT  1887.2 ms  loading 88.9%  hit 0.241  identical=True trace-mismatch=0
+  rep 1 ours-near                 5.87 tok/s  TPOT  170.29 ms  TTFT  1883.7 ms  loading 88.9%  hit 0.242  identical=True trace-mismatch=0
+  rep 1 ours                      5.87 tok/s  TPOT  170.48 ms  TTFT  1855.2 ms  loading 88.8%  hit 0.258  identical=True trace-mismatch=0
+  rep 1 perfect-far               5.92 tok/s  TPOT  168.83 ms  TTFT  1862.0 ms  loading 88.6%  hit 0.244  identical=True trace-mismatch=0
+  rep 1 promoe-paper              6.06 tok/s  TPOT  165.12 ms  TTFT  1674.5 ms  loading 88.6%  hit 0.279  identical=True trace-mismatch=0
+  rep 1 ours-layer                5.97 tok/s  TPOT  167.55 ms  TTFT  1677.1 ms  loading 88.5%  hit 0.284  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_deepseek-moe-16b-chat__promoe__e4_r125.json

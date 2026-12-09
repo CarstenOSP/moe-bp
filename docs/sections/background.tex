@@ -1,0 +1,93 @@
+\section{Background for readers new to the topic}
+\label{sec:background}
+
+\subsection{Mixture-of-experts models and why their weights do not fit}
+
+A transformer language model is a stack of layers. Each layer has an attention block and a feed-forward
+block (FFN). In a \emph{mixture-of-experts} (MoE) model the FFN of a layer is replaced by $E$ smaller FFNs,
+the \emph{experts}, and a tiny linear \emph{router} (also called the \emph{gate}). For every token the
+router scores all $E$ experts and only the $k$ best are run; their outputs are summed with the router's
+weights. Mixtral-8x7B has $E=8$, $k=2$; DeepSeekMoE-16B has $E=64$, $k=6$.
+
+The consequence that matters here: almost all of the model's parameters sit in experts (88--97\% in the
+models of this study), but a token touches only $k/E$ of them in each layer. A 24\,GB consumer GPU cannot
+hold a 33\,GB or 93\,GB model, but it can hold the attention blocks, the routers and \emph{some} of the
+experts. The rest stay in host memory (RAM), and an expert that a token needs but that is not on the GPU
+has to be copied there first, over the PCIe link. This is \emph{expert offloading}. The copy is the
+problem: on this machine one DeepSeekMoE expert (17\,MB) takes 1.4\,ms to copy and one Mixtral expert
+(352\,MB) takes 29\,ms, while computing a whole layer takes well under a millisecond to a few milliseconds.
+A layer that has to wait for its experts therefore spends most of its time waiting.
+
+\subsection{Caching and prefetching}
+
+Two ideas reduce the waiting, and every system in this area combines them.
+
+\textbf{Cache.} Keep the experts that were used recently (or often) in the GPU memory that is left over.
+Routing is skewed and repeats itself, so a cache holding a quarter of the experts typically already serves
+half of the requests. A request served from the cache is a \emph{hit}; the others are \emph{misses}. The
+cache needs an \emph{eviction policy} that decides which expert to drop when a new one arrives: least
+recently used (LRU), ARC (which also tracks frequency), or scores that mix several signals.
+
+\textbf{Prefetch.} A miss only costs time if the layer is already waiting. If the system can \emph{predict}
+which experts a later layer will need, it can start copying them while earlier layers are still computing,
+and the copy is hidden behind useful work. A prediction is characterised by
+\begin{itemize}\itemsep0.1em
+  \item its \emph{accuracy}: of the $k$ experts predicted, how many are among the $k$ the router really
+        picks;
+  \item its \emph{lead} (or lookahead, horizon) $d$: how many layers ahead of the layer it concerns it is
+        made. A prediction for layer $T$ made while layer $T-d$ runs has $d$ layers of compute to hide
+        the copy behind. More lead means more time, but routing is harder to guess from further away.
+\end{itemize}
+A prefetch that turns out wrong is not free: it occupies the link, and it can push a useful expert out of
+the cache.
+
+This repository studies prefetch prediction with tools borrowed from CPU \emph{branch prediction}: small
+tables of saturating counters, indexed by pieces of recent history, learned online while the model runs.
+The earlier write-up (\code{docs/default\_configuration.pdf}) describes the predictor itself. This document
+is about \emph{evaluating} it the way the closest published systems are evaluated.
+
+\subsection{The systems the evaluation is aligned with}
+
+\begin{description}\itemsep0.2em
+\item[Fate] (arXiv 2502.12224) predicts with the \emph{cross-layer gate}: the hidden state that enters
+  layer $i$'s router is also pushed through layer $i{+}1$'s router, and that router's top experts are
+  prefetched. It needs no training because adjacent layers' inputs are similar. To raise the chance of
+  covering the right experts it fetches more than $k$ (every expert above the 75th percentile of scores).
+  Its cache uses ARC and keeps the first few layers fully on the GPU. It evaluates DeepSeekMoE-16B and
+  Qwen1.5-MoE on an RTX 3090, and compares with loading on demand and with EAP.
+\item[EAP] (``expert activation path'') is Fate's baseline predictor: statistics of which experts follow
+  which experts from one layer to the next.
+\item[HOBBIT] (arXiv 2411.01433) uses the same cross-layer gate, pushed through the next $p$ routers
+  ($p=1$--3), a cache policy that mixes recency, frequency and distance to the current layer, and replaces
+  less important experts by low-precision copies. It evaluates Mixtral-8x7B and Phi-MoE on an RTX 4090.
+\item[ProMoE] (arXiv 2410.22134) trains a small neural network (a two-layer MLP, about 2\,M parameters)
+  per layer, offline, to predict the experts of the next layer from the current hidden state. It adds three
+  runtime mechanisms: experts are copied in chunks so an urgent copy never waits long behind a speculative
+  one; when the real routing is known, wrong speculative copies for that layer are dropped (early
+  preemption); and a layer runs the experts it already has while the missing ones load (reordered
+  inference). It evaluates five models on an RTX 4090 against a per-layer LRU cache and a static cache.
+\item[MoE-Infinity] (arXiv 2401.14361) predicts per request: it keeps a collection of \emph{expert
+  activation matrices} (how often each expert of each layer was used during one past request), matches
+  the running request to the most similar one, and prefetches what that request used. It is the only one
+  of these systems with a public code release that still installs.
+\end{description}
+
+All four keep offloaded experts in host RAM and report measured decode speed (tokens per second, or its
+inverse, time per output token, TPOT) and prefill latency (time to first token, TTFT) on a 24\,GB-class
+GPU. None evaluates experts that live on an SSD.
+
+\subsection{Terms used below}
+
+\begin{tabular}{@{}lp{0.74\linewidth}@{}}
+\emph{prefill} & the first forward pass over the whole prompt; ends when the first output token exists.\\
+\emph{decode} & generating the remaining tokens, one forward pass per token.\\
+\emph{TTFT, TPOT} & time to first token; time per output token after the first.\\
+\emph{cache rate} & GPU expert slots divided by the number of routed experts in the model.\\
+\emph{slot} & GPU memory for one expert; a cache of $n$ slots holds $n$ experts.\\
+\emph{demand fetch} & a copy started because the current layer is already waiting for the expert.\\
+\emph{hit rate} & share of needed experts that are on the GPU when their layer starts.\\
+\emph{loading share} & share of decode time during which the model is stalled waiting for copies.\\
+\emph{GoodPred} & ProMoE's metric: accuracy times the share of predicted experts that arrived in time.\\
+\emph{trace} & a recording of every routing decision of a model on a set of prompts.\\
+\emph{replay} & a simulation that runs a trace against a clock, a link and a cache to estimate time.\\
+\end{tabular}

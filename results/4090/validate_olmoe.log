@@ -1,0 +1,118 @@
+run_OLMoE-1B-7B-0924__dev-gsm8k__e2_r250.json: link 11.9 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+on-demand                   141.43   141.60  0.999 |     999.2   1004.4  0.995 |          0.2% |    90.1%    92.5% | 0.000 0.000
+lru-layer                    61.83    60.06  1.029 |     769.5    755.4  1.019 |          0.1% |    80.4%    82.3% | 0.556 0.556
+lru                          65.30    63.45  1.029 |     989.1    972.8  1.017 |          0.2% |    81.2%    83.3% | 0.506 0.506
+fate                         60.18    59.06  1.019 |     967.2    956.8  1.011 |          0.1% |    78.5%    82.0% | 0.510 0.510
+hobbit                       60.69    59.56  1.019 |     930.0    919.8  1.011 |          0.1% |    78.4%    82.2% | 0.517 0.516
+ours-near                    58.51    57.67  1.015 |     954.6    946.0  1.009 |          0.1% |    78.0%    81.6% | 0.513 0.512
+ours                         57.92    56.97  1.017 |     897.7    910.3  0.986 |          0.1% |    77.6%    81.4% | 0.545 0.541
+perfect                      57.62    56.78  1.015 |     957.4    948.9  1.009 |          0.3% |    77.5%    81.3% | 0.512 0.511
+perfect-far                  52.88    52.18  1.013 |     895.7    909.1  0.985 |          0.1% |    75.8%    79.7% | 0.553 0.548
+fate-paper                   88.25    88.35  0.999 |     776.1    776.8  0.999 |          0.1% |    84.3%    88.0% | 0.350 0.350
+hobbit-paper                 69.98    69.23  1.011 |     922.7    916.5  1.007 |          0.1% |    82.8%    84.7% | 0.537 0.536
+ours-layer                   56.76    55.86  1.016 |     771.4    746.4  1.034 |          0.1% |    77.2%    81.0% | 0.570 0.569
+TPOT: max |real/replay - 1| = 2.9%, mean 1.5%; within 15%: True; rank correlation 1.000; largest repeat spread 0.3%
+run_OLMoE-1B-7B-0924__dev-gsm8k__e2_r250.json: link 11.9 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+on-demand                   141.41   141.63  0.998 |     999.4   1004.4  0.995 |          0.0% |    90.2%    92.5% | 0.000 0.000
+lru-layer                    64.48    62.75  1.028 |     768.3    753.4  1.020 |          0.2% |    81.2%    83.1% | 0.542 0.542
+lru                          67.80    65.98  1.028 |     984.9    968.4  1.017 |          0.1% |    82.0%    83.9% | 0.492 0.492
+fate                         61.50    60.40  1.018 |     966.3    955.9  1.011 |          0.1% |    79.0%    82.4% | 0.502 0.502
+hobbit                       62.50    61.47  1.017 |     928.6    918.3  1.011 |          0.1% |    79.5%    82.7% | 0.506 0.506
+ours-near                    60.58    59.73  1.014 |     952.8    943.7  1.010 |          0.1% |    78.9%    82.2% | 0.501 0.500
+ours                         60.38    59.48  1.015 |     895.6    908.5  0.986 |          0.1% |    78.6%    82.2% | 0.531 0.528
+perfect                      60.11    59.29  1.014 |     952.6    944.1  1.009 |          0.1% |    78.8%    82.1% | 0.497 0.496
+perfect-far                  55.95    55.25  1.013 |     895.5    905.0  0.990 |          0.0% |    77.0%    80.8% | 0.535 0.530
+fate-paper                   88.73    88.87  0.998 |     774.6    775.1  0.999 |          0.0% |    84.5%    88.1% | 0.349 0.348
+hobbit-paper                 72.77    72.03  1.010 |     915.3    908.2  1.008 |          0.1% |    83.7%    85.3% | 0.523 0.522
+ours-layer                   59.34    58.46  1.015 |     770.3    744.3  1.035 |          0.1% |    78.3%    81.8% | 0.556 0.555
+TPOT: max |real/replay - 1| = 2.8%, mean 1.5%; within 15%: True; rank correlation 1.000; largest repeat spread 0.2%
+run_OLMoE-1B-7B-0924__dev-wikitext__e2_b24.json: link 11.9 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+on-demand                   141.44   141.60  0.999 |    1030.0   1035.1  0.995 |          0.1% |    90.2%    92.5% | 0.000 0.000
+lru-layer                     9.95    10.62  0.937 |      79.1     77.2  1.025 |          0.5% |     0.1%     0.0% | 0.987 0.987
+lru                           9.91    10.62  0.933 |      78.9     77.2  1.021 |          5.3% |     0.1%     0.0% | 0.987 0.987
+fate                         10.71    10.62  1.009 |      81.4     77.2  1.054 |          3.8% |     0.0%     0.0% | 0.987 0.987
+hobbit                       10.83    10.62  1.020 |      82.7     77.2  1.071 |          2.3% |     0.0%     0.0% | 0.987 0.987
+ours-near                    10.62    10.62  1.000 |      81.0     77.2  1.049 |          1.9% |     0.0%     0.0% | 0.987 0.987
+ours                         10.72    10.62  1.010 |      81.5     77.2  1.055 |          3.1% |     0.0%     0.0% | 0.987 0.987
+perfect                      10.66    10.62  1.004 |      80.5     77.2  1.042 |          3.4% |     0.0%     0.0% | 0.987 0.987
+perfect-far                  10.66    10.62  1.004 |      80.6     77.2  1.043 |          1.4% |     0.0%     0.0% | 0.987 0.987
+fate-paper                   10.75    10.62  1.012 |      81.5     77.4  1.053 |          1.6% |     0.0%     0.0% | 0.988 0.988
+hobbit-paper                 10.74    10.62  1.011 |      82.0     77.5  1.059 |          0.5% |     0.0%     0.0% | 0.988 0.988
+ours-layer                   10.71    10.62  1.008 |      81.6     77.2  1.056 |          0.4% |     0.0%     0.0% | 0.987 0.987
+TPOT: max |real/replay - 1| = 6.7%, mean 1.7%; within 15%: True; rank correlation 0.063; largest repeat spread 5.3%
+run_OLMoE-1B-7B-0924__dev-wikitext__e4_r125.json: link 11.9 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+lru-layer                    96.39    94.11  1.024 |     933.6    919.2  1.016 |          0.1% |    86.3%    88.7% | 0.320 0.320
+lru                          96.66    94.41  1.024 |    1049.0   1035.6  1.013 |          0.0% |    86.4%    88.8% | 0.303 0.303
+fate                        116.51   115.64  1.008 |    1037.5   1030.2  1.007 |          0.1% |    87.9%    90.8% | 0.135 0.133
+hobbit                       99.12    98.26  1.009 |    1017.0   1009.6  1.007 |          0.1% |    85.9%    89.2% | 0.253 0.251
+ours-near                    98.39    97.64  1.008 |    1029.5   1021.6  1.008 |          0.0% |    85.9%    89.1% | 0.244 0.243
+ours                        100.00    99.27  1.007 |     998.5   1015.8  0.983 |          0.0% |    85.9%    89.3% | 0.258 0.256
+perfect-far                  88.12    87.46  1.007 |     999.9   1009.9  0.990 |          0.0% |    84.3%    87.9% | 0.310 0.308
+ours-layer                   93.01    92.26  1.008 |     936.1    914.8  1.023 |          0.0% |    84.9%    88.5% | 0.312 0.312
+TPOT: max |real/replay - 1| = 2.4%, mean 1.2%; within 15%: True; rank correlation 1.000; largest repeat spread 0.1%
+run_OLMoE-1B-7B-0924__dev-wikitext__e4_r250.json: link 11.9 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+lru-layer                    74.24    72.48  1.024 |     805.3    792.9  1.016 |          0.1% |    83.2%    85.4% | 0.471 0.471
+lru                          80.06    78.38  1.021 |    1023.2   1010.5  1.013 |          0.1% |    84.5%    86.5% | 0.407 0.407
+fate                         72.80    72.01  1.011 |    1003.1    996.7  1.006 |          0.1% |    81.5%    85.3% | 0.419 0.418
+hobbit                       73.23    72.43  1.011 |     970.1    962.8  1.008 |          0.0% |    81.6%    85.3% | 0.425 0.425
+ours-near                    71.64    71.03  1.009 |     989.8    985.1  1.005 |          0.0% |    81.7%    85.1% | 0.420 0.419
+ours                         70.79    70.13  1.009 |     933.5    950.8  0.982 |          0.0% |    81.1%    84.9% | 0.456 0.452
+perfect-far                  66.81    66.30  1.008 |     940.3    949.4  0.990 |          0.1% |    80.0%    84.0% | 0.453 0.450
+ours-layer                   69.08    68.50  1.008 |     809.3    783.1  1.033 |          0.1% |    80.5%    84.5% | 0.484 0.482
+TPOT: max |real/replay - 1| = 2.4%, mean 1.3%; within 15%: True; rank correlation 1.000; largest repeat spread 0.1%
+run_OLMoE-1B-7B-0924__dev-wikitext__e4_r500.json: link 11.9 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+lru-layer                    43.86    42.68  1.028 |     550.2    536.2  1.026 |          0.4% |    73.2%    75.1% | 0.696 0.696
+lru                          45.30    44.01  1.029 |     876.5    866.6  1.011 |          0.1% |    73.8%    75.9% | 0.646 0.646
+fate                         42.31    41.51  1.019 |     847.6    842.0  1.007 |          0.2% |    70.6%    74.4% | 0.641 0.641
+hobbit                       42.02    41.19  1.020 |     777.4    772.7  1.006 |          0.1% |    70.0%    74.2% | 0.657 0.655
+ours-near                    39.53    38.91  1.016 |     832.9    829.2  1.004 |          0.0% |    68.8%    72.7% | 0.656 0.655
+ours                         37.87    37.19  1.018 |     705.3    709.8  0.994 |          0.1% |    66.8%    71.5% | 0.707 0.703
+perfect-far                  34.30    33.87  1.013 |     699.6    708.7  0.987 |          0.0% |    63.6%    68.7% | 0.707 0.700
+ours-layer                   38.58    38.04  1.014 |     552.0    516.4  1.069 |          0.0% |    67.6%    72.1% | 0.724 0.721
+TPOT: max |real/replay - 1| = 2.9%, mean 2.0%; within 15%: True; rank correlation 1.000; largest repeat spread 0.4%
+run_OLMoE-1B-7B-0924__dev-wikitext__e6_b24.json: link 12.0 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+cache only                   10.05    10.62  0.946 |      86.6     84.5  1.026 |          1.2% |     0.0%     0.0% | 0.979 0.979
++ gate (d=1)                 10.62    10.62  1.000 |      82.5     78.2  1.055 |          0.7% |     0.0%     0.0% | 0.981 0.981
++ tables (d=1)               10.73    10.62  1.010 |      83.9     79.2  1.059 |          2.8% |     0.0%     0.0% | 0.981 0.981
++ far horizon (d=1,8)        10.75    10.62  1.012 |      83.2     78.5  1.060 |          0.3% |     0.0%     0.0% | 0.981 0.981
++ chunked transfers          10.74    10.62  1.011 |      83.3     78.5  1.061 |          5.0% |     0.0%     0.0% | 0.981 0.981
++ early preemption           10.71    10.62  1.008 |      83.3     78.5  1.061 |          0.5% |     0.0%     0.0% | 0.981 0.981
++ reordered execution        10.83    10.62  1.020 |      83.4     78.0  1.069 |          3.3% |     0.0%     0.0% | 0.980 0.980
+gate + all mechanisms        10.68    10.62  1.006 |      82.4     78.0  1.057 |          3.0% |     0.0%     0.0% | 0.980 0.980
+cache + all mechanisms        9.95    10.62  0.937 |      80.3     78.0  1.030 |          4.6% |     0.0%     0.0% | 0.979 0.979
+TPOT: max |real/replay - 1| = 6.3%, mean 2.0%; within 15%: True; rank correlation 0.367; largest repeat spread 5.0%
+run_OLMoE-1B-7B-0924__dev-wikitext__e8_b24.json: link 11.8 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+lru                          10.07    10.62  0.949 |      81.1     78.0  1.039 |          2.1% |     0.0%     0.0% | 0.979 0.979
+gate-dump                    10.64    10.62  1.002 |      82.4     78.0  1.057 |          0.3% |     0.0%     0.0% | 0.980 0.980
+gate-inline                  11.73    10.62  1.105 |      83.6     78.0  1.072 |          1.0% |     0.0%     0.0% | 0.980 0.980
+ours-dump                    10.82    10.62  1.019 |      83.3     78.0  1.068 |          0.9% |     0.0%     0.0% | 0.980 0.980
+ours-inline                  13.69    10.62  1.289 |      99.4     78.0  1.275 |          0.2% |     0.0%     0.0% | 0.979 0.980
+TPOT: max |real/replay - 1| = 28.9%, mean 9.3%; within 15%: False; rank correlation -0.100; largest repeat spread 2.1%
+run_OLMoE-1B-7B-0924__dev-wikitext__e6_r250.json: link 12.0 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+cache only                   82.93    81.57  1.017 |    1065.5   1070.7  0.995 |          0.2% |    85.7%    87.0% | 0.407 0.407
++ gate (d=1)                 78.96    79.33  0.995 |     984.7    992.3  0.992 |          0.1% |    84.2%    86.6% | 0.428 0.425
++ tables (d=1)               76.23    76.68  0.994 |     976.8    984.8  0.992 |          0.0% |    83.6%    86.2% | 0.439 0.436
++ far horizon (d=1,8)        76.67    77.17  0.994 |     926.1    960.3  0.964 |          0.1% |    83.7%    86.2% | 0.469 0.462
++ chunked transfers          76.47    73.61  1.039 |     947.4    958.4  0.989 |          0.1% |    83.4%    85.6% | 0.467 0.460
++ early preemption           71.60    69.72  1.027 |     939.5    951.2  0.988 |          0.3% |    82.1%    84.8% | 0.473 0.465
++ reordered execution        70.85    69.57  1.018 |     933.1    943.3  0.989 |          0.2% |    80.4%    84.7% | 0.455 0.452
+gate + all mechanisms        73.16    71.77  1.019 |     993.6    979.2  1.015 |          0.0% |    81.3%    85.2% | 0.416 0.415
+cache + all mechanisms       80.63    77.81  1.036 |    1023.7   1002.6  1.021 |          0.2% |    83.7%    86.4% | 0.407 0.407
+TPOT: max |real/replay - 1| = 3.9%, mean 1.9%; within 15%: True; rank correlation 0.967; largest repeat spread 0.3%
+run_OLMoE-1B-7B-0924__dev-wikitext__e8_r250.json: link 11.9 GB/s, compute 10.62 ms/token
+configuration            real TPOT   replay  ratio | real TTFT   replay  ratio | repeat spread | loading real/replay | hit real/replay
+lru                          80.24    78.38  1.024 |    1022.4   1010.5  1.012 |          0.2% |    84.2%    86.5% | 0.407 0.407
+gate-dump                    73.10    72.33  1.011 |     992.4    987.0  1.006 |          0.1% |    81.8%    85.3% | 0.416 0.415
+gate-inline                  73.15    72.33  1.011 |     992.7    987.0  1.006 |          0.1% |    80.1%    85.3% | 0.416 0.415
+ours-dump                    70.95    70.30  1.009 |     933.6    951.5  0.981 |          0.2% |    81.0%    84.9% | 0.455 0.451
+ours-inline                  71.32    70.30  1.014 |     983.6    951.5  1.034 |          0.1% |    76.2%    84.9% | 0.450 0.451
+TPOT: max |real/replay - 1| = 2.4%, mean 1.4%; within 15%: True; rank correlation 0.900; largest repeat spread 0.2%

@@ -1,0 +1,11 @@
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Loading weights:   0%|          | 0/351 [00:00<?, ?it/s]Loading weights:   4%|▍         | 15/351 [00:00<00:02, 122.94it/s]Loading weights:   8%|▊         | 28/351 [00:00<00:02, 117.37it/s]Loading weights:  12%|█▏        | 41/351 [00:00<00:02, 122.26it/s]Loading weights:  19%|█▉        | 66/351 [00:00<00:01, 161.43it/s]Loading weights:  24%|██▎       | 83/351 [00:00<00:02, 131.02it/s]Loading weights:  30%|██▉       | 105/351 [00:00<00:01, 151.19it/s]Loading weights:  34%|███▍      | 121/351 [00:00<00:01, 127.76it/s]Loading weights:  41%|████      | 144/351 [00:01<00:01, 147.96it/s]Loading weights:  46%|████▌     | 160/351 [00:01<00:01, 127.95it/s]Loading weights:  52%|█████▏    | 183/351 [00:01<00:01, 147.02it/s]Loading weights:  57%|█████▋    | 199/351 [00:01<00:01, 127.01it/s]Loading weights:  63%|██████▎   | 222/351 [00:01<00:00, 145.66it/s]Loading weights:  68%|██████▊   | 238/351 [00:01<00:00, 126.22it/s]Loading weights:  74%|███████▍  | 261/351 [00:01<00:00, 145.79it/s]Loading weights:  79%|███████▉  | 277/351 [00:02<00:00, 126.57it/s]Loading weights:  85%|████████▌ | 300/351 [00:02<00:00, 144.92it/s]Loading weights:  90%|█████████ | 316/351 [00:02<00:00, 126.40it/s]Loading weights:  97%|█████████▋| 339/351 [00:02<00:00, 145.18it/s]Loading weights: 100%|██████████| 351/351 [00:02<00:00, 138.17it/s]
+model=deepseek-ai/DeepSeek-V2-Lite-Chat experts=64 topk=6 moe_layers=26 expert=17.3 MB slots=1138 (68% of experts) non-expert=2.71 GB set=hobbit prompts=60
+  seq 1/60 tokens=151 elapsed=8s (18.1 tok/s) hit=0.82
+  seq 11/60 tokens=1661 elapsed=78s (21.3 tok/s) hit=0.84
+  seq 21/60 tokens=3171 elapsed=150s (21.1 tok/s) hit=0.84
+  seq 31/60 tokens=4793 elapsed=222s (21.6 tok/s) hit=0.84
+  seq 41/60 tokens=7423 elapsed=301s (24.7 tok/s) hit=0.83
+  seq 51/60 tokens=10053 elapsed=388s (25.9 tok/s) hit=0.83
+  seq 60/60 tokens=12420 elapsed=461s (27.0 tok/s) hit=0.82
+saved /home/carsten/moe-bp/collect/../traces/DeepSeek-V2-Lite-Chat__hobbit.npz tokens=12420 (decode 7620) in 474s; self-check: float16-logit top-k differs from the router's choice on 459/322920 lookups (1.42e-03)

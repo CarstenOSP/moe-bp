@@ -1,0 +1,20 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 45.70it/s]Loading weights:  15%|█▌        | 27/179 [00:00<00:01, 108.35it/s]Loading weights:  27%|██▋       | 49/179 [00:00<00:01, 129.06it/s]Loading weights:  40%|███▉      | 71/179 [00:00<00:00, 138.92it/s]Loading weights:  52%|█████▏    | 93/179 [00:00<00:00, 144.92it/s]Loading weights:  64%|██████▍   | 115/179 [00:00<00:00, 148.80it/s]Loading weights:  77%|███████▋  | 137/179 [00:00<00:00, 151.62it/s]Loading weights:  89%|████████▉ | 159/179 [00:01<00:00, 153.55it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 150.87it/s]
+expert file /home/carsten/moe-bp/eval/../traces/ssd/OLMoE-1B-7B-0924.bin: 12.9 GB (ready in 11s), O_DIRECT=True
+  SSD, 1 parallel streams: 5.70 ms per expert (12.6 MB), 2.19 GB/s in total
+  SSD, 2 parallel streams: 9.86 ms per expert (12.6 MB), 2.50 GB/s in total
+  SSD, 4 parallel streams: 20.49 ms per expert (12.6 MB), 2.43 GB/s in total
+  SSD, 8 parallel streams: 38.64 ms per expert (12.6 MB), 2.44 GB/s in total
+  rep 0 cache only                   TPOT  558.84 ms  stalled  540.35 ms  SSD 17.14 ms/read x 15151  trace-mismatch=0
+  rep 0 gate d=1                     TPOT  447.67 ms  stalled  428.58 ms  SSD 18.06 ms/read x 17277  trace-mismatch=0
+  rep 0 tables d=1                   TPOT  441.08 ms  stalled  422.27 ms  SSD 18.50 ms/read x 16811  trace-mismatch=0
+  rep 0 tables d=1, RAM d=8          TPOT  444.85 ms  stalled  425.70 ms  SSD 20.21 ms/read x 18164  trace-mismatch=0
+  rep 0 tables d=1, RAM d=8,12       TPOT  454.33 ms  stalled  435.00 ms  SSD 21.92 ms/read x 18763  trace-mismatch=0
+  rep 0 perfect d=1                  TPOT  427.28 ms  stalled  408.51 ms  SSD 18.93 ms/read x 15103  trace-mismatch=0
+  rep 0 perfect d=1, RAM d=8         TPOT  406.80 ms  stalled  388.15 ms  SSD 19.90 ms/read x 15003  trace-mismatch=0
+  rep 1 cache only                   TPOT  578.10 ms  stalled  559.44 ms  SSD 19.98 ms/read x 15143  trace-mismatch=0
+  rep 1 gate d=1                     TPOT  468.54 ms  stalled  449.54 ms  SSD 20.44 ms/read x 17288  trace-mismatch=0
+  rep 1 tables d=1                   TPOT  441.92 ms  stalled  422.86 ms  SSD 19.61 ms/read x 16796  trace-mismatch=0
+  rep 1 tables d=1, RAM d=8          TPOT  437.33 ms  stalled  418.46 ms  SSD 20.33 ms/read x 18131  trace-mismatch=0
+  rep 1 tables d=1, RAM d=8,12       TPOT  455.15 ms  stalled  436.11 ms  SSD 21.53 ms/read x 18783  trace-mismatch=0
+  rep 1 perfect d=1                  TPOT  422.38 ms  stalled  403.65 ms  SSD 19.04 ms/read x 15103  trace-mismatch=0
+  rep 1 perfect d=1, RAM d=8         TPOT  408.05 ms  stalled  389.47 ms  SSD 19.79 ms/read x 14995  trace-mismatch=0

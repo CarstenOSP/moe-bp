@@ -1,0 +1,18 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 46.43it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 135.41it/s]Loading weights:  22%|██▏       | 40/179 [00:00<00:01, 114.45it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:00, 121.35it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 130.41it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 135.72it/s]Loading weights:  70%|███████   | 126/179 [00:00<00:00, 140.20it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 143.85it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 146.27it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 142.76it/s]
+model=allenai/OLMoE-1B-7B-0924 set=dev-wikitext suite=e8 prompts=6 repeats=3 slots=1024/1024 (100.0%) non-expert=0.95 GB expert=12.6 MB
+  rep 0 lru                     100.13 tok/s  TPOT    9.99 ms  TTFT    81.1 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 0 gate-dump                93.89 tok/s  TPOT   10.65 ms  TTFT    82.5 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 0 gate-inline              84.70 tok/s  TPOT   11.81 ms  TTFT    83.4 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 0 ours-dump                92.55 tok/s  TPOT   10.81 ms  TTFT    83.2 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 0 ours-inline              72.96 tok/s  TPOT   13.71 ms  TTFT    99.7 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 1 lru                      98.05 tok/s  TPOT   10.20 ms  TTFT    81.4 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 1 gate-dump                94.00 tok/s  TPOT   10.64 ms  TTFT    82.3 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 1 gate-inline              85.44 tok/s  TPOT   11.70 ms  TTFT    84.0 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 1 ours-dump                91.93 tok/s  TPOT   10.88 ms  TTFT    83.6 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 1 ours-inline              73.10 tok/s  TPOT   13.68 ms  TTFT    99.1 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 2 lru                      99.66 tok/s  TPOT   10.03 ms  TTFT    80.8 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+  rep 2 gate-dump                94.13 tok/s  TPOT   10.62 ms  TTFT    82.5 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 2 gate-inline              85.55 tok/s  TPOT   11.69 ms  TTFT    83.4 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 2 ours-dump                92.74 tok/s  TPOT   10.78 ms  TTFT    83.1 ms  loading  0.0%  hit 0.980  identical=True trace-mismatch=0
+  rep 2 ours-inline              73.12 tok/s  TPOT   13.68 ms  TTFT    99.4 ms  loading  0.0%  hit 0.979  identical=True trace-mismatch=0
+saved /home/carsten/moe-bp/runtime/../results/4090/run_OLMoE-1B-7B-0924__dev-wikitext__e8_b24.json

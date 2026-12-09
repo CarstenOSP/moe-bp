@@ -1,0 +1,24 @@
+{
+ "frozen_at": "2026-11-30 21:02:25 EST",
+ "note": "Predictor configuration frozen before the first held-out trace was collected. Defaults: 7 vote tables of 2^13 rows + cross-layer gate, early tables of 2^11 rows, 3-bit counters, per-expert logistic combiner, lr 0.05, bias lr 0.02. fastpred.c must keep this hash for every held-out result; fast.py / metrics.py may only change outside the predictor (I/O, reporting).",
+ "held_out_traces_present": [],
+ "sha256": {
+  "predictors/fastpred.c": "cbea3dbdc6574946f8aa11c3bb53940f33e2e4256460d5f36395ee90d4b42506",
+  "predictors/fast.py": "13891a694796f609554e617f63a86fcf7dd95daef3e99dd643f5617907df1887",
+  "predictors/metrics.py": "b1e886d50a7c115144fea460f2fee461a310b50cb12d7c7ccff683b170e2ab3d"
+ },
+ "amendments": [
+  {
+   "at": "2026-11-30 22:22:10 EST",
+   "previous_fastpred_sha256": "f4400e2b77ed67e075d19784197693b31af26d2258bf46156e217fe5a2c2eeb7",
+   "what": "Keyed tables are now partitioned by target layer (each layer owns rows / L rows of every table) instead of shared by all layers.",
+   "why": "eval/inline_check.py showed that only 60% of inline predictions equalled the offline replay on OLMoE: with shared tables, hash collisions between layers make the state depend on the order of updates, which differs between a real run (prediction d layers before the update; prefill layer by layer) and the trace replay. Partitioning makes the two identical.",
+   "held_out_scores_seen_before_change": "none: deepseek-moe-16b-chat train and hobbit traces had been collected, but no predictor had been run on any held-out trace",
+   "effect_on_dev": "OLMoE dev accuracy at d=1/2/4/8: 0.880/0.853/0.822/0.792 before, 0.880/0.853/0.821/0.788 after"
+  }
+ ],
+ "driver_changes_after_freeze": {
+  "predictors/fast.py": "0da0ad257b90a7d2f528cf0182b37dfa75040311bd2452988ee36848883ac5e4",
+  "note": "fast.py is the trace-level driver of fastpred.c. It changed after the freeze in its input and output only (where results are written: the directory now comes from MOE_BP_RESULTS). fastpred.c and metrics.py still have the hashes above. No copy of fast.py as frozen was kept, so the change cannot be shown line by line; the check that the predictor is the frozen one is the fastpred.c hash."
+ }
+}

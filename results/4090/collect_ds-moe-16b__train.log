@@ -1,0 +1,37 @@
+The repository deepseek-ai/deepseek-moe-16b-chat contains custom code which must be executed to correctly load the model. You can inspect the repository content at https://hf.co/deepseek-ai/deepseek-moe-16b-chat .
+ You can inspect the repository content at https://hf.co/deepseek-ai/deepseek-moe-16b-chat.
+You can avoid this prompt in future by passing the argument `trust_remote_code=True`.
+
+Do you wish to run the custom code? [y/N] [transformers] You are using a model of type `deepseek` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+/home/carsten/miniconda3/envs/moe-bp/lib/python3.12/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 2814.18it/s]
+model=deepseek-ai/deepseek-moe-16b-chat experts=64 topk=6 moe_layers=27 expert=17.3 MB slots=1146 (66% of experts) non-expert=2.94 GB set=train prompts=244
+  seq 1/244 tokens=158 elapsed=10s (16.6 tok/s) hit=0.78
+  seq 11/244 tokens=2016 elapsed=87s (23.1 tok/s) hit=0.79
+  seq 21/244 tokens=3701 elapsed=168s (22.1 tok/s) hit=0.78
+  seq 31/244 tokens=5852 elapsed=256s (22.8 tok/s) hit=0.78
+  seq 41/244 tokens=8062 elapsed=338s (23.9 tok/s) hit=0.79
+  seq 51/244 tokens=9994 elapsed=429s (23.3 tok/s) hit=0.79
+  seq 61/244 tokens=11366 elapsed=506s (22.4 tok/s) hit=0.79
+  seq 71/244 tokens=12832 elapsed=585s (21.9 tok/s) hit=0.79
+  seq 81/244 tokens=14375 elapsed=670s (21.5 tok/s) hit=0.79
+  seq 91/244 tokens=15965 elapsed=750s (21.3 tok/s) hit=0.79
+  seq 101/244 tokens=17411 elapsed=833s (20.9 tok/s) hit=0.79
+  seq 111/244 tokens=18322 elapsed=898s (20.4 tok/s) hit=0.79
+  seq 121/244 tokens=19223 elapsed=962s (20.0 tok/s) hit=0.79
+  seq 131/244 tokens=20367 elapsed=1052s (19.4 tok/s) hit=0.79
+  seq 141/244 tokens=21384 elapsed=1120s (19.1 tok/s) hit=0.79
+  seq 151/244 tokens=22767 elapsed=1202s (18.9 tok/s) hit=0.79
+  seq 161/244 tokens=24780 elapsed=1298s (19.1 tok/s) hit=0.79
+  seq 171/244 tokens=26749 elapsed=1393s (19.2 tok/s) hit=0.79
+  seq 181/244 tokens=28687 elapsed=1489s (19.3 tok/s) hit=0.78
+  seq 191/244 tokens=30372 elapsed=1571s (19.3 tok/s) hit=0.78
+  seq 201/244 tokens=32435 elapsed=1663s (19.5 tok/s) hit=0.78
+  seq 211/244 tokens=35762 elapsed=1765s (20.3 tok/s) hit=0.78
+  seq 221/244 tokens=38358 elapsed=1862s (20.6 tok/s) hit=0.78
+  seq 231/244 tokens=41425 elapsed=1966s (21.1 tok/s) hit=0.78
+  seq 241/244 tokens=44476 elapsed=2070s (21.5 tok/s) hit=0.78
+  seq 244/244 tokens=45208 elapsed=2101s (21.5 tok/s) hit=0.78
+saved /home/carsten/moe-bp/collect/../traces/deepseek-moe-16b-chat__train.npz tokens=45208 (decode 26858) in 2155s; self-check: float16-logit top-k differs from the router's choice on 4231/1220616 lookups (3.47e-03)

@@ -1,0 +1,10 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:04, 41.03it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 129.65it/s]Loading weights:  22%|██▏       | 40/179 [00:00<00:01, 109.28it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 115.46it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 124.81it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 131.12it/s]Loading weights:  70%|███████   | 126/179 [00:01<00:00, 135.23it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 138.28it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 141.97it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 137.28it/s]
+model=allenai/OLMoE-1B-7B-0924 experts=64 topk=8 moe_layers=16 expert=12.6 MB slots=1024 (100% of experts) non-expert=0.95 GB set=dev-wikitext prompts=60
+  seq 1/60 tokens=343 elapsed=4s (91.4 tok/s) hit=0.96
+  seq 11/60 tokens=3816 elapsed=25s (151.9 tok/s) hit=1.00
+  seq 21/60 tokens=7480 elapsed=47s (160.1 tok/s) hit=1.00
+  seq 31/60 tokens=10972 elapsed=68s (160.9 tok/s) hit=1.00
+  seq 41/60 tokens=14565 elapsed=90s (162.7 tok/s) hit=1.00
+  seq 51/60 tokens=18463 elapsed=111s (166.4 tok/s) hit=1.00
+  seq 60/60 tokens=21843 elapsed=130s (167.5 tok/s) hit=1.00
+saved /home/carsten/moe-bp/collect/../traces/OLMoE-1B-7B-0924__dev-wikitext.npz tokens=21843 (decode 9540) in 146s; self-check: float16-logit top-k differs from the router's choice on 0/349488 lookups (0.00e+00)

@@ -1,0 +1,3 @@
+DeepSeek-V2-Lite-Chat: 191/554 prompts generate the same tokens; while inputs agree (66.8% of rows) same expert set in 100.0000% of prefill and 90.7031% of decode (token, layer) cells
+DeepSeek-V2-Lite: 75/180 prompts generate the same tokens; while inputs agree (78.0% of rows) same expert set in 100.0000% of prefill and 90.9618% of decode (token, layer) cells
+Mixtral-8x7B-Instruct-v0.1: 46/109 prompts generate the same tokens; while inputs agree (81.3% of rows) same expert set in 100.0000% of prefill and 98.8328% of decode (token, layer) cells

@@ -1,0 +1,49 @@
+/home/carsten/moe-bp/baselines/build.py:85: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(epoch=ep + 1, loss=float(loss), train_acc=acc(tr_idx[:4096]), eval_acc=acc(ev_idx), seconds=time.time() - t0))
+model=deepseek-ai/deepseek-moe-16b-chat train tokens=45208 sequences=244 layers=27 experts=64 k=6 hidden=2048
+    mlp d=1 epoch 1/10 loss 0.1211 train 0.727 eval(10% split) 0.708 2s
+    mlp d=1 epoch 2/10 loss 0.0890 train 0.867 eval(10% split) 0.785 4s
+    mlp d=1 epoch 3/10 loss 0.0738 train 0.913 eval(10% split) 0.797 6s
+    mlp d=1 epoch 4/10 loss 0.0568 train 0.949 eval(10% split) 0.803 7s
+    mlp d=1 epoch 5/10 loss 0.0408 train 0.976 eval(10% split) 0.810 9s
+    mlp d=1 epoch 6/10 loss 0.0261 train 0.991 eval(10% split) 0.816 11s
+    mlp d=1 epoch 7/10 loss 0.0171 train 0.997 eval(10% split) 0.820 13s
+    mlp d=1 epoch 8/10 loss 0.0115 train 0.999 eval(10% split) 0.823 15s
+    mlp d=1 epoch 9/10 loss 0.0091 train 0.999 eval(10% split) 0.824 16s
+    mlp d=1 epoch 10/10 loss 0.0074 train 0.999 eval(10% split) 0.824 18s
+    mlp d=2 epoch 1/10 loss 0.1252 train 0.715 eval(10% split) 0.695 2s
+    mlp d=2 epoch 2/10 loss 0.0957 train 0.851 eval(10% split) 0.766 3s
+    mlp d=2 epoch 3/10 loss 0.0821 train 0.900 eval(10% split) 0.776 5s
+    mlp d=2 epoch 4/10 loss 0.0633 train 0.941 eval(10% split) 0.781 7s
+    mlp d=2 epoch 5/10 loss 0.0468 train 0.971 eval(10% split) 0.787 8s
+    mlp d=2 epoch 6/10 loss 0.0303 train 0.989 eval(10% split) 0.791 10s
+    mlp d=2 epoch 7/10 loss 0.0206 train 0.996 eval(10% split) 0.795 12s
+    mlp d=2 epoch 8/10 loss 0.0137 train 0.998 eval(10% split) 0.797 13s
+    mlp d=2 epoch 9/10 loss 0.0111 train 0.999 eval(10% split) 0.798 15s
+    mlp d=2 epoch 10/10 loss 0.0092 train 0.999 eval(10% split) 0.799 17s
+    mlp d=4 epoch 1/10 loss 0.1342 train 0.693 eval(10% split) 0.673 2s
+    mlp d=4 epoch 2/10 loss 0.1085 train 0.828 eval(10% split) 0.738 3s
+    mlp d=4 epoch 3/10 loss 0.0931 train 0.881 eval(10% split) 0.746 5s
+    mlp d=4 epoch 4/10 loss 0.0724 train 0.927 eval(10% split) 0.750 6s
+    mlp d=4 epoch 5/10 loss 0.0549 train 0.963 eval(10% split) 0.753 8s
+    mlp d=4 epoch 6/10 loss 0.0368 train 0.985 eval(10% split) 0.756 9s
+    mlp d=4 epoch 7/10 loss 0.0256 train 0.994 eval(10% split) 0.760 11s
+    mlp d=4 epoch 8/10 loss 0.0181 train 0.997 eval(10% split) 0.762 12s
+    mlp d=4 epoch 9/10 loss 0.0142 train 0.998 eval(10% split) 0.762 14s
+    mlp d=4 epoch 10/10 loss 0.0117 train 0.998 eval(10% split) 0.763 15s
+    mlp d=8 epoch 1/10 loss 0.1511 train 0.656 eval(10% split) 0.631 1s
+    mlp d=8 epoch 2/10 loss 0.1299 train 0.792 eval(10% split) 0.690 3s
+    mlp d=8 epoch 3/10 loss 0.1116 train 0.852 eval(10% split) 0.697 4s
+    mlp d=8 epoch 4/10 loss 0.0882 train 0.907 eval(10% split) 0.699 5s
+    mlp d=8 epoch 5/10 loss 0.0704 train 0.948 eval(10% split) 0.701 7s
+    mlp d=8 epoch 6/10 loss 0.0478 train 0.977 eval(10% split) 0.703 8s
+    mlp d=8 epoch 7/10 loss 0.0346 train 0.991 eval(10% split) 0.704 9s
+    mlp d=8 epoch 8/10 loss 0.0249 train 0.995 eval(10% split) 0.706 10s
+    mlp d=8 epoch 9/10 loss 0.0196 train 0.996 eval(10% split) 0.707 12s
+    mlp d=8 epoch 10/10 loss 0.0168 train 0.996 eval(10% split) 0.707 13s
+  hobbit        acc@k on layers T>=d  mlp 0.800/0.769/0.725/0.662  eap 0.508/0.496/0.476/0.441  eap_online 0.511/0.504/0.491/0.464  moe_infinity 0.166/0.168/0.170/0.171   (d=1/2/4/8)
+  fate-decode   acc@k on layers T>=d  mlp 0.808/0.780/0.739/0.678  eap 0.495/0.482/0.460/0.421  eap_online 0.509/0.501/0.487/0.458  moe_infinity 0.187/0.188/0.191/0.193   (d=1/2/4/8)
+  fate-prefill  acc@k on layers T>=d  mlp 0.000/0.000/0.000/0.000  eap 0.000/0.000/0.000/0.000  eap_online 0.000/0.000/0.000/0.000  moe_infinity 0.000/0.000/0.000/0.000   (d=1/2/4/8)
+  promoe        acc@k on layers T>=d  mlp 0.799/0.769/0.727/0.669  eap 0.495/0.482/0.463/0.424  eap_online 0.509/0.501/0.489/0.460  moe_infinity 0.183/0.185/0.188/0.191   (d=1/2/4/8)
+saved /home/carsten/moe-bp/baselines/../results/4090/baselines_deepseek-moe-16b-chat.json

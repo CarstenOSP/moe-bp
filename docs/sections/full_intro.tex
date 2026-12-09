@@ -1,0 +1,61 @@
+\section{What this document is}
+\label{sec:intro}
+
+This is the complete record of the \code{moe-bp} project up to December 2026: what was built, every
+experiment that was run, what it showed, and what went wrong on the way. It is written for a reader who
+has not followed the work and does not know the literature on expert prefetching;
+Section~\ref{sec:background} gives the background, and terms are defined where they first appear.
+
+\paragraph{The question.} A mixture-of-experts (MoE) language model routes every token, in every layer,
+to a few ``experts'' out of many. When the model does not fit in GPU memory, the experts can be kept in
+host RAM and copied to the GPU when a token needs them, at the price of waiting for the copy. If the
+experts a later layer will need can be \emph{predicted}, the copy can start early and overlap with
+computation. The project asks whether a small table-based predictor, learned online in the style of a
+CPU branch predictor, does this better than what published systems use, and by how much that speeds up
+generation on real hardware.
+
+\paragraph{The answer in one paragraph.} The predictor is the most accurate one tested at short range
+and loses to a trained network at long range. In real runs it is level with the best published
+predictors when predictions are free, and behind the simplest one once its own compute time is charged.
+The long-range predictions that motivated a table design do not pay when acted on by fetching; an
+exploratory replay suggests they pay when used to decide what to \emph{keep}. On the machine used, the
+transfer link, not the predictor, sets the speed. The infrastructure built for the evaluation, a
+bit-exact offloading runtime and a replay that tracks it within a few percent, is the part that stands
+without qualification. Section~\ref{sec:conclusions} gives the full version.
+
+\paragraph{What is in it, and in what order.}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.74\linewidth}@{}}
+\toprule
+section & content \\
+\midrule
+\ref{sec:background} & Background: MoE models, offloading, caching, prefetching, the compared systems. \\
+\ref{sec:predictor} & The predictor: gate, vote tables, combiner, the bounded implementation, and the
+  ladder tables (the fixed-memory alternative studied before the tables were bounded). \\
+\ref{sec:early} & The first timing study (November): transfer times and a replay on one and two tiers. \\
+\ref{sec:protocol}--\ref{sec:results} & The evaluation aligned with Fate, HOBBIT and ProMoE: protocol,
+  the runtime and replay that were built, the checks that make the numbers trustworthy, and the results
+  E1--E10 on six models. \\
+\ref{sec:explore} & What was tried after the design was frozen: other ways to act on far predictions,
+  table size, retention, and the open avenues. Exploratory. \\
+\ref{sec:log} & The log: everything tried in order, including failures and incidents, and what a rerun
+  costs. \\
+\ref{sec:conclusions}--\ref{sec:repro} & Conclusions, verification against the plan, deviations, and how
+  to rerun. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What is left out, on purpose.} Before the current predictor was settled, the trace study tried
+other predictor designs. Of those, only the \emph{ladder tables} are described here; the rest are in
+\code{findings.md} in the repository and are not repeated. Everything done after the default predictor
+was chosen is included.
+
+\paragraph{How far to trust which number.} Three kinds of evidence appear, in decreasing order of
+directness: real runs with the predictor computed live (E8 only), real runs with predictions read from a
+file (most speed tables), and replay (sweeps, other link rates, and all of Section~\ref{sec:explore}).
+Section~\ref{sec:levels} explains the difference. The results of Sections~\ref{sec:protocol}--\ref{sec:results}
+follow a protocol frozen before the held-out models were measured; Section~\ref{sec:explore} does not.
+Two machines appear: the first study ran on a server with RTX A6000 cards and a 25\,GB/s link, the
+evaluation on one RTX 4090 with a 12\,GB/s link (Section~\ref{sec:protocol}).

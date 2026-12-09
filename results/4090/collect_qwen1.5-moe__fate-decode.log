@@ -1,0 +1,10 @@
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|▏         | 5/387 [00:00<00:10, 35.11it/s]Loading weights:   5%|▌         | 21/387 [00:00<00:03, 93.07it/s]Loading weights:  10%|▉         | 37/387 [00:00<00:03, 102.43it/s]Loading weights:  14%|█▎        | 53/387 [00:00<00:02, 120.43it/s]Loading weights:  22%|██▏       | 84/387 [00:00<00:01, 169.78it/s]Loading weights:  26%|██▋       | 102/387 [00:00<00:02, 142.35it/s]Loading weights:  30%|███       | 117/387 [00:00<00:01, 142.41it/s]Loading weights:  38%|███▊      | 148/387 [00:01<00:01, 181.60it/s]Loading weights:  43%|████▎     | 167/387 [00:01<00:01, 149.94it/s]Loading weights:  48%|████▊     | 184/387 [00:01<00:01, 154.43it/s]Loading weights:  55%|█████▍    | 212/387 [00:01<00:00, 182.90it/s]Loading weights:  60%|█████▉    | 232/387 [00:01<00:00, 161.04it/s]Loading weights:  67%|██████▋   | 260/387 [00:01<00:00, 187.56it/s]Loading weights:  73%|███████▎  | 281/387 [00:01<00:00, 155.89it/s]Loading weights:  80%|███████▉  | 308/387 [00:01<00:00, 179.89it/s]Loading weights:  85%|████████▍ | 328/387 [00:02<00:00, 160.30it/s]Loading weights:  92%|█████████▏| 356/387 [00:02<00:00, 185.58it/s]Loading weights:  97%|█████████▋| 377/387 [00:02<00:00, 165.96it/s]Loading weights: 100%|██████████| 387/387 [00:02<00:00, 161.48it/s]
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat experts=60 topk=4 moe_layers=24 expert=17.3 MB slots=1103 (77% of experts) non-expert=3.72 GB set=fate-decode prompts=60
+  seq 1/60 tokens=420 elapsed=77s (5.5 tok/s) hit=0.84
+  seq 11/60 tokens=4212 elapsed=213s (19.7 tok/s) hit=0.83
+  seq 21/60 tokens=7026 elapsed=312s (22.5 tok/s) hit=0.83
+  seq 31/60 tokens=9726 elapsed=395s (24.6 tok/s) hit=0.83
+  seq 41/60 tokens=13135 elapsed=499s (26.3 tok/s) hit=0.83
+  seq 51/60 tokens=15819 elapsed=592s (26.7 tok/s) hit=0.83
+  seq 60/60 tokens=18921 elapsed=739s (25.6 tok/s) hit=0.83
+saved /home/carsten/moe-bp/collect/../traces/Qwen1.5-MoE-A2.7B-Chat__fate-decode.npz tokens=18921 (decode 15117) in 768s; self-check: float16-logit top-k differs from the router's choice on 0/454104 lookups (0.00e+00)

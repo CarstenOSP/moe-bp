@@ -1,0 +1,86 @@
+{
+ "promoe": {
+  "published": {
+   "tpot_ms": 67.9,
+   "loading_ms": 58.1,
+   "compute_ms": 9.8
+  },
+  "rows": [
+   {
+    "link": "ProMoE's link (23.9 GB/s)",
+    "gb_per_s": 23.9,
+    "config": "static: a random half resident, the rest loaded on demand",
+    "tpot_ms": 75.08889935671635,
+    "loading_ms": 58.674598874808304,
+    "compute_ms": 16.41430048190805,
+    "misses_per_token": 81.05208154874079,
+    "loading_vs_published": 1.009889825728198
+   },
+   {
+    "link": "ProMoE's link (23.9 GB/s)",
+    "gb_per_s": 23.9,
+    "config": "static: the most-used half resident",
+    "tpot_ms": 69.60176317374898,
+    "loading_ms": 53.187462691840395,
+    "compute_ms": 16.414300481908583,
+    "misses_per_token": 73.47224601678944,
+    "loading_vs_published": 0.9154468621659276
+   },
+   {
+    "link": "ProMoE's link (23.9 GB/s)",
+    "gb_per_s": 23.9,
+    "config": "per-layer LRU holding half",
+    "tpot_ms": 52.26550840707637,
+    "loading_ms": 35.851207925166754,
+    "compute_ms": 16.414300481909613,
+    "misses_per_token": 49.52424190508823,
+    "loading_vs_published": 0.6170603773694794
+   },
+   {
+    "link": "this machine's link",
+    "gb_per_s": 11.975582618580383,
+    "config": "static: a random half resident, the rest loaded on demand",
+    "tpot_ms": 133.51281315505145,
+    "loading_ms": 117.0985126792308,
+    "compute_ms": 16.414300475820653,
+    "misses_per_token": 81.05208154874079,
+    "loading_vs_published": 2.0154649342380515
+   },
+   {
+    "link": "this machine's link",
+    "gb_per_s": 11.975582618580383,
+    "config": "static: the most-used half resident",
+    "tpot_ms": 122.5619843781296,
+    "loading_ms": 106.14768390128981,
+    "compute_ms": 16.414300476839784,
+    "misses_per_token": 73.47224601678944,
+    "loading_vs_published": 1.8269825112098073
+   },
+   {
+    "link": "this machine's link",
+    "gb_per_s": 11.975582618580383,
+    "config": "per-layer LRU holding half",
+    "tpot_ms": 87.96354336220976,
+    "loading_ms": 71.54924288030192,
+    "compute_ms": 16.414300481907844,
+    "misses_per_token": 49.52424190508823,
+    "loading_vs_published": 1.2314843869243015
+   }
+  ],
+  "needed_per_token": 162,
+  "expert_mb": 17.301504
+ },
+ "hobbit": {
+  "published": {
+   "load_layer_ms": 80,
+   "compute_layer_ms": 3,
+   "link_gb_s": 32
+  },
+  "layer_mb": 2818.572288,
+  "load_layer_ms_at_32": 88.080384,
+  "load_layer_ms_here": 229.70974392905032,
+  "link_gb_s_here": 12.270146837439176,
+  "compute_layer_ms_here": 1.5917291960889726,
+  "load_k_experts_ms_here": 57.42743598226258
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "model": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+ "set": "hobbit",
+ "prompts": 6,
+ "decode_tokens": 762,
+ "horizons": [
+  1,
+  8
+ ],
+ "predictions_compared": 48768,
+ "identical": 48768,
+ "share_identical": 1.0,
+ "token_mismatch_vs_trace": 0,
+ "first_differences": [],
+ "calls": 24576,
+ "gate_us_per_layer": 704.2342872172943,
+ "tables_us_per_layer": 46.84226434292782,
+ "seconds": 1352.831092596054
+}

@@ -1,0 +1,7 @@
+ProMoE's link (23.9 GB/s)    static: a random half resident, the rest loaded on demand  TPOT   75.1 ms, loading   58.7 ms (1.01x of ProMoE's 58.1), compute 16.4 ms (ProMoE: 9.8), 81.1 loads per token
+ProMoE's link (23.9 GB/s)    static: the most-used half resident                        TPOT   69.6 ms, loading   53.2 ms (0.92x of ProMoE's 58.1), compute 16.4 ms (ProMoE: 9.8), 73.5 loads per token
+ProMoE's link (23.9 GB/s)    per-layer LRU holding half                                 TPOT   52.3 ms, loading   35.9 ms (0.62x of ProMoE's 58.1), compute 16.4 ms (ProMoE: 9.8), 49.5 loads per token
+this machine's link          static: a random half resident, the rest loaded on demand  TPOT  133.5 ms, loading  117.1 ms (2.02x of ProMoE's 58.1), compute 16.4 ms (ProMoE: 9.8), 81.1 loads per token
+this machine's link          static: the most-used half resident                        TPOT  122.6 ms, loading  106.1 ms (1.83x of ProMoE's 58.1), compute 16.4 ms (ProMoE: 9.8), 73.5 loads per token
+this machine's link          per-layer LRU holding half                                 TPOT   88.0 ms, loading   71.5 ms (1.23x of ProMoE's 58.1), compute 16.4 ms (ProMoE: 9.8), 49.5 loads per token
+HOBBIT: one Mixtral layer = 2.82 GB of experts: 88 ms at 32 GB/s (published: about 80), 230 ms at this machine's 12.3 GB/s; computing a layer here: 1.59 ms (published: about 3); the 2 experts a token needs: 57 ms

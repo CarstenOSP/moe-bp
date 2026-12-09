@@ -1,0 +1,3 @@
+have olmoe dev-wikitext
+saved /home/carsten/moe-bp/collect/../traces/OLMoE-1B-7B-0924__dev-gsm8k.npz tokens=13617 (decode 9540) in 147s; self-check: float16-logit top-k differs from the router's choice on 0/217872 lookups (0.00e+00)
+saved /home/carsten/moe-bp/collect/../traces/OLMoE-1B-7B-0924__dev-humaneval.npz tokens=15958 (decode 9540) in 144s; self-check: float16-logit top-k differs from the router's choice on 0/255328 lookups (0.00e+00)

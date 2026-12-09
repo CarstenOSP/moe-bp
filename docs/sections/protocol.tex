@@ -1,0 +1,101 @@
+\section{Protocol}
+\label{sec:protocol}
+
+The protocol is frozen in \code{eval/protocol.md}; its machine-readable form is \code{eval/protocol.py}
+(models, prompt sets), \code{eval/prompts/*.json} (one record per prompt) and \code{eval/configs.py} (run
+configurations). This section summarises it.
+
+\subsection{Machine}
+
+\begin{tabular}{@{}lp{0.86\linewidth}@{}}
+GPU & one RTX 4090, 24\,GB (0.25\,GB held by the desktop session)\\
+Link & PCIe 4.0 slot that negotiates \textbf{8 lanes} (16\,GT/s $\times$8): 12.3\,GB/s host RAM $\rightarrow$ GPU, measured\\
+Host & i9-13900K, 125\,GB RAM, NVMe system disk\\
+Software & torch 2.14.1 (CUDA 13.0 build), transformers 5.22.2, driver 580.196\\
+\end{tabular}
+
+The plan was written on a server with two RTX A6000 (48\,GB) on a 16-lane link (25.0\,GB/s). Three things
+follow. (i) The 24\,GB budget is the real card here, not an emulation, and the GPU is the same model HOBBIT
+and ProMoE used. (ii) The link is half as fast as planned and as ProMoE's (23.9\,GB/s measured there); it
+is close to Fate's RTX 3090 setting (PCIe 3.0, 16\,GB/s nominal). Loading is therefore a larger share of
+every number below than in the 4090 papers; the replay shows the other link rates. (iii) No core model fits
+on the GPU, so the ``all experts resident'' speed cannot be measured for them; the reference is the
+runtime's own compute time per token, i.e.\ its speed if it never stalled.
+
+\subsection{Models}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+name & checkpoint & role & evaluated by \\
+\midrule
+olmoe & allenai/OLMoE-1B-7B-0924 & development & -- \\
+dsv2-lite & deepseek-ai/DeepSeek-V2-Lite & development & -- \\
+ds-moe-16b & deepseek-ai/deepseek-moe-16b-chat & core, held out & Fate, ProMoE \\
+qwen1.5-moe & Qwen/Qwen1.5-MoE-A2.7B-Chat & core, held out & Fate, ProMoE \\
+dsv2-lite-chat & deepseek-ai/DeepSeek-V2-Lite-Chat & core, held out & ProMoE \\
+mixtral & mistralai/Mixtral-8x7B-Instruct-v0.1 & core, held out & HOBBIT, ProMoE \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All run at 16 bits, lossless (decision 1 of the plan). The predictor was designed on the two development
+models; the four core models and all chat workloads are held out. Not run: Phi-3.5-MoE (decision 4 puts it
+after the core four) and Qwen2-57B (needs 4-bit weights).
+
+\subsection{Prompt sets}
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{\begin{tabular}{llllr}
+\toprule
+set & datasets & input (content tokens) & output & prompts \\
+\midrule
+dev-wikitext, dev-gsm8k, dev-humaneval & rows 0--59, raw text & $\le 256$ & 160 & 60 each \\
+train & ShareGPT, ChatGPT-prompts, Alpaca, GSM8K, HumanEval & $\le 256$ & 128 & 244 \\
+hobbit & Alpaca & exactly 16 / exactly 128 & 128 & 30 + 30 \\
+fate-decode & ChatGPT-prompts, HumanEval, GSM8K & $\le 64$ & $\le 1024$, stop at EOS & 20 each \\
+fate-prefill & the same three & exactly 128 / 256 / 512 & 1 & 10 per cell \\
+promoe & ShareGPT, ChatGPT-prompts & natural, $\le 512$ & 128 & 50 each \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+Batch size 1, greedy decoding. Core models get their checkpoint's chat template; the quoted input length is
+the user content, the template adds 5--25 tokens, and each result stores the full prompt length. ``Exactly
+$N$'' appends following dataset rows until $N$ tokens are reached and cuts there. The design rows (0--59 of
+GSM8K, HumanEval, WikiText) appear in no test set, and \code{train} (used to train ProMoE's MLP, to count
+EAP's and MoE-Infinity's statistics, to choose Static's resident set, and to warm online predictors) shares
+no dataset row with a test set.
+
+\textbf{Reductions against the plan}, all because one GPU on a half-rate link has to both collect and
+measure: 20 prompts per dataset for fate-decode and 10 per cell for fate-prefill (plan: 100; the papers
+state no counts); 50 per dataset for promoe (plan: 100). For Mixtral, where one expert miss costs 29\,ms:
+hobbit with 15 + 15 prompts, train with 61 prompts of 64 tokens, promoe with 20 prompts, and no Fate sets
+(Fate does not evaluate Mixtral). Timed runs use a subset of each set spread evenly over it (every $s$-th
+prompt) with a capped output; each table states its subset.
+
+\subsection{Memory settings and metrics}
+
+\emph{Cache rate} $r$ = GPU expert slots / routed experts, on the grid
+$\{1/64,\allowbreak 1/32,\allowbreak 1/16,\allowbreak 1/8,\allowbreak 3/16,\allowbreak 1/4,\allowbreak 3/8,\allowbreak 1/2,\allowbreak 3/4\}$, with per-layer pools (ProMoE) or one global pool
+(ours). \emph{GPU budget} $B$ = non-expert weights + 1.5\,GB reserve (KV cache, activations) + expert cache,
+on $\{7, 8, 12, 16, 20, 24\}$\,GB (Fate's formula). The headline point is $B = 24$\,GB: every slot that fits.
+
+Speed: decode tokens per second (decode tokens / wall time from the end of prefill), TPOT (its inverse),
+TTFT (wall time from the request to the first token). Accuracy: $|\text{top-}k \text{ predicted} \cap
+\text{true}|/k$, which is ProMoE's accuracy and our reading of Fate's top-$k$ figure; also Fate's
+percentile rule (the top quarter of experts counts as predicted) and HOBBIT's undefined ``top-1'' accuracy
+in two readings. Hit rate, loading share and GoodPred as defined in Section~\ref{sec:background}.
+
+\subsection{Measurement and design freeze}
+
+For every repeat and configuration: a fresh engine with an empty cache, one warm-up prompt that is not
+measured, then the prompts in order. Three repeats; tables give the mean and the standard deviation over
+repeats. Each result file records driver, library versions, PCIe link state and the link rate observed
+during the run. Every run hashes the generated tokens and final logits of each prompt and checks that all
+configurations agree and that the tokens equal the trace.
+
+The predictor configuration was fixed before any held-out trace existed, and its source file's SHA-256 is
+in \code{eval/predictor\_freeze.json}. The plan asks for a git tag; a tag needs a commit, which was left to
+the repository owner. Online predictors are scored \emph{cold} (empty tables at the first test prompt) and
+\emph{warm} (replayed over \code{train} first, the prompts ProMoE's MLP is trained on).

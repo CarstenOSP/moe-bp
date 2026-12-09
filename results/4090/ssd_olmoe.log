@@ -1,0 +1,57 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 44.49it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 134.99it/s]Loading weights:  22%|██▏       | 40/179 [00:00<00:01, 117.82it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:00, 124.43it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 135.30it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 142.00it/s]Loading weights:  70%|███████   | 126/179 [00:00<00:00, 146.69it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 150.05it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 151.98it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 147.75it/s]
+expert file /home/carsten/moe-bp/eval/../traces/ssd/OLMoE-1B-7B-0924.bin: 12.9 GB (ready in 1s), O_DIRECT=True
+  SSD, 1 parallel streams: 6.46 ms per expert (12.6 MB), 1.89 GB/s in total
+  SSD, 2 parallel streams: 12.14 ms per expert (12.6 MB), 2.05 GB/s in total
+  SSD, 4 parallel streams: 24.40 ms per expert (12.6 MB), 2.05 GB/s in total
+  SSD, 8 parallel streams: 44.11 ms per expert (12.6 MB), 2.05 GB/s in total
+  rep 0 cache only                   TPOT  219.13 ms  stalled  205.45 ms  SSD 17.14 ms/read x 15146  trace-mismatch=0
+  rep 0 gate d=1                     TPOT  233.97 ms  stalled  219.52 ms  SSD 20.90 ms/read x 16894  trace-mismatch=0
+  rep 0 tables d=1                   TPOT  224.34 ms  stalled  209.95 ms  SSD 20.74 ms/read x 16443  trace-mismatch=0
+  rep 0 tables d=1, RAM d=8          TPOT  227.91 ms  stalled  213.32 ms  SSD 22.79 ms/read x 16734  trace-mismatch=0
+  rep 0 tables d=1, RAM d=8,12       TPOT  235.75 ms  stalled  221.22 ms  SSD 22.92 ms/read x 17162  trace-mismatch=0
+  rep 0 perfect d=1                  TPOT  194.64 ms  stalled  180.64 ms  SSD 20.80 ms/read x 14956  trace-mismatch=0
+  rep 0 perfect d=1, RAM d=8         TPOT  175.56 ms  stalled  161.62 ms  SSD 23.45 ms/read x 13800  trace-mismatch=0
+  rep 1 cache only                   TPOT  221.75 ms  stalled  208.04 ms  SSD 17.40 ms/read x 15148  trace-mismatch=0
+  rep 1 gate d=1                     TPOT  232.25 ms  stalled  217.89 ms  SSD 20.59 ms/read x 16911  trace-mismatch=0
+  rep 1 tables d=1                   TPOT  220.01 ms  stalled  205.64 ms  SSD 20.47 ms/read x 16432  trace-mismatch=0
+  rep 1 tables d=1, RAM d=8          TPOT  232.38 ms  stalled  217.87 ms  SSD 23.11 ms/read x 16720  trace-mismatch=0
+  rep 1 tables d=1, RAM d=8,12       TPOT  241.39 ms  stalled  226.81 ms  SSD 23.27 ms/read x 17212  trace-mismatch=0
+  rep 1 perfect d=1                  TPOT  192.56 ms  stalled  178.47 ms  SSD 20.60 ms/read x 14954  trace-mismatch=0
+  rep 1 perfect d=1, RAM d=8         TPOT  173.44 ms  stalled  159.85 ms  SSD 23.21 ms/read x 13800  trace-mismatch=0
+  rep 2 cache only                   TPOT  221.47 ms  stalled  207.61 ms  SSD 17.34 ms/read x 15140  trace-mismatch=0
+  rep 2 gate d=1                     TPOT  231.92 ms  stalled  217.36 ms  SSD 20.73 ms/read x 16906  trace-mismatch=0
+  rep 2 tables d=1                   TPOT  224.17 ms  stalled  209.84 ms  SSD 20.74 ms/read x 16435  trace-mismatch=0
+  rep 2 tables d=1, RAM d=8          TPOT  227.60 ms  stalled  213.11 ms  SSD 22.67 ms/read x 16710  trace-mismatch=0
+  rep 2 tables d=1, RAM d=8,12       TPOT  240.65 ms  stalled  226.06 ms  SSD 23.27 ms/read x 17183  trace-mismatch=0
+  rep 2 perfect d=1                  TPOT  194.62 ms  stalled  180.77 ms  SSD 20.69 ms/read x 14973  trace-mismatch=0
+  rep 2 perfect d=1, RAM d=8         TPOT  175.26 ms  stalled  161.62 ms  SSD 23.53 ms/read x 13786  trace-mismatch=0
+  cache only                   real  220.79 ms/token   replay  311.57   ratio 0.709
+  gate d=1                     real  232.71 ms/token   replay  238.34   ratio 0.976
+  tables d=1                   real  222.84 ms/token   replay  227.71   ratio 0.979
+  tables d=1, RAM d=8          real  229.30 ms/token   replay  216.40   ratio 1.060
+  tables d=1, RAM d=8,12       real  239.26 ms/token   replay  222.04   ratio 1.078
+  perfect d=1                  real  193.94 ms/token   replay  196.69   ratio 0.986
+  perfect d=1, RAM d=8         real  174.75 ms/token   replay  144.13   ratio 1.212
+replayed 240 two-tier configurations in 157s (GPU cache 25%)
+
+ms per token, 1 SSD streams (6.5 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             385.7 (     -)   386   345.6 (     -)   346   217.7 (     -)   218    87.4 (     -)    87    66.6 (     -)    67   [best (RAM horizons) / no RAM horizon]
+warm/gate        368.4 (     -)   368   329.9 (     -)   330   208.6 (     -)   209    80.8 (     -)    81    61.7 (     4)    62   [best (RAM horizons) / no RAM horizon]
+warm/tables      362.0 (     -)   362   322.8 (     -)   323   196.2 (    12)   201    74.4 (    12)    76    60.1 (    12)    60   [best (RAM horizons) / no RAM horizon]
+perfect          359.1 (   4,8)   361   308.8 (    12)   322   176.0 (    12)   195    64.2 (    12)    71    59.7 (     8)    60   [best (RAM horizons) / no RAM horizon]
+
+ms per token, 4 SSD streams (24.4 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             538.2 (     -)   538   497.2 (     -)   497   366.4 (     -)   366   150.1 (     -)   150    66.6 (     -)    67   [best (RAM horizons) / no RAM horizon]
+warm/gate        427.3 (     -)   427   393.7 (     -)   394   282.5 (     -)   282   128.4 (     -)   128    61.7 (   4,8)    62   [best (RAM horizons) / no RAM horizon]
+warm/tables      398.4 (     -)   398   365.8 (     -)   366   241.3 (   4,8)   262   102.3 (   4,8)   119    60.1 (   4,8)    60   [best (RAM horizons) / no RAM horizon]
+perfect          340.6 (   4,8)   364   294.9 (    12)   332   169.8 (    12)   233    65.6 (    12)   106    59.7 (    12)    60   [best (RAM horizons) / no RAM horizon]
+
+ms per token, 8 SSD streams (44.1 ms per read): best RAM-horizon set per predictor
+predictor                   RAM 12%              RAM 25%              RAM 50%              RAM 75%             RAM 100%
+none             733.8 (     -)   734   704.9 (     -)   705   582.0 (     -)   582   225.8 (     -)   226    66.7 (     -)    67   [best (RAM horizons) / no RAM horizon]
+warm/gate        538.4 (     4)   541   504.9 (     4)   515   378.0 (     4)   411   194.0 (     -)   194    61.7 (   4,8)    62   [best (RAM horizons) / no RAM horizon]
+warm/tables      449.8 (     4)   506   416.1 (     4)   478   293.1 (   4,8)   381   139.6 (   4,8)   178    60.2 (   4,8)    60   [best (RAM horizons) / no RAM horizon]
+perfect          312.8 (   4,8)   419   274.1 (   4,8)   398   160.9 (    12)   327    70.2 (    12)   159    59.7 (    12)    60   [best (RAM horizons) / no RAM horizon]
+saved /home/carsten/moe-bp/eval/../results/4090/ssd_OLMoE-1B-7B-0924__dev-gsm8k.json

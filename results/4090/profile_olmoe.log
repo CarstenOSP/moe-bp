@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:03, 48.46it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 141.51it/s]Loading weights:  23%|██▎       | 41/179 [00:00<00:01, 126.52it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:00, 129.72it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 139.90it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 144.60it/s]Loading weights:  70%|███████   | 126/179 [00:00<00:00, 146.07it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 149.56it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 151.85it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 150.13it/s]
+OLMoE-1B-7B-0924: compute 10.62 ms/token = sum of per-layer times (pre 6.18 + experts 4.43; 0.035 ms per expert)
+  unprofiled run: 10.48 ms/token of which 0.02 ms stalled -> compute 10.46; ratio profiled sum / unprofiled = 1.015
+  link busy (perfect prefetch): compute 14.15 ms/token (1.333x), link 11.9 GB/s vs 11.9 GB/s idle
+  prefill fit: mean abs error 2.1%; n=16: 59 ms, n=32: 63 ms, n=64: 74 ms, n=128: 78 ms, n=256: 83 ms, n=512: 85 ms

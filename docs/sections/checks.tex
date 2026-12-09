@@ -1,0 +1,215 @@
+\section{Checks: why the numbers can be trusted}
+\label{sec:checks}
+
+Every result in Section~\ref{sec:results} rests on five checks. Each one answers a question a sceptical
+reader would ask, and each was run for every model.
+
+\subsection{Does offloading change the model's output? (E9)}
+\label{sec:e9}
+
+It must not: the plan allows lossless methods only, so every configuration has to produce the same text
+and the same numbers as the unmodified model. \code{runtime/selfcheck.py} generates from fixed prompts in
+eight runtime configurations (tiny and large caches, both pool layouts, chunked and whole transfers, with
+and without prefetching and reordered execution) and compares tokens and final logits bit for bit, among
+the configurations and against the unmodified transformers model when that model can be run on this
+machine.
+
+\begin{table}[H]\centering\small
+\wtab{e9}
+\caption{Output check. ``Reference'' is the unmodified transformers model: fully on the GPU when it fits,
+otherwise run with its experts on the CPU.}
+\label{tab:e9}
+\end{table}
+
+In addition every timed run hashes the tokens and last-step logits of every prompt and requires all
+configurations of the run to agree and the tokens to equal the trace; the run log prints both per
+configuration. No run in this document failed either test.
+
+\textbf{A bug this check caught.} The first complete pass, on 2 December, failed for three models. For
+DeepSeek-V2-Lite, DeepSeek-V2-Lite-Chat and Mixtral the eight runtime configurations agreed with each
+other, but their logits differed from the unmodified model's (by up to 1.2 and 1.8 on the two DeepSeek
+models, with the same tokens on the check's prompts; on Mixtral the tokens diverged). The cause was one multiplication. In these three models
+the router hands out the weight of each chosen expert as a 32-bit number while the rest of the model
+computes in 16 bits (bfloat16), and transformers multiplies the expert's output by the weight in 32 bits.
+Our decode path passed the weight as a 0-dimensional tensor, which PyTorch treats like a plain number and
+rounds to 16 bits before multiplying. Prefill used a different code path and was correct; OLMoE, Qwen and
+DeepSeekMoE-16B were not affected because their routers produce 16-bit weights. After the one-line fix
+(\code{runtime/offload.py}) all three models are bit-identical to the reference.
+
+A model that differs in the last digit sooner or later picks a different token, so nothing collected for
+these three models before the fix could be called lossless. All of it (traces, predictor dumps, baselines,
+profiles, timed runs, replays) was discarded and collected again; the discarded set is kept in
+\code{results/4090/legacy/decode\_f32/} and is not used below. \input{sections/decode_bug_scale}
+
+Mixtral is checked in six configurations, not eight: two of them give every layer its own pool of
+$k$ or more slots, which needs 64 slots, and 53 Mixtral experts fit in 24\,GB.
+
+DeepSeekMoE-16B has no reference row. Its checkpoint ships only remote code for transformers~4.36, which
+does not import under transformers~5 (\code{is\_torch\_fx\_available} was removed), so the runtime uses a
+rebuild (Section~\ref{sec:system}). What can be said: the rebuild's eight configurations agree bit for
+bit, it loads every tensor of the checkpoint with no missing or unexpected keys, and it answers test
+prompts correctly. What cannot be said is that it is bit-identical to the released implementation.
+
+\subsection{What does a token cost when nothing has to be loaded?}
+
+The replay and the ``no stalls'' reference both need the compute time per token and the cost of one
+transfer. \code{runtime/profile\_compute.py} measures them in the real runtime.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{models}
+\caption{Measured constants per model on this machine. \emph{Slots at 24\,GB}: experts that fit beside
+the non-expert weights and a 1.5\,GB reserve. \emph{Compute}: time per decode token with every needed
+expert already on the GPU; \emph{ceiling} is its inverse, the speed of a runtime that never waits.
+\emph{Transfer}: one expert, RAM to GPU. \emph{Sum / token}: per-layer profile summed, divided by the
+unprofiled token time (1.0 means the profile is complete). \emph{Busy-link compute}: how much slower
+compute becomes while a copy is in flight.}
+\label{tab:models}
+\end{table}
+
+The last column matters for reading every speed below. A copy and the model's kernels share the GPU's
+memory bandwidth and the host thread, so compute runs 20--35\% slower while the link is busy. The replay
+does not model this; it is the main reason real runs are a few percent slower than their replays.
+
+\subsection{Does the replay predict the real runtime?}
+
+The replay is used for everything that cannot be measured on one GPU in reasonable time (full prompt
+sets, other link speeds, memory curves). It is only useful if it agrees with real runs. For every real run
+\code{eval/validate\_replay.py} replays the same prompts, cache and predictor dumps with the measured
+constants and compares.
+
+\begin{table}[H]\centering\footnotesize
+\wtab{validation}
+\caption{Real runtime against its replay, per run. Criteria of the plan: time per token within 15\%, the
+same ordering of configurations (rank correlation near 1), three repeats within 3\%.}
+\label{tab:validation}
+\end{table}
+
+All runs in which something is loaded meet the three criteria, mostly by a wide margin: mean deviation
+1--2\%, the ordering preserved. The rows that do not are instructive rather than worrying.
+
+\begin{itemize}\itemsep0.2em
+\item \textbf{OLMoE at 24\,GB} (\code{e2\_b24}, \code{e6\_b24}). The whole model fits on the GPU, so every
+  configuration runs at the no-stall speed and they differ only by timing noise on a 10\,ms token (0.5\,ms
+  is 5\%). There is no ordering to preserve. OLMoE's comparisons are therefore made at reduced cache
+  rates.
+\item \textbf{Inline predictors} (\code{e8}). The replay charges a predictor no time. When the predictor
+  is computed inside the run, the real token is slower by exactly that cost (Section~\ref{sec:e8}), and
+  the deviation is the measurement, not an error.
+\item \textbf{Prefill} (\code{e3}) is compared on TTFT because the run has no decode tokens.
+\end{itemize}
+
+The replay also runs four internal checks at the start of every sweep, inherited from the earlier plan: a
+cache holding everything gives exactly the compute time; no cache and no prediction gives compute plus
+$L\cdot k$ transfers; perfect prediction over an infinitely fast link gives the compute time; and a larger
+cache or a faster link never makes a policy slower. Every sweep log starts with ``self-checks passed''.
+
+\subsection{Is the predictor inside the runtime the predictor that was scored offline?}
+
+Accuracy is scored offline over traces; real runs replay the resulting dumps. That is only legitimate if
+the predictor, fed the routing live inside the runtime, emits the same lists. \code{eval/inline\_check.py}
+runs the bounded C predictor inline, cold, and compares every prediction with the offline dump for the
+same prompts: 305{,}280 of 305{,}280 lists identical on OLMoE, 137{,}160 of 137{,}160 on
+DeepSeekMoE-16B, 121{,}920 of 121{,}920 on Qwen1.5-MoE, 132{,}080 of 132{,}080 on DeepSeek-V2-Lite-Chat
+and 48{,}768 of 48{,}768 on Mixtral (Table~\ref{tab:e8}; on Mixtral the check was made but no timed
+inline run).
+
+\subsection{Do the baselines reproduce the papers' own numbers?}
+
+A baseline that scores worse here than in its paper would make our predictor look better than it is. The
+plan therefore asks for each published accuracy to be reproduced within two points or the gap explained.
+
+\begin{table}[H]\centering\small
+\wtab{anchors}
+\caption{Published accuracy against the same quantity measured here.}
+\label{tab:anchors}
+\end{table}
+
+\input{sections/anchors_text}
+
+\textbf{ProMoE's timing.} ProMoE reports, for DeepSeekMoE-16B with half of the experts on the GPU and the
+rest loaded on demand, 67.9\,ms per token of which 58.1\,ms is loading. Replaying that configuration on
+our traces at ProMoE's link rate (23.9\,GB/s) gives 58.7\,ms of loading (1\% off) when the resident half
+is chosen at random and 53.2\,ms (8\% off) when it is the most-used half; the plan's tolerance is 20\%.
+Total time is 75.1\,ms because compute is 16.4\,ms here against 9.8\,ms there (a different software stack;
+ours runs each expert as separate kernels). On this machine's link the same configuration loads for
+117\,ms: half the link rate, twice the loading.
+
+\subsection{Does the earlier study still hold on traces collected here?}
+
+The predictor study that preceded this plan ran on another server. Its Python predictor, rerun unchanged
+on the OLMoE traces collected through the new runtime on this machine, gives 0.882 accuracy one layer
+ahead against 0.882 there (tables alone 0.822 in both; all figures within 0.1 point), and the old replay
+passes its checks on them (\code{results/4090/legacy/}). The new collector therefore records the same
+routing as the old one.
+
+\subsection{An incident that invalidated runs: the PCIe link}
+\label{sec:link}
+
+At about 04:00 on 1 December the GPU's PCIe link fell from 16\,GT/s to 2.5\,GT/s (12\,GB/s to
+1--1.7\,GB/s) and stayed there for nine hours. Seven OLMoE runs were measured on the slow link before
+the drop was noticed from the transfer rate each run records. They were moved to
+\code{results/4090/slowlink/} and repeated; nothing measured on the slow link is used in this document.
+(As a side effect they are one more validation point: at 1.6\,GB/s the replay matched the real runs
+within 2\%.)
+
+The link speed is negotiated between the GPU and the mainboard and can be lowered to save power. On this
+machine it drops within seconds of the GPU going idle, for instance while a CPU-only job runs between two
+GPU jobs, and in most cases it did not come back when load returned. No error is reported (the port's error counters
+stay at zero). It was restored by writing the target speed back into the root port's link control register and
+asking for a retrain (\code{setpci}, as root).
+
+For the rest of the study two machine-specific safeguards ran around every timed job. They are not part of the
+released code, which has to run on machines without this fault. A guard measured the copy rate before
+every timed job and after every repeat; below 80\% of the expected rate it wrote nothing, stopped the job
+queue and reported. A background process kept a light copy load on the GPU whenever no measurement was
+running, so the GPU was never idle: a timed job asked it to stand down once its model was loaded, kept the
+link busy itself until the first measurement, and handed back after the last one. The load never overlapped
+a measurement and held no GPU memory during one. With it the link stayed at 16\,GT/s through every job
+change apart from brief dips that recovered by themselves; every change of link speed is logged with a
+timestamp (\code{results/4090/link.log}). The released code keeps the portable part:
+\code{runtime/linkcheck.py} measures the copy rate before a timed run, compares it and the rate each
+repeat observes with the machine's reference measurement, and prints a warning when it is lower.
+Every result file stores the rate observed during its own run
+(11.5--12.3\,GB/s in all runs used here).
+
+\subsection{A second incident: a full disk}
+\label{sec:disk}
+
+On 2 December MoE-Infinity's conversion of Mixtral into its own on-disk format filled the 1.9\,TB disk
+(the format needs a second full copy of the model, 93\,GB). The conversion died without an error
+message, and the summary scripts that ran next could not write their output. No measurement was affected:
+all timed runs had finished and store their results as they go. The partial copy was deleted, the tables
+were regenerated, and the conversion was repeated after freeing space (Section~\ref{sec:moeinf}).
+
+\subsection{A third source of invalid runs: other load on the machine}
+\label{sec:cpuload}
+
+Timed runs need the CPU as well as the GPU to themselves. The runtime drives every expert from a Python
+thread and copies from pinned host memory, so anything that competes for cores or memory bandwidth shows
+up in the compute time per token. Four runs were lost to this and are kept apart, not used:
+
+\begin{itemize}\itemsep0.1em
+\item \textbf{DeepSeekMoE-16B, HOBBIT set (1 December).} The first repeat overlapped a CPU test of ours;
+  the repeats differed by 7.4\%. Rerun clean (spread at most 0.9\%).
+\item \textbf{Qwen1.5-MoE, inline run (E8).} The first repeat of one configuration was 5\% off. Rerun.
+\item \textbf{DeepSeek-V2-Lite-Chat, ProMoE set.} One configuration's repeats differed by 4.4\%. Rerun
+  (1.1\%); the first run is in \code{results/4090/legacy/spread/}.
+\item \textbf{Mixtral, compute profile and HOBBIT-set decode run (3 December).} The profile ran while
+  replay sweeps of ours were running and came out at 51.7\,ms per token against 43.1 in the run before
+  the recollection, with the per-layer times summing to 1.40 times the unprofiled token time (the check
+  of Section~\ref{sec:checks} expects about 1.02) and a prefill fit error of 24\%. The first repeat of
+  three configurations of the decode run was up to 6\% slow while later repeats agree within 0.2\%. That
+  our jobs caused it is an inference from the timing overlap, not something that was tested. Both are in
+  \code{results/4090/legacy/perturbed\_dec3/}.
+\end{itemize}
+
+The repeat of the two Mixtral measurements, started on 8 December, ran into a second case: another
+account on the machine had about 36 CPU-bound processes running (load average 36 on 32 hardware
+threads), and the link log shows the PCIe link at 2.5--5\,GT/s for 27 seconds during the profile. The
+queue was held before the timed decode run. Mixtral's compute time per token is therefore still the
+disturbed figure wherever it appears (the ``no stalls'' row of its tables and the replay's compute
+constant); Mixtral spends 98\% of each token loading, so its speeds and ratios do not depend on it beyond
+the third digit. A profile and one decode run on a quiet machine remain to be done.
+
+The rule that came out of this: while a timed job runs, nothing else runs on the machine, however light;
+replays, predictor dumps, report generation and plotting wait for the queue.

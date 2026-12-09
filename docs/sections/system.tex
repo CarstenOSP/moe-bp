@@ -1,0 +1,145 @@
+\section{What was built}
+\label{sec:system}
+
+Figure~\ref{fig:arch} shows the pieces and how they depend on each other. Everything is new except the
+trace format, the Python predictor study (\code{predictors/combiner.py}, \code{votes.py}) and the old
+replay (\code{analysis/replay.py}), which are kept unchanged apart from reading the router's own choice
+from the traces.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm, box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, minimum height=9mm},
+  arr/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box] (rt) {real runtime\\ \code{runtime/offload.py}};
+\node[box, right=of rt] (eng) {cache + queue engine\\ \code{runtime/engine.py}};
+\node[box, right=of eng] (sim) {replay (simulated clock)\\ \code{analysis/sim.py}};
+\node[box, above=of rt] (col) {trace collector\\ \code{collect/collect\_traces.py}};
+\node[box, above=of eng] (tr) {traces\\ routing, gate logits,\\ hidden states};
+\node[box, above=of sim] (pred) {predictors $\rightarrow$ dumps\\ \code{predictors/fast.py}\\ \code{baselines/build.py}};
+\node[box, below=of rt] (run) {measured runs\\ \code{runtime/run.py}};
+\node[box, below=of sim] (rep) {replay sweeps\\ \code{eval/replay\_matrix.py}};
+\node[box, below=of eng] (val) {real vs.\ replay\\ \code{eval/validate\_replay.py}};
+\draw[arr] (col) -- (tr); \draw[arr] (tr) -- (pred); \draw[arr] (rt) -- (col);
+\draw[arr] (eng) -- (rt); \draw[arr] (eng) -- (sim);
+\draw[arr] (rt) -- (run); \draw[arr] (sim) -- (rep); \draw[arr] (run) -- (val); \draw[arr] (rep) -- (val);
+\draw[arr] (pred) -- (sim); \draw[arr] (pred.south west) -- (rt.north east);
+\end{tikzpicture}
+\caption{Components. The engine is one piece of code used by both the real runtime and the replay.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{The real runtime (WP-F)}
+
+\textbf{Layout.} A model is loaded by \code{runtime/models.py} so that everything except the routed
+experts is on the GPU. The routed experts of each MoE layer are held in page-locked (``pinned'') host
+memory as two arrays, the stacked gate/up projections and the down projections, which is the layout
+transformers~5 already uses internally. On the GPU the runtime allocates $S$ \emph{slots}, each big enough
+for one expert; $S$ is whatever the memory setting allows. The model's own code is left alone except for
+one module per MoE layer: the module that runs the experts is replaced by one that reads expert weights
+from slots (\code{OffloadedExperts}). Attention, norms, routers and shared experts run unmodified.
+
+\textbf{One model needed rebuilding.} DeepSeekMoE-16B ships only remote code written for transformers~4.36.
+\code{runtime/models.py} rebuilds it as a Llama decoder (same attention, norms, rotary embedding) with the
+released MoE arithmetic and reads the weights straight from the checkpoint files. On two prompts it gives
+the expected answers (``The capital of France is Paris.''); the bit-level comparison with the released
+code is in Section~\ref{sec:e9}.
+
+\textbf{A layer, step by step.} (1) The router runs; its choice is read back to the host, which is the one
+GPU synchronisation the layer needs anyway. (2) The engine is told which experts the layer needs; those not
+on the GPU become \emph{demand fetches} and go to the front of the transfer queue. (3) The predictor is
+asked for predictions made \emph{from} this layer (for the layer $d$ further on; near the end of a token
+these are layers of the next token) and they are queued as prefetches. (4) The experts run as they become
+available: the ones already on the GPU first, the others as their copies land; the layer only stalls when
+it has nothing left to compute. (5) Contributions are summed in ascending expert order regardless of the
+order in which they were computed.
+
+Step 5 is what makes the output independent of everything the runtime does: floating-point addition is
+not associative, so summing in arrival order would change the logits from run to run. With a fixed
+summation order the logits are bit-identical for every cache size, policy and predictor, and bit-identical
+to transformers' own expert loop (Section~\ref{sec:e9}).
+
+\textbf{The link.} One Python thread owns the copies. It asks the engine for the next \emph{chunk} to
+move, copies it from pinned memory to its slot on a CUDA stream of its own, and reports it done. The copy
+call releases Python's global lock, so the model keeps computing on the main thread while the copy is in
+flight. An expert is moved as one piece or as three chunks (one per projection matrix, as in ProMoE); a
+demand fetch waits for at most the chunk in flight.
+
+\textbf{Safety of slot reuse.} A slot may only be overwritten when no GPU kernel can still be reading it.
+The engine never evicts an expert the current layer has not finished with, and every layer begins with a
+host synchronisation (step 1), so kernels of earlier layers have completed before their experts can be
+chosen as victims. When a cache is smaller than one layer's needs (per-layer pools of one slot, say), the
+layer synchronises after each batch of experts before releasing their slots.
+
+\subsection{The engine: one implementation of every policy}
+
+\code{runtime/engine.py} holds all decisions and no notion of time: which experts are resident, which slot
+a transfer lands in, what is evicted, and the order of transfers. It offers
+\begin{itemize}\itemsep0.1em
+  \item one global pool of slots, or one pool per layer (ProMoE's cache), with arbitrary per-layer sizes
+        (Fate's layout: first layers fully cached);
+  \item eviction by LRU, ARC (Fate) or HOBBIT's weighted score (recency, frequency, distance to the
+        current layer; equal weights, since the paper leaves them to the user);
+  \item a fixed set of experts that is never evicted (ProMoE's ``Static'' baseline: the most-used experts
+        of the training split plus two transfer buffers);
+  \item protection: an expert predicted for a layer that has not run yet is not evicted by another
+        prefetch;
+  \item chunked transfers, demand-first ordering, and dropping wrong prefetches once a layer's true routing
+        is known (ProMoE's early preemption).
+\end{itemize}
+The real runtime calls the engine from the model thread and the copy thread under one lock. The replay
+calls the same engine from a simulated clock. A configuration therefore means the same thing in both, and
+the difference between a real run and its replay is only the time model.
+
+\subsection{The replay (WP-E)}
+
+\code{analysis/sim.py} advances a clock through a trace: for each decode token and layer, the measured time
+until the routing is known, then the measured time per expert; a link that moves one chunk at a time at
+the measured rate; and the engine in between. Prefill is timed as well (the papers report TTFT): one pass
+in which each layer needs the union of its tokens' experts, with per-layer time linear in the prompt
+length. The constants are measured in the real runtime by \code{runtime/profile\_compute.py}
+(Table~\ref{tab:models}). The checks of the earlier plan are run at the start of every sweep: a cache
+holding everything gives exactly the compute time; no cache and no prediction gives compute plus
+$L\cdot k$ transfers; perfect prediction on an infinitely fast link gives the compute time; a larger cache
+or a faster link never makes a policy slower.
+
+\subsection{Trace collection (WP-B)}
+
+Traces are collected \emph{through the runtime}, because no core model fits on this GPU. For every token
+and MoE layer a trace holds the router's logits, the experts actually used (from the router's output, not
+recomputed), the cross-layer gate's logits for up to 16 layers ahead, and, for the core models, the hidden
+state entering the router (what ProMoE's MLP is trained on). Prompts come from fixed lists
+(\code{eval/prompts/}) through each model's chat template, with exact input lengths where a protocol asks
+for them (Section~\ref{sec:protocol}).
+
+\subsection{Predictors}
+
+\textbf{Ours, bounded and in C (WP-D).} \code{predictors/fastpred.c} implements the repository's default
+design (seven vote tables plus the cross-layer gate, merged by a per-expert online logistic combiner; three
+tables for a token's first layers, predicted from the previous token) with fixed-size, tagged tables:
+$2^{13}$ rows per table, 1.1\,MB per lookahead for 64 experts at 3 bits per counter. With the tables made
+large enough not to collide ($2^{20}$ rows) it reproduces the Python implementation's accuracy to three
+decimals on OLMoE (0.882, 0.826, 0.797 at $d=1, 4, 8$); at
+1.1\,MB it loses 0.2--0.3 points at $d=1$ and 1--2 points at $d=8$ against tables of 136\,MB
+(Section~\ref{sec:e1}). The same code runs offline over traces and inline
+inside the runtime, where it is fed each layer's routing as it happens.
+
+\textbf{The other systems' predictors (WP-C)}, all at trace level and all through the same engine:
+the cross-layer gate (Fate, HOBBIT) is read from the traces; ProMoE's MLP is trained on the training
+split's hidden states (\code{baselines/build.py}; the paper gives no widths or loss, our choices are in the
+file); EAP is a table of layer-to-layer expert co-occurrence counted on the training split; MoE-Infinity's
+request-level matching uses one activation matrix per training sequence and cosine similarity.
+
+Every predictor writes the same \emph{dump}: for each token, target layer and lookahead, a ranked list of
+experts. Real runs replay these dumps for the prompt being run. This is exact, not an approximation:
+decoding is greedy and the runtime is bit-exact, so a run follows its trace token for token (each run
+checks this), and the predictor would have produced the same list inline. It also charges no predictor
+any compute time, so the comparison is about prediction quality alone; the cost of computing predictions
+inline is measured separately (Section~\ref{sec:e8}).
+
+\subsection{SSD tier (WP-I)}
+
+With \code{enable\_ssd} the runtime writes all experts to a file and adds a second cache level: a RAM cache
+of limited size, filled by reader threads with \code{O\_DIRECT} reads (the operating system's page cache is
+bypassed), from which the GPU link copies. Each level has its own engine. Predictions at ``RAM horizons''
+only bring an expert into RAM; predictions at ``GPU horizons'' bring it to the GPU through RAM.
+\code{analysis/sim.py} has the matching two-tier replay.

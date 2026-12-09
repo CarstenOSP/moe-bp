@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tab}[1]{\IfFileExists{tables/#1.tex}{\input{tables/#1}}{\emph{(table \detokenize{#1} not generated yet)}\par}}
+\newcommand{\wtab}[1]{\IfFileExists{tables/#1.tex}{\resizebox{\linewidth}{!}{\input{tables/#1}}}{\emph{(table \detokenize{#1} not generated yet)}\par}}
+\newcommand{\fig}[2]{\IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{figures/#1.pdf}}{\emph{(figure \detokenize{#1} not generated yet)}\par}}
+% text that only one of the two documents built from docs/sections/ shows (the other is complete_report.tex)
+\newcommand{\fullonly}[1]{}
+\newcommand{\alignonly}[1]{#1}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{Aligning the \code{moe-bp} evaluation with Fate, HOBBIT and ProMoE:\\ what was built, measured and verified}
+\author{}
+\date{December 2026}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+\input{sections/background}
+\input{sections/protocol}
+\input{sections/system}
+\input{sections/checks}
+\input{sections/results}
+\input{sections/conclusions}
+\input{sections/repro}
+
+\end{document}

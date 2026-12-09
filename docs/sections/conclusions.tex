@@ -1,0 +1,114 @@
+\section{What the results say}
+\label{sec:conclusions}
+
+The plan called its accuracy table ``the first go / no-go: whether the tables still beat a trained MLP and
+the gate on models and prompts the design has never seen''. The honest answer after the full evaluation
+is mixed, and it leans towards no for the central claim.
+
+\begin{enumerate}\itemsep0.3em
+\item \textbf{Accuracy: a narrow win at short lead, a loss at long lead.} On the held-out models ours is
+  the most accurate predictor one to four layers ahead, by 1--4 points over the gate, and it is behind
+  ProMoE's MLP from eight layers on. The vote tables contribute little on chat workloads; the combination
+  is carried by the gate.
+\item \textbf{Speed: a tie.} In real decode runs ours is first among the predictors, but by less than
+  2\%, and that is before the predictor's own cost is charged. Computed inline, ours costs more than the
+  gate and ends up behind it.
+\item \textbf{The far horizon, the reason to prefer tables, does not pay.} A perfect predictor gains a
+  great deal from eight layers of lead. Ours does not, on the GPU link or on the SSD tier, because at that
+  lead a third of its predictions are wrong and wrong prefetches cost link time. The protocol tested this
+  only with the full $k$ experts fetched at every lead (Section~\ref{sec:e7}). The first one or two
+  predictions at long lead are much more accurate than the rest\alignonly{, and fetching only those was
+  not tried}\fullonly{; an exploratory replay after the freeze (Section~\ref{sec:avenues}) finds that
+  fetching fewer experts at long lead and using far predictions only to protect cached experts from
+  eviction both beat the frozen rule, by 3 to 5 points of speed-up combined on the mid-size models. That
+  result is replay only and was defined after the held-out results were known}.
+\item \textbf{Mixtral is a capacity problem.} 55 of its 256 experts fit, a token needs 64, and a copy
+  takes 29\,ms: every system runs at about half a token per second and 98\% of the time is loading. It is
+  the one model where eight layers of lead pay for ours in real runs ($+8\%$), because there the lead
+  keeps experts in the cache; one layer of lead does nothing, even for a perfect predictor.
+\item \textbf{What does carry over from the papers.} The cache gives most of the speed. ProMoE's three
+  runtime mechanisms are worth as much as the predictor and are needed for any prediction to pay. Fate's
+  and HOBBIT's cache policies are not better than LRU in this runtime. Prefill needs per-layer pools.
+\item \textbf{The machine matters.} On this half-rate link loading takes two thirds of every token even
+  with perfect prediction one layer ahead, which compresses all differences between predictors. The
+  replay puts the gain of prediction at 10\% here and 18\% on the link the papers used.
+\end{enumerate}
+
+What stands without qualification is the infrastructure: a bit-exact offloading runtime for five model
+families, a replay that tracks it within a few percent, every compared predictor and cache policy inside
+one engine, and the papers' accuracy and timing figures reproduced within stated tolerances.
+
+\section{Verification against the plan}
+\label{sec:verification}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.40\linewidth}p{0.40\linewidth}@{}}
+\toprule
+ & done when (plan) & evidence \\
+\midrule
+WP-A & a run is described by one config file; the predictor is tagged &
+  \code{eval/protocol.py}, \code{configs.py}; every result file stores its arguments and environment.
+  Predictor frozen by hash (\code{eval/predictor\_freeze.json}); the git tag is left to the owner. \\
+WP-B & traces for the core models on every protocol; self-check passes on each &
+  \code{traces/}; Table~\ref{tab:e9}. Reduced prompt counts (Section~\ref{sec:protocol}). \\
+WP-C & E1 with published / reproduced; within 2 points or explained &
+  Tables~\ref{tab:e1ds}, \ref{tab:anchors} and the text below it. \\
+WP-D & inline predictions equal the offline dump; E8 has numbers &
+  100\% identical lists (Section~\ref{sec:checks}); Table~\ref{tab:e8}. \\
+WP-E & old self-checks pass; ProMoE's 58.1 / 67.9\,ms split within 20\% &
+  ``self-checks passed'' in every sweep log; loading 58.7\,ms (1\%). Total differs because compute does. \\
+WP-F & logits identical in every configuration; real within 15\% of replay with the same ordering;
+  repeats within 3\% & Tables~\ref{tab:e9}, \ref{tab:validation}. Open for Mixtral: two of its eight
+  output-check configurations need more slots than fit, its compute profile and its HOBBIT-set decode run
+  were measured while other jobs ran and have to be repeated on a quiet machine. \\
+WP-G & MoE-Infinity numbers for three models, settings recorded & Table~\ref{tab:moeinf}: OLMoE and
+  DeepSeek-V2-Lite-Chat ran (the latter only at memory ratios of 0.50 and below); on Mixtral its released
+  code fails at the first generation (Section~\ref{sec:moeinf}). \textbf{Two of three.} \\
+WP-H & E1--E9 for the core models, write-up & Section~\ref{sec:results}; this document. \\
+WP-I & two-tier replay; one configuration validated in the real runtime with \code{O\_DIRECT} &
+  Table~\ref{tab:ssdval} (seven configurations, within 8\%). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Deviations and what was not done}
+\label{sec:deviations}
+
+\begin{itemize}\itemsep0.25em
+\item \textbf{Models.} Phi-3.5-MoE (plan: after the core four) and Qwen2-57B (needs 4-bit weights) were
+  not run.
+\item \textbf{No bit-level reference for DeepSeekMoE-16B.} Its released code does not run under
+  transformers~5; the rebuild is checked for internal consistency only (Section~\ref{sec:e9}).
+\item \textbf{Prompt counts} are below the plan's, and timed runs use subsets with capped outputs
+  (Section~\ref{sec:protocol}); each table states its subset. Traces and replay sweeps cover the full sets.
+\item \textbf{Link.} Half the planned rate (8 lanes). Results at the papers' rate come from the replay.
+  The link also dropped to 2.5\,GT/s several times during the study; affected runs were discarded and
+  repeated (Section~\ref{sec:link}).
+\item \textbf{Mixtral.} Prompt counts and output caps are cut further than for the other models
+  (Section~\ref{sec:protocol}); Fate's sets are not collected (Fate does not evaluate it); the inline
+  predictor run (E8) was not made. Its compute time per token (and with it the ``no stalls'' row of its
+  tables) comes from a profile disturbed by other jobs on the machine; loading is 98\% of its token time,
+  so the speeds and ratios are not affected beyond the third digit, but the profile has to be repeated.
+\item \textbf{Three models were collected twice.} An arithmetic difference in the decode path
+  (Section~\ref{sec:e9}) made the first traces of DeepSeek-V2-Lite, DeepSeek-V2-Lite-Chat and Mixtral
+  differ from the unmodified model at rounding level; everything for these models was redone after the fix.
+\item \textbf{Batch sizes 2--4} (a stretch goal of E7) were not run.
+\item \textbf{HOBBIT's 32-token outputs} are the first 32 tokens of the 128-token runs, not separate runs.
+\item \textbf{ProMoE's MLP} has widths, loss and training length chosen by us (the paper gives none) and
+  less training data than the paper's; it scores 2.3 points below the published figure on its own split.
+  It was not run inline.
+\item \textbf{The predictor configuration} was frozen before held-out traces existed, with the gate used
+  up to $d=8$ only. No setting was tuned on a held-out model afterwards, including ones that would help
+  (dropping the far horizon, using the gate beyond $d=8$).
+\item \textbf{One fetch rule per run.} A configuration of the protocol fetches the same number of experts
+  at every lead: $k$ in all runs of ours, with 1, $2k$ and the top quarter tried in the replay. A smaller
+  count at long lead than at short lead and eviction-only use of far predictions were
+  \alignonly{not tested (Section~\ref{sec:e7})}\fullonly{tested afterwards in the replay only
+  (Section~\ref{sec:avenues}), not in real runs}; a confidence threshold was not tested.
+\item \textbf{The code as released differs from the code as run in one respect.} The runs on this machine
+  were guarded against its PCIe fault (Section~\ref{sec:link}); the released code only warns when the
+  copy rate is low.
+\item \textbf{Git tag.} Not created: it needs a commit, and committing was left to the repository owner.
+\item \textbf{Quantised transfers, CPU execution of experts, unified memory} (parts of HOBBIT, Fate,
+  Fiddler) are out of scope, as the plan states.
+\end{itemize}

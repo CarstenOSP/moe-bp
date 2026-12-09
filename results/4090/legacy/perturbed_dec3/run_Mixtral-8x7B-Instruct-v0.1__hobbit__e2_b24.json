@@ -1,0 +1,3343 @@
+{
+ "model": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+ "set": "hobbit",
+ "suite": "e2",
+ "args": {
+  "model": "mixtral",
+  "set": "hobbit",
+  "suite": "e2",
+  "only": [
+   "on-demand",
+   "lru-layer",
+   "lru",
+   "static",
+   "eap",
+   "moe-inf",
+   "fate",
+   "hobbit",
+   "promoe",
+   "ours-near",
+   "ours",
+   "perfect",
+   "perfect-far"
+  ],
+  "rate": null,
+  "gb": null,
+  "limit": 4,
+  "stride": 7,
+  "out_cap": 24,
+  "repeats": 3,
+  "far": 8,
+  "tag": "b24",
+  "device": "cuda:0",
+  "out": "/home/carsten/moe-bp/runtime/../results/4090"
+ },
+ "env": {
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "driver": "580.196.11",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.22.2",
+  "pcie_speed": "16.0 GT/s PCIe",
+  "pcie_width": "8",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "gpu_mem_other_mb": "22642 MiB"
+ },
+ "L": 32,
+ "E": 8,
+ "k": 2,
+ "slots": 55,
+ "max_slots": 55,
+ "non_expert_gb": 3.211273216,
+ "expert_mb": 352.321536,
+ "results": {
+  "on-demand": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 1,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "on-demand",
+    "caps": 2,
+    "pred": null
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.352525524998782,
+       "decode_s": 42.82575768599054,
+       "stall_prefill": 7.1351725150307175,
+       "stall_decode": 41.961198866629275,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.299884929991094,
+       "decode_s": 42.78881633002311,
+       "stall_prefill": 7.1360021787986625,
+       "stall_decode": 41.958918611955596,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.384790518000955,
+       "decode_s": 42.80888714300818,
+       "stall_prefill": 7.220845462987199,
+       "stall_decode": 41.96444233530201,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.378842250996968,
+       "decode_s": 42.831598099990515,
+       "stall_prefill": 7.2152306392090395,
+       "stall_decode": 41.969673104787944,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 8635,
+      "transfers": 8635,
+      "chunks": 8635,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.283247870906086
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.331530705996556,
+       "decode_s": 42.904426948021865,
+       "stall_prefill": 7.158534849877469,
+       "stall_decode": 42.04085045235115,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.294023648981238,
+       "decode_s": 42.952672065002844,
+       "stall_prefill": 7.143051949999062,
+       "stall_decode": 42.038903328066226,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.392889776994707,
+       "decode_s": 42.95504519899259,
+       "stall_prefill": 7.228696344856871,
+       "stall_decode": 42.07045212449157,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.374107598996488,
+       "decode_s": 42.79567533201771,
+       "stall_prefill": 7.219569722947199,
+       "stall_decode": 41.985251149279065,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 8635,
+      "transfers": 8635,
+      "chunks": 8635,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.27613837223568
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.3084869190061,
+       "decode_s": 42.742203371977666,
+       "stall_prefill": 7.168454987258883,
+       "stall_decode": 41.9443908862595,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.279834651999408,
+       "decode_s": 42.74194345698925,
+       "stall_prefill": 7.1401925254031084,
+       "stall_decode": 41.943994888686575,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.366016971995123,
+       "decode_s": 42.7417621530185,
+       "stall_prefill": 7.22455064803944,
+       "stall_decode": 41.944050851714564,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.368759300996317,
+       "decode_s": 42.74651514799916,
+       "stall_prefill": 7.216043988853926,
+       "stall_decode": 41.94343820220092,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 8635,
+      "transfers": 8635,
+      "chunks": 8635,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.291607907471512
+    }
+   ]
+  },
+  "lru-layer": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "lru-layer",
+    "caps": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "pred": null
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.679942424001638,
+       "decode_s": 37.641568955994444,
+       "stall_prefill": 6.411194559128489,
+       "stall_decode": 34.62313330877805,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.652006915974198,
+       "decode_s": 36.64033455902245,
+       "stall_prefill": 6.4520611780753825,
+       "stall_decode": 34.85867594866431,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.7658881719980855,
+       "decode_s": 37.34063103501103,
+       "stall_prefill": 6.569201030913973,
+       "stall_decode": 36.05905311109382,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 6.67791277699871,
+       "decode_s": 37.6143552249996,
+       "stall_prefill": 6.4794812760083005,
+       "stall_decode": 36.51312929505366,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1329,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 7306,
+      "transfers": 7306,
+      "chunks": 21918,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.1539085118702953,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.228600269021253
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.526661001989851,
+       "decode_s": 35.25236482400214,
+       "stall_prefill": 6.3937989767000545,
+       "stall_decode": 34.47650939799496,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.5557591110118665,
+       "decode_s": 35.310710560996085,
+       "stall_prefill": 6.42289619173971,
+       "stall_decode": 34.53505152495927,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.585805226000957,
+       "decode_s": 36.58002822898561,
+       "stall_prefill": 6.4517106790153775,
+       "stall_decode": 35.80287886943552,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 6.59694191601011,
+       "decode_s": 37.16212141199503,
+       "stall_prefill": 6.451328636874678,
+       "stall_decode": 36.37838475921308,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1329,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 7306,
+      "transfers": 7306,
+      "chunks": 21918,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.1539085118702953,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.27617680501297
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.527650156000163,
+       "decode_s": 35.25369451800361,
+       "stall_prefill": 6.394391431065742,
+       "stall_decode": 34.477644530445104,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.555364455998642,
+       "decode_s": 35.31194847097504,
+       "stall_prefill": 6.422762449336005,
+       "stall_decode": 34.53568733209977,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.585953948990209,
+       "decode_s": 36.57942590198945,
+       "stall_prefill": 6.451924175868044,
+       "stall_decode": 35.80256152994116,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 6.597511122003198,
+       "decode_s": 37.16188775800401,
+       "stall_prefill": 6.451553388120374,
+       "stall_decode": 36.37843499114388,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1329,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 7306,
+      "transfers": 7306,
+      "chunks": 21918,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.1539085118702953,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.27722211826299
+    }
+   ]
+  },
+  "lru": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "lru",
+    "caps": 55,
+    "pred": null
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.387942786997883,
+       "decode_s": 44.78879911900731,
+       "stall_prefill": 7.112503196229227,
+       "stall_decode": 41.89359261782374,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.360769966006046,
+       "decode_s": 44.77539430800243,
+       "stall_prefill": 7.085164994379738,
+       "stall_decode": 41.900857862550765,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.510224247991573,
+       "decode_s": 44.949565218004864,
+       "stall_prefill": 7.10182706679916,
+       "stall_decode": 41.875795426545665,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.604984689009143,
+       "decode_s": 43.18009126000106,
+       "stall_prefill": 7.008073611068539,
+       "stall_decode": 42.02308996813372,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 8635,
+      "transfers": 8635,
+      "chunks": 25905,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.262708478017714
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.314218101004371,
+       "decode_s": 42.779511395987356,
+       "stall_prefill": 7.1738682135764975,
+       "stall_decode": 41.98179208181682,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2852695010078605,
+       "decode_s": 42.78009333900991,
+       "stall_prefill": 7.145537223957945,
+       "stall_decode": 41.98230823723134,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.371106525009964,
+       "decode_s": 42.77770475199213,
+       "stall_prefill": 7.229990361112868,
+       "stall_decode": 41.98058775786194,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.374484405998373,
+       "decode_s": 42.78381925699068,
+       "stall_prefill": 7.221428759949049,
+       "stall_decode": 41.981051629496505,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 8635,
+      "transfers": 8635,
+      "chunks": 25905,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.282829371570617
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.314164164999966,
+       "decode_s": 42.78121929499321,
+       "stall_prefill": 7.173987680900609,
+       "stall_decode": 41.98283163353335,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2855657010222785,
+       "decode_s": 42.7797239649808,
+       "stall_prefill": 7.14572926828987,
+       "stall_decode": 41.981983636767836,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.371789250988513,
+       "decode_s": 42.77962495799875,
+       "stall_prefill": 7.230537741299486,
+       "stall_decode": 41.98179368360434,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.374719009007094,
+       "decode_s": 42.78375880001113,
+       "stall_prefill": 7.221895176160615,
+       "stall_decode": 41.98097167685046,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 8635,
+      "transfers": 8635,
+      "chunks": 25905,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.282704684879201
+    }
+   ]
+  },
+  "static": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 1,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "static",
+    "caps": 2,
+    "pred": null
+   },
+   "n_fixed": 32,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.462566797010368,
+       "decode_s": 39.37312611498055,
+       "stall_prefill": 6.191826182999648,
+       "stall_decode": 35.80229463518481,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.429600672010565,
+       "decode_s": 39.11316726199584,
+       "stall_prefill": 6.171814160130452,
+       "stall_decode": 35.34904983258457,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.519377788004931,
+       "decode_s": 38.52557087599416,
+       "stall_prefill": 6.244941463781288,
+       "stall_decode": 35.31382913410198,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 6.65656922000926,
+       "decode_s": 39.28321662498638,
+       "stall_prefill": 6.101758279895876,
+       "stall_decode": 36.74183672791696,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1186,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 7449,
+      "transfers": 7449,
+      "chunks": 7449,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.13734800231615518,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.281232951046219
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.391549277002923,
+       "decode_s": 36.75441865599714,
+       "stall_prefill": 6.25208505266346,
+       "stall_decode": 35.96449284203118,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.36315541001386,
+       "decode_s": 36.32536359599908,
+       "stall_prefill": 6.224437876138836,
+       "stall_decode": 35.53551569127012,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.449012491997564,
+       "decode_s": 36.23867871100083,
+       "stall_prefill": 6.3082708455913235,
+       "stall_decode": 35.44920927367639,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 6.452396773005603,
+       "decode_s": 37.62018847800209,
+       "stall_prefill": 6.299821817839984,
+       "stall_decode": 36.823758448677836,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1186,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 7449,
+      "transfers": 7449,
+      "chunks": 7449,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.13734800231615518,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.29086466427647
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.391922623006394,
+       "decode_s": 36.7542248640093,
+       "stall_prefill": 6.252662346872967,
+       "stall_decode": 35.964088378765155,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.363099242997123,
+       "decode_s": 36.32365527699585,
+       "stall_prefill": 6.224078866827767,
+       "stall_decode": 35.53415131906513,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 6.448835925984895,
+       "decode_s": 36.23913651300245,
+       "stall_prefill": 6.308400274836458,
+       "stall_decode": 35.449648103123764,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 6.452163342008134,
+       "decode_s": 37.61941287200898,
+       "stall_prefill": 6.299274743068963,
+       "stall_decode": 36.82313241841621,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1186,
+      "prefetched": 0,
+      "late": 0,
+      "demand": 7449,
+      "transfers": 7449,
+      "chunks": 7449,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 0,
+      "pred_ready": 0,
+      "pred_correct": 0,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.13734800231615518,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.0,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.291045634205002
+    }
+   ]
+  },
+  "eap": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "eap",
+    "caps": 55,
+    "pred": {
+     "kind": "dump",
+     "tag": "baselines",
+     "array": "eap",
+     "horizons": [
+      1
+     ],
+     "m": null
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.350869504996808,
+       "decode_s": 48.09218333300669,
+       "stall_prefill": 6.474153035320342,
+       "stall_decode": 42.34623357435339,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.288134442002047,
+       "decode_s": 47.07008422698709,
+       "stall_prefill": 6.763821051019477,
+       "stall_decode": 44.27096082267235,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.373243202018784,
+       "decode_s": 46.546044807008,
+       "stall_prefill": 7.19690438604448,
+       "stall_decode": 45.708070528984535,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.343337973987218,
+       "decode_s": 46.570308530004695,
+       "stall_prefill": 7.185600068914937,
+       "stall_decode": 45.45530767730088,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 4107,
+      "demand": 4528,
+      "transfers": 8663,
+      "chunks": 28279,
+      "wasted": 28,
+      "dropped": 4085,
+      "skipped": 0,
+      "pred": 8220,
+      "pred_ready": 0,
+      "pred_correct": 4107,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.47562246670526925,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.259127577317821
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.286721643991768,
+       "decode_s": 47.56177085899981,
+       "stall_prefill": 7.143802124861395,
+       "stall_decode": 46.73377655091463,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.258387572015636,
+       "decode_s": 46.75222166199819,
+       "stall_prefill": 7.115790359239327,
+       "stall_decode": 45.92393128207186,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.352716313995188,
+       "decode_s": 46.54939966200618,
+       "stall_prefill": 7.2088212731759995,
+       "stall_decode": 45.72159947731416,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.344596620998345,
+       "decode_s": 46.47376309099491,
+       "stall_prefill": 7.188440004654694,
+       "stall_decode": 45.64179584698286,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 4107,
+      "demand": 4528,
+      "transfers": 8636,
+      "chunks": 28250,
+      "wasted": 1,
+      "dropped": 4112,
+      "skipped": 0,
+      "pred": 8220,
+      "pred_ready": 0,
+      "pred_correct": 4107,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.47562246670526925,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.285958100411154
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.286756451008841,
+       "decode_s": 47.56024112299201,
+       "stall_prefill": 7.143556077469839,
+       "stall_decode": 46.73166792612756,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.257903785997769,
+       "decode_s": 46.749086827010615,
+       "stall_prefill": 7.115485868678661,
+       "stall_decode": 45.92156959808199,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.352659472002415,
+       "decode_s": 46.547061745019164,
+       "stall_prefill": 7.208546342124464,
+       "stall_decode": 45.719310123473406,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.344609931984451,
+       "decode_s": 46.472807651007315,
+       "stall_prefill": 7.188497670838842,
+       "stall_decode": 45.64017984239035,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 4107,
+      "demand": 4528,
+      "transfers": 8636,
+      "chunks": 28250,
+      "wasted": 1,
+      "dropped": 4112,
+      "skipped": 0,
+      "pred": 8220,
+      "pred_ready": 0,
+      "pred_correct": 4107,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.47562246670526925,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286319742664897
+    }
+   ]
+  },
+  "moe-inf": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "moe-inf",
+    "caps": 55,
+    "pred": {
+     "kind": "dump",
+     "tag": "baselines",
+     "array": "moe_infinity",
+     "horizons": [
+      1,
+      8
+     ],
+     "m": null
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2160681590030435,
+       "decode_s": 45.15257607700187,
+       "stall_prefill": 6.93007670759107,
+       "stall_decode": 42.33030504087219,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.1680913449963555,
+       "decode_s": 45.00985158397816,
+       "stall_prefill": 6.773184270772617,
+       "stall_decode": 42.532703728589695,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.183432240999537,
+       "decode_s": 45.17850533101591,
+       "stall_prefill": 6.794958523183595,
+       "stall_decode": 42.80190075788414,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.314408973994432,
+       "decode_s": 45.43296563401236,
+       "stall_prefill": 7.070113474939717,
+       "stall_decode": 44.48571990322671,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 496,
+      "prefetched": 10,
+      "late": 2349,
+      "demand": 5780,
+      "transfers": 8162,
+      "chunks": 27470,
+      "wasted": 23,
+      "dropped": 4503,
+      "skipped": 0,
+      "pred": 8161,
+      "pred_ready": 1262,
+      "pred_correct": 2855,
+      "pred_good": 506,
+      "need": 8635,
+      "hit_rate": 0.05859872611464968,
+      "fetch_rate": 0.15463791202058572,
+      "pred_accuracy": 0.33063115228720324,
+      "good_pred": 0.05859872611464968
+     },
+     "link_gb_s": 12.272791812665224
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.209434019983746,
+       "decode_s": 45.0316689320025,
+       "stall_prefill": 7.066101363452617,
+       "stall_decode": 44.20180987758795,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.152456740004709,
+       "decode_s": 44.94582333101425,
+       "stall_prefill": 7.009828536509303,
+       "stall_decode": 44.11575896354043,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.161883200984448,
+       "decode_s": 45.11673570200219,
+       "stall_prefill": 7.017338465171633,
+       "stall_decode": 44.28710032129311,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.296242665004684,
+       "decode_s": 45.424158412992256,
+       "stall_prefill": 7.139372077072039,
+       "stall_decode": 44.59003716768348,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 497,
+      "prefetched": 10,
+      "late": 2348,
+      "demand": 5780,
+      "transfers": 8160,
+      "chunks": 27466,
+      "wasted": 22,
+      "dropped": 4504,
+      "skipped": 0,
+      "pred": 8161,
+      "pred_ready": 1263,
+      "pred_correct": 2855,
+      "pred_good": 507,
+      "need": 8635,
+      "hit_rate": 0.05871453387376954,
+      "fetch_rate": 0.1547604460237716,
+      "pred_accuracy": 0.33063115228720324,
+      "good_pred": 0.05871453387376954
+     },
+     "link_gb_s": 12.285937254588482
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.209462981991237,
+       "decode_s": 45.030423763004364,
+       "stall_prefill": 7.066068527085008,
+       "stall_decode": 44.20073776555364,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.151960279996274,
+       "decode_s": 44.94379657600075,
+       "stall_prefill": 7.008946908201324,
+       "stall_decode": 44.11420187991462,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.161497857014183,
+       "decode_s": 45.11771071399562,
+       "stall_prefill": 7.01699389697751,
+       "stall_decode": 44.287896074471064,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.295486461982364,
+       "decode_s": 45.421373110002605,
+       "stall_prefill": 7.139030722115422,
+       "stall_decode": 44.58728756007622,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 497,
+      "prefetched": 10,
+      "late": 2348,
+      "demand": 5780,
+      "transfers": 8160,
+      "chunks": 27466,
+      "wasted": 22,
+      "dropped": 4504,
+      "skipped": 0,
+      "pred": 8161,
+      "pred_ready": 1263,
+      "pred_correct": 2855,
+      "pred_good": 507,
+      "need": 8635,
+      "hit_rate": 0.05871453387376954,
+      "fetch_rate": 0.1547604460237716,
+      "pred_accuracy": 0.33063115228720324,
+      "good_pred": 0.05871453387376954
+     },
+     "link_gb_s": 12.286290093479984
+    }
+   ]
+  },
+  "fate": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "fate",
+    "caps": 55,
+    "pred": {
+     "kind": "dump",
+     "tag": "warm",
+     "array": "gate",
+     "horizons": [
+      1
+     ],
+     "m": "p75"
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.300409313989803,
+       "decode_s": 42.91773226999794,
+       "stall_prefill": 7.12303093331866,
+       "stall_decode": 41.91117323047365,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.279458061995683,
+       "decode_s": 42.90778488101205,
+       "stall_prefill": 7.086933312995825,
+       "stall_decode": 41.87744239688618,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.3500848000112455,
+       "decode_s": 42.92775706000975,
+       "stall_prefill": 7.191668639017735,
+       "stall_decode": 41.895636329980334,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.35051096600364,
+       "decode_s": 42.72663607200957,
+       "stall_prefill": 7.181356129760388,
+       "stall_decode": 41.69312739855377,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7350,
+      "demand": 1285,
+      "transfers": 8635,
+      "chunks": 26171,
+      "wasted": 0,
+      "dropped": 1015,
+      "skipped": 0,
+      "pred": 8365,
+      "pred_ready": 0,
+      "pred_correct": 7350,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8511870295309786,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.270445177245232
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.286541684996337,
+       "decode_s": 42.841577198996674,
+       "stall_prefill": 7.1438092520984355,
+       "stall_decode": 42.01441302720923,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.258400858001551,
+       "decode_s": 42.82045412599109,
+       "stall_prefill": 7.115888477157569,
+       "stall_decode": 41.99307224608492,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.344115763000445,
+       "decode_s": 42.83739411999704,
+       "stall_prefill": 7.199974434130127,
+       "stall_decode": 42.00988085003337,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.344672042003367,
+       "decode_s": 42.6342205349938,
+       "stall_prefill": 7.188617685780628,
+       "stall_decode": 41.8028929613356,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7350,
+      "demand": 1285,
+      "transfers": 8635,
+      "chunks": 26171,
+      "wasted": 0,
+      "dropped": 1015,
+      "skipped": 0,
+      "pred": 8365,
+      "pred_ready": 0,
+      "pred_correct": 7350,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8511870295309786,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.285830574527209
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.286771585000679,
+       "decode_s": 42.840517366013955,
+       "stall_prefill": 7.143709054827923,
+       "stall_decode": 42.01328385635861,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.25805577202118,
+       "decode_s": 42.818484318995615,
+       "stall_prefill": 7.1156564919801895,
+       "stall_decode": 41.991440865327604,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.343848838994745,
+       "decode_s": 42.836565378005616,
+       "stall_prefill": 7.199852555175312,
+       "stall_decode": 42.00902796568698,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.34429359601927,
+       "decode_s": 42.63286534897634,
+       "stall_prefill": 7.188318910077214,
+       "stall_decode": 41.80165317680803,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7350,
+      "demand": 1285,
+      "transfers": 8635,
+      "chunks": 26171,
+      "wasted": 0,
+      "dropped": 1015,
+      "skipped": 0,
+      "pred": 8365,
+      "pred_ready": 0,
+      "pred_correct": 7350,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8511870295309786,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286209670032699
+    }
+   ]
+  },
+  "hobbit": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "hobbit",
+    "caps": 55,
+    "pred": {
+     "kind": "dump",
+     "tag": "warm",
+     "array": "gate",
+     "horizons": [
+      1,
+      2,
+      3
+     ],
+     "m": null
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.296509325009538,
+       "decode_s": 43.751862599980086,
+       "stall_prefill": 7.009941924043233,
+       "stall_decode": 40.66892046749126,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.26791279099416,
+       "decode_s": 43.65127294298145,
+       "stall_prefill": 6.986659358110046,
+       "stall_decode": 39.35338427554234,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.3639551759988535,
+       "decode_s": 44.121903648017906,
+       "stall_prefill": 6.941523582179798,
+       "stall_decode": 41.19712335782242,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.353254237998044,
+       "decode_s": 43.35048397502396,
+       "stall_prefill": 7.055462969146902,
+       "stall_decode": 40.425124171568314,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7674,
+      "demand": 961,
+      "transfers": 8635,
+      "chunks": 26575,
+      "wasted": 0,
+      "dropped": 2375,
+      "skipped": 0,
+      "pred": 10049,
+      "pred_ready": 0,
+      "pred_correct": 7674,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8887087434858135,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.267657177964024
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2867370290041436,
+       "decode_s": 43.58523188097752,
+       "stall_prefill": 7.1430020359985065,
+       "stall_decode": 42.753866053768434,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2581700250157155,
+       "decode_s": 43.4091570689925,
+       "stall_prefill": 7.1148785298573785,
+       "stall_decode": 42.577754971338436,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.34425399400061,
+       "decode_s": 43.96690617399872,
+       "stall_prefill": 7.199468658975093,
+       "stall_decode": 43.135697748395614,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.344522861007135,
+       "decode_s": 43.18778621600359,
+       "stall_prefill": 7.187165767827537,
+       "stall_decode": 42.35177145898342,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7674,
+      "demand": 961,
+      "transfers": 8635,
+      "chunks": 26575,
+      "wasted": 0,
+      "dropped": 2375,
+      "skipped": 0,
+      "pred": 10049,
+      "pred_ready": 0,
+      "pred_correct": 7674,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8887087434858135,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.285985591085364
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.286941756989108,
+       "decode_s": 43.58504018702661,
+       "stall_prefill": 7.143226538057206,
+       "stall_decode": 42.75380287019652,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.258191126980819,
+       "decode_s": 43.409831119002774,
+       "stall_prefill": 7.114660718070809,
+       "stall_decode": 42.578550786478445,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.3440281850053,
+       "decode_s": 43.96532678499352,
+       "stall_prefill": 7.19921876132139,
+       "stall_decode": 43.13389752546209,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.344313726993278,
+       "decode_s": 43.18672739400063,
+       "stall_prefill": 7.187266969849588,
+       "stall_decode": 42.351723097701324,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7674,
+      "demand": 961,
+      "transfers": 8635,
+      "chunks": 26575,
+      "wasted": 0,
+      "dropped": 2375,
+      "skipped": 0,
+      "pred": 10049,
+      "pred_ready": 0,
+      "pred_correct": 7674,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8887087434858135,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286154434528482
+    }
+   ]
+  },
+  "promoe": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "promoe",
+    "caps": 55,
+    "pred": {
+     "kind": "dump",
+     "tag": "baselines",
+     "array": "mlp",
+     "horizons": [
+      1
+     ],
+     "m": null
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.3076702800171915,
+       "decode_s": 44.6543656209833,
+       "stall_prefill": 7.025063622306334,
+       "stall_decode": 41.79805631825002,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.305440258001909,
+       "decode_s": 43.82254390598973,
+       "stall_prefill": 7.02488347000326,
+       "stall_decode": 41.522452980076196,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.381972292991122,
+       "decode_s": 44.094414631981635,
+       "stall_prefill": 7.164346839039354,
+       "stall_decode": 41.89215450792108,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.380999540997436,
+       "decode_s": 43.5739512630098,
+       "stall_prefill": 7.155789554846706,
+       "stall_decode": 41.4900785877835,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 6664,
+      "demand": 1971,
+      "transfers": 8636,
+      "chunks": 26584,
+      "wasted": 1,
+      "dropped": 1701,
+      "skipped": 0,
+      "pred": 8366,
+      "pred_ready": 0,
+      "pred_correct": 6664,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.7717429067747539,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.224075830987502
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2865171910088975,
+       "decode_s": 44.188254919979954,
+       "stall_prefill": 7.143609786202433,
+       "stall_decode": 43.36112865895848,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.266711914009647,
+       "decode_s": 43.37811764498474,
+       "stall_prefill": 7.124330045975512,
+       "stall_decode": 42.55118465310079,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.344001899007708,
+       "decode_s": 43.66295793399331,
+       "stall_prefill": 7.200105207768502,
+       "stall_decode": 42.835591195645975,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.344021925004199,
+       "decode_s": 43.14866900499328,
+       "stall_prefill": 7.188148193061352,
+       "stall_decode": 42.317490279936465,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 6664,
+      "demand": 1971,
+      "transfers": 8636,
+      "chunks": 26584,
+      "wasted": 1,
+      "dropped": 1701,
+      "skipped": 0,
+      "pred": 8366,
+      "pred_ready": 0,
+      "pred_correct": 6664,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.7717429067747539,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286230682802644
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.28682519699214,
+       "decode_s": 44.187934804009274,
+       "stall_prefill": 7.143886832083808,
+       "stall_decode": 43.360875127400504,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.266690157004632,
+       "decode_s": 43.37911601300584,
+       "stall_prefill": 7.124337482935516,
+       "stall_decode": 42.55180764143006,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.344513263000408,
+       "decode_s": 43.66325034399051,
+       "stall_prefill": 7.200579570722766,
+       "stall_decode": 42.83576021611225,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.34460425900761,
+       "decode_s": 43.149381332012126,
+       "stall_prefill": 7.1884083879122045,
+       "stall_decode": 42.318413439323194,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 6664,
+      "demand": 1971,
+      "transfers": 8636,
+      "chunks": 26584,
+      "wasted": 1,
+      "dropped": 1701,
+      "skipped": 0,
+      "pred": 8366,
+      "pred_ready": 0,
+      "pred_correct": 6664,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.7717429067747539,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286135608395172
+    }
+   ]
+  },
+  "ours-near": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "ours-near",
+    "caps": 55,
+    "pred": {
+     "kind": "dump",
+     "tag": "warm",
+     "array": "tables",
+     "horizons": [
+      1
+     ],
+     "m": null
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.277181240002392,
+       "decode_s": 42.793619453004794,
+       "stall_prefill": 7.055801774316933,
+       "stall_decode": 41.32593605355942,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.247889242978999,
+       "decode_s": 42.7306365200202,
+       "stall_prefill": 7.031434957752936,
+       "stall_decode": 39.87826655653771,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.3413362209976185,
+       "decode_s": 42.904890362988226,
+       "stall_prefill": 7.063401781837456,
+       "stall_decode": 39.88748197679524,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.340569891006453,
+       "decode_s": 42.5759628439846,
+       "stall_prefill": 7.046010151330847,
+       "stall_decode": 39.5880503305234,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7625,
+      "demand": 1010,
+      "transfers": 8635,
+      "chunks": 26141,
+      "wasted": 0,
+      "dropped": 978,
+      "skipped": 0,
+      "pred": 8605,
+      "pred_ready": 0,
+      "pred_correct": 7625,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8830341632889404,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.270381635874802
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.276026320003439,
+       "decode_s": 42.792970606999006,
+       "stall_prefill": 7.132979650021298,
+       "stall_decode": 41.96465538072516,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2481379289820325,
+       "decode_s": 42.65903367201099,
+       "stall_prefill": 7.105444941058522,
+       "stall_decode": 41.830677921068855,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.333818949002307,
+       "decode_s": 42.83016773700365,
+       "stall_prefill": 7.189488895237446,
+       "stall_decode": 42.00195740556228,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.334213512018323,
+       "decode_s": 42.50554550800007,
+       "stall_prefill": 7.177978688734584,
+       "stall_decode": 41.67313162429491,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7625,
+      "demand": 1010,
+      "transfers": 8635,
+      "chunks": 26141,
+      "wasted": 0,
+      "dropped": 978,
+      "skipped": 0,
+      "pred": 8605,
+      "pred_ready": 0,
+      "pred_correct": 7625,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8830341632889404,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286362664946488
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.276331725006457,
+       "decode_s": 42.79221932598739,
+       "stall_prefill": 7.133188279141905,
+       "stall_decode": 41.963738179183565,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.247722434985917,
+       "decode_s": 42.6593447990017,
+       "stall_prefill": 7.105187336943345,
+       "stall_decode": 41.83069893409265,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.333561816980364,
+       "decode_s": 42.831772341014585,
+       "stall_prefill": 7.189690499013523,
+       "stall_decode": 42.002653950155945,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.33395777901751,
+       "decode_s": 42.506200242001796,
+       "stall_prefill": 7.178100976103451,
+       "stall_decode": 41.67406456283061,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 7625,
+      "demand": 1010,
+      "transfers": 8635,
+      "chunks": 26141,
+      "wasted": 0,
+      "dropped": 978,
+      "skipped": 0,
+      "pred": 8605,
+      "pred_ready": 0,
+      "pred_correct": 7625,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.8830341632889404,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286257652710002
+    }
+   ]
+  },
+  "ours": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "ours",
+    "caps": 55,
+    "pred": {
+     "kind": "dump",
+     "tag": "warm",
+     "array": "tables",
+     "horizons": [
+      1,
+      8
+     ],
+     "m": null
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.140027603018098,
+       "decode_s": 39.44380850798916,
+       "stall_prefill": 6.857377202628413,
+       "stall_decode": 36.471941237483406,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.101773725997191,
+       "decode_s": 39.27469619200565,
+       "stall_prefill": 6.821906863740878,
+       "stall_decode": 36.94001950175152,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.1407358839933295,
+       "decode_s": 41.07929477401194,
+       "stall_prefill": 6.99060284870211,
+       "stall_decode": 40.06813739045174,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.196413238008972,
+       "decode_s": 38.63599378700019,
+       "stall_prefill": 7.0227828862844035,
+       "stall_decode": 37.51432098686928,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1064,
+      "prefetched": 3,
+      "late": 6857,
+      "demand": 711,
+      "transfers": 7587,
+      "chunks": 24237,
+      "wasted": 16,
+      "dropped": 2560,
+      "skipped": 0,
+      "pred": 11055,
+      "pred_ready": 1605,
+      "pred_correct": 7924,
+      "pred_good": 1067,
+      "need": 8635,
+      "hit_rate": 0.12356687898089172,
+      "fetch_rate": 0.1451831750339213,
+      "pred_accuracy": 0.9176606832657788,
+      "good_pred": 0.12356687898089172
+     },
+     "link_gb_s": 12.270425381622038
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.1327850480156485,
+       "decode_s": 39.3808360779949,
+       "stall_prefill": 6.989429833251052,
+       "stall_decode": 38.55400316696614,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.095060651015956,
+       "decode_s": 39.20752643898595,
+       "stall_prefill": 6.952145401737653,
+       "stall_decode": 38.38140598265454,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.13306071201805,
+       "decode_s": 41.0055240340007,
+       "stall_prefill": 6.988756593054859,
+       "stall_decode": 40.177739088452654,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.190272198989987,
+       "decode_s": 38.55814555301913,
+       "stall_prefill": 7.03384068570449,
+       "stall_decode": 37.72761484593502,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1064,
+      "prefetched": 3,
+      "late": 6857,
+      "demand": 711,
+      "transfers": 7587,
+      "chunks": 24237,
+      "wasted": 16,
+      "dropped": 2560,
+      "skipped": 0,
+      "pred": 11055,
+      "pred_ready": 1605,
+      "pred_correct": 7924,
+      "pred_good": 1067,
+      "need": 8635,
+      "hit_rate": 0.12356687898089172,
+      "fetch_rate": 0.1451831750339213,
+      "pred_accuracy": 0.9176606832657788,
+      "good_pred": 0.12356687898089172
+     },
+     "link_gb_s": 12.286190614252686
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.132896980998339,
+       "decode_s": 39.38204681998468,
+       "stall_prefill": 6.989496935304487,
+       "stall_decode": 38.5553637840203,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.094456758990418,
+       "decode_s": 39.20825035701273,
+       "stall_prefill": 6.951777976966696,
+       "stall_decode": 38.3814550783718,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.132973785017384,
+       "decode_s": 41.00538001800305,
+       "stall_prefill": 6.988496300182305,
+       "stall_decode": 40.17711241386132,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.190334695013007,
+       "decode_s": 38.55844710799283,
+       "stall_prefill": 7.033647081989329,
+       "stall_decode": 37.72809449431952,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 1064,
+      "prefetched": 3,
+      "late": 6857,
+      "demand": 711,
+      "transfers": 7587,
+      "chunks": 24237,
+      "wasted": 16,
+      "dropped": 2560,
+      "skipped": 0,
+      "pred": 11055,
+      "pred_ready": 1605,
+      "pred_correct": 7924,
+      "pred_good": 1067,
+      "need": 8635,
+      "hit_rate": 0.12356687898089172,
+      "fetch_rate": 0.1451831750339213,
+      "pred_accuracy": 0.9176606832657788,
+      "good_pred": 0.12356687898089172
+     },
+     "link_gb_s": 12.286118010155725
+    }
+   ]
+  },
+  "perfect": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "perfect",
+    "caps": 55,
+    "pred": {
+     "kind": "perfect",
+     "horizons": [
+      1
+     ]
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.288233699015109,
+       "decode_s": 42.31981019498198,
+       "stall_prefill": 6.902958031016169,
+       "stall_decode": 39.26904297573492,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.266210769012105,
+       "decode_s": 42.27817378900363,
+       "stall_prefill": 7.038117137155496,
+       "stall_decode": 40.773723319754936,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.334376823011553,
+       "decode_s": 42.248975108988816,
+       "stall_prefill": 7.114389085967559,
+       "stall_decode": 40.33298128438764,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.353245013015112,
+       "decode_s": 42.27746023400687,
+       "stall_prefill": 6.837797084124759,
+       "stall_decode": 40.12104653834831,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 8603,
+      "demand": 32,
+      "transfers": 8635,
+      "chunks": 25905,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 8605,
+      "pred_ready": 0,
+      "pred_correct": 8603,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.9962941517081645,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.27089288118566
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.276069098006701,
+       "decode_s": 42.21823298200616,
+       "stall_prefill": 7.133472229208564,
+       "stall_decode": 41.39087245162227,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.247798850003164,
+       "decode_s": 42.21839878501487,
+       "stall_prefill": 7.10595972801093,
+       "stall_decode": 41.39078918425366,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.333760640001856,
+       "decode_s": 42.21878884799662,
+       "stall_prefill": 7.190089293726487,
+       "stall_decode": 41.391584450087976,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.333625163009856,
+       "decode_s": 42.21909452599357,
+       "stall_prefill": 7.178209470148431,
+       "stall_decode": 41.38741298299283,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 8603,
+      "demand": 32,
+      "transfers": 8635,
+      "chunks": 25905,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 8605,
+      "pred_ready": 0,
+      "pred_correct": 8603,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.9962941517081645,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286492206200863
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.2766033049847465,
+       "decode_s": 42.21984365102253,
+       "stall_prefill": 7.1341933420917485,
+       "stall_decode": 41.391994632198475,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.247646789997816,
+       "decode_s": 42.219665960001294,
+       "stall_prefill": 7.10563859398826,
+       "stall_decode": 41.39152330241632,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.333566557004815,
+       "decode_s": 42.2187291670125,
+       "stall_prefill": 7.189995308232028,
+       "stall_decode": 41.390831202152185,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.334287758014398,
+       "decode_s": 42.2202939990093,
+       "stall_prefill": 7.178691454028012,
+       "stall_decode": 41.3867811744276,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 0,
+      "prefetched": 0,
+      "late": 8603,
+      "demand": 32,
+      "transfers": 8635,
+      "chunks": 25905,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 8605,
+      "pred_ready": 0,
+      "pred_correct": 8603,
+      "pred_good": 0,
+      "need": 8635,
+      "hit_rate": 0.0,
+      "fetch_rate": 0.0,
+      "pred_accuracy": 0.9962941517081645,
+      "good_pred": 0.0
+     },
+     "link_gb_s": 12.286209939894137
+    }
+   ]
+  },
+  "perfect-far": {
+   "config": {
+    "policy": "lru",
+    "nchunks": 3,
+    "reorder": true,
+    "clear_stale": true,
+    "name": "perfect-far",
+    "caps": 55,
+    "pred": {
+     "kind": "perfect",
+     "horizons": [
+      1,
+      8
+     ]
+    }
+   },
+   "n_fixed": 0,
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.116052913974272,
+       "decode_s": 29.22655772502185,
+       "stall_prefill": 6.94261566127534,
+       "stall_decode": 28.355376020801486,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.067878377012676,
+       "decode_s": 30.029789327993058,
+       "stall_prefill": 6.874426071968628,
+       "stall_decode": 29.170676237292355,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.150911163975252,
+       "decode_s": 31.23463303700555,
+       "stall_prefill": 6.962298141646897,
+       "stall_decode": 30.365510334755527,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.120760770980269,
+       "decode_s": 31.178305531007936,
+       "stall_prefill": 6.92468737901072,
+       "stall_decode": 29.948679417051608,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 2053,
+      "prefetched": 2,
+      "late": 6548,
+      "demand": 32,
+      "transfers": 6582,
+      "chunks": 19746,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 8619,
+      "pred_ready": 2055,
+      "pred_correct": 8603,
+      "pred_good": 2055,
+      "need": 8635,
+      "hit_rate": 0.23798494499131442,
+      "fetch_rate": 0.2384267316394013,
+      "pred_accuracy": 0.9962941517081645,
+      "good_pred": 0.23798494499131442
+     },
+     "link_gb_s": 12.274276774715274
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.10422105199541,
+       "decode_s": 29.19960380901466,
+       "stall_prefill": 6.961589030921459,
+       "stall_decode": 28.381691179791233,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.0468183899938595,
+       "decode_s": 30.004113553004572,
+       "stall_prefill": 6.904962075583171,
+       "stall_decode": 29.18506899671047,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.133031088014832,
+       "decode_s": 31.20807484400575,
+       "stall_prefill": 6.989395450014854,
+       "stall_decode": 30.387510647444287,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.104547928989632,
+       "decode_s": 31.15007118601352,
+       "stall_prefill": 6.949232881277567,
+       "stall_decode": 30.32626789502683,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 2053,
+      "prefetched": 2,
+      "late": 6548,
+      "demand": 32,
+      "transfers": 6582,
+      "chunks": 19746,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 8619,
+      "pred_ready": 2055,
+      "pred_correct": 8603,
+      "pred_good": 2055,
+      "need": 8635,
+      "hit_rate": 0.23798494499131442,
+      "fetch_rate": 0.2384267316394013,
+      "pred_accuracy": 0.9962941517081645,
+      "good_pred": 0.23798494499131442
+     },
+     "link_gb_s": 12.285606515896927
+    },
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.104111207998358,
+       "decode_s": 29.20114098698832,
+       "stall_prefill": 6.96160488013993,
+       "stall_decode": 28.381414179020794,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 7,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.046943348017521,
+       "decode_s": 30.00299820199143,
+       "stall_prefill": 6.905006822955329,
+       "stall_decode": 29.183910778781865,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 14,
+       "dataset": "alpaca",
+       "length": 16,
+       "n_prompt": 25,
+       "n_decode": 23,
+       "ttft": 7.13284014799865,
+       "decode_s": 31.206644093996147,
+       "stall_prefill": 6.989451690169517,
+       "stall_decode": 30.38593304209644,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 21,
+       "dataset": "alpaca",
+       "length": 128,
+       "n_prompt": 137,
+       "n_decode": 23,
+       "ttft": 7.104517327010399,
+       "decode_s": 31.1495955689752,
+       "stall_prefill": 6.9490097931120545,
+       "stall_decode": 30.325395245978143,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ],
+     "engine": {
+      "cached": 2053,
+      "prefetched": 2,
+      "late": 6548,
+      "demand": 32,
+      "transfers": 6582,
+      "chunks": 19746,
+      "wasted": 0,
+      "dropped": 0,
+      "skipped": 0,
+      "pred": 8619,
+      "pred_ready": 2055,
+      "pred_correct": 8603,
+      "pred_good": 2055,
+      "need": 8635,
+      "hit_rate": 0.23798494499131442,
+      "fetch_rate": 0.2384267316394013,
+      "pred_accuracy": 0.9962941517081645,
+      "good_pred": 0.23798494499131442
+     },
+     "link_gb_s": 12.285677279131798
+    }
+   ]
+  }
+ }
+}

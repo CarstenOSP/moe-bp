@@ -1,0 +1,19 @@
+{
+ "model": "deepseek-ai/DeepSeek-V2-Lite-Chat",
+ "set": "hobbit",
+ "prompts": 20,
+ "decode_tokens": 2540,
+ "horizons": [
+  1,
+  8
+ ],
+ "predictions_compared": 132080,
+ "identical": 132080,
+ "share_identical": 1.0,
+ "token_mismatch_vs_trace": 0,
+ "first_differences": [],
+ "calls": 66560,
+ "gate_us_per_layer": 137.76654536172828,
+ "tables_us_per_layer": 40.191800126894336,
+ "seconds": 131.35466194152832
+}
