@@ -86,6 +86,31 @@ setsid nohup collect/queue.sh > /dev/null 2>&1 &              # log: $MOE_BP_RES
 - `runtime/run.py` warns when host-to-GPU copies run below 80% of the rate measured in the setup step; such
   timings are not comparable (check the PCIe link with `python runtime/linkcheck.py`).
 
+### Replay only on another machine
+The replay (`analysis/sim.py`) takes everything it knows about the hardware from one file per model, the
+compute profile: compute time per layer, the copy rate, and both again while the other is busy. A machine
+therefore needs the profile, not the timed suites (minutes per model, about 70 for Mixtral, instead of hours):
+```bash
+export MOE_BP_RESULTS=results/mybox
+python eval/make_jobs.py setup                  >> traces/jobs.txt
+for m in olmoe dsv2-lite ds-moe-16b qwen1.5-moe dsv2-lite-chat mixtral; do
+  python eval/make_jobs.py $m calibrate replay  >> traces/jobs.txt
+done
+setsid nohup collect/queue.sh > /dev/null 2>&1 &
+```
+- `calibrate` writes the profile and then checks the one thing the profile does not measure, how the replay
+  combines compute and copies into stalls: a short real run (3 prompts, 4 configurations including no cache,
+  25% cache so that experts are loaded on any GPU) is compared with its replay. The verdict is the last line
+  of `$MOE_BP_RESULTS/validate_<model>.log`: deviation of the time per token (the write-up's machine: 1-3%),
+  ordering, repeat spread. The machine has to be idle for it, as for any timed job.
+- Traces and prediction dumps (`traces/*.npz`, `traces/predictions/`, about 25 GB for all six models;
+  `traces/hidden/` is not needed) can be copied from a machine that collected them. A different GPU or library
+  version can round differently, so a run there may generate tokens that are not in the copied trace;
+  `validate_replay.py` prints how many. If that matters, recollect: `python eval/make_jobs.py <model> collect dumps`.
+- `replay_matrix.py` also sweeps the link rate (4 to 32 GB/s) and the compute time (0.5x, 2x) around the
+  profiled values (sections `link` and `compute` of its JSON): what a faster link or GPU would change, with no
+  hardware at all.
+
 ## Trace study
 
 ### Layout

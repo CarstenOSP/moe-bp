@@ -6,12 +6,21 @@ by line, one job at a time (timed runs need the GPU and the CPU to themselves).
   python eval/make_jobs.py ds-moe-16b >> traces/jobs.txt      # everything for one model (names: eval/protocol.py)
   python eval/make_jobs.py olmoe run replay                   # only some stages
   python eval/make_jobs.py olmoe moe-infinity ssd             # the optional stages (not in the default list)
+  python eval/make_jobs.py olmoe calibrate replay             # replay for this machine without the timed suites (below)
   python eval/make_jobs.py report >> traces/jobs.txt          # tables and figures from everything in <results>
 
 Logs and results go to <results> = $MOE_BP_RESULTS (default results/run). MoE-Infinity runs in its own
 environment: set MOE_INFINITY_PYTHON to that environment's interpreter.
 The runs use all free memory of the GPU (the "b24" in file names is the 24 GB card the protocol assumes). On a
 larger GPU, MOE_BP_BUDGET_GB=24 keeps that budget: non-expert weights + 1.5 GB reserve + expert slots <= 24 GB.
+
+Replay only (stage `calibrate`, then `replay`): the replay takes everything it knows about the hardware from
+the model's compute profile (compute per layer, link rate, both also while the other is busy), so a machine needs
+only that profile, not the timed suites. `calibrate` measures the profile and then checks the one thing the
+profile does not measure, how the replay combines the two into stalls: a short real run (3 prompts, 4
+configurations, 25% cache so that experts are loaded on any GPU) is compared with its replay by
+eval/validate_replay.py. Traces and prediction dumps (traces/*.npz, traces/predictions/) may be copied from
+another machine for this; validate_replay.py reports how many generated tokens differ from the copied trace.
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,8 +49,9 @@ def jobs(m, stages):
                 out.append(f"python predictors/fast.py --model {m} --score {s} --dump > {LOG}/fast_{m}__{s}_cold.log 2>&1")
         if core: out.append(f"python baselines/build.py --model {m} --device cuda:0 --sets {' '.join(tests)} > {LOG}/baselines_{m}.log 2>&1")
         else: out.append(f"python predictors/fast.py --model {m} --score {' '.join(sorted(tests))} --name dev --dump > {LOG}/fast_{m}__dev.log 2>&1")
+    PROFILE = f"python runtime/profile_compute.py --model {m} > {LOG}/profile_{m}.log 2>&1"
     if "profile" in stages:
-        out.append(f"python runtime/profile_compute.py --model {m} > {LOG}/profile_{m}.log 2>&1")
+        out.append(PROFILE)
         out.append(f"python runtime/selfcheck.py --model {m} > {LOG}/selfcheck_{m}.log 2>&1")
         chk = ("hobbit", 6 if m == "mixtral" else 20) if core else ("dev-gsm8k", 60)
         out.append(f"python eval/inline_check.py --model {m} --set {chk[0]} --limit {chk[1]} > {LOG}/inline_check_{m}.log 2>&1")
@@ -67,6 +77,10 @@ def jobs(m, stages):
             out.append(run(main_set, "e4", f"{sel(main_set, 4 if slow else 6)} {cap} --repeats 2 --rate {r} --only {MEM}", f"r{int(r * 1000):03d}"))
         out.append(run(main_set, "e6", f"{sel(main_set, 4 if slow else 6)} {cap} --repeats {2 if slow else 3}"))
         if not slow: out.append(run(main_set, "e8", f"{sel(main_set, 6)} {cap} --repeats 3"))
+    if "calibrate" in stages:                                           # replay only: the profile, and a short real run against its replay
+        s = "dev-gsm8k" if not core else ("hobbit" if slow else "promoe")
+        if "profile" not in stages: out.append(PROFILE)
+        if "run" not in stages: out.append(run(s, "e2", f"{sel(s, 3)} {cap} --repeats 2 --rate 0.25 --only on-demand lru-layer lru ours", "spot"))
     if "replay" in stages:
         for s in tests: out.append(f"python eval/replay_matrix.py --model {m} --set {s} > {LOG}/replay_{m}__{s}.log 2>&1")
     if "moe-infinity" in stages:                                        # as shipped; ratios = share of GPU memory it may use
