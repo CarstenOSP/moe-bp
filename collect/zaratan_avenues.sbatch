@@ -18,6 +18,12 @@
 # and the frozen design. For ProMoE the collectors also store hidden states and baselines/build.py trains its MLPs.
 # Repeats: 3 for the avenue runs at the first rate, 2 for later rates and the baselines (REPEATS, REPEATS_REST).
 #
+# Without Slurm, on any machine with the environment active (results go to results/<NAME>/, work files to WORK):
+#   NAME=a6000 WORK=/data/$USER/avenues RATES="0.25 0.125 0.5" BASELINES=1 \
+#     setsid nohup bash collect/zaratan_avenues.sbatch > avenues.out 2>&1 &
+# Every GPU of the machine is used for collection (NGPU to use fewer), GPU 0 for the timed runs. The machine has to
+# be idle. A rerun in the same WORK keeps the traces that are already there.
+#
 # STAGE=push: the job waits for /tmp/$USER-<jobid>/MODELS_READY. From a login node, once the job runs:
 #   rsync -a <your HF cache>/ <node>:/tmp/$USER-<jobid>/hf/ && ssh <node> touch /tmp/$USER-<jobid>/MODELS_READY
 #
@@ -33,17 +39,22 @@
 #SBATCH --time=05:00:00
 #SBATCH --output=avenues-%j.out
 
-source /etc/profile
-source ~/moe/miniforge/bin/activate moe-bp
-module load gcc 2>/dev/null || true          # predictors/fastpred.c is compiled on this node (-march=native)
-
-H=${SLURM_SUBMIT_DIR:-$HOME/moe/moe-bp}
-[ -f "$H/runtime/run.py" ] || { echo "submit from the repository root (got $H)"; exit 1; }
-T=/tmp/$USER-$SLURM_JOB_ID; mkdir -p $T && chmod 700 $T
+if [ -n "$SLURM_JOB_ID" ]; then               # Zaratan
+  source /etc/profile
+  source ~/moe/miniforge/bin/activate moe-bp
+  module load gcc 2>/dev/null || true        # predictors/fastpred.c is compiled on this node (-march=native)
+  NAME=${NAME:-h100}; T=/tmp/$USER-$SLURM_JOB_ID; H=${SLURM_SUBMIT_DIR:-$HOME/moe/moe-bp}
+else                                          # any other machine: the environment is the one already active
+  NAME=${NAME:-local}; T=${WORK:-/tmp/$USER-avenues}; H=$PWD
+fi
+[ -f "$H/runtime/run.py" ] || { echo "start from the repository root (got $H)"; exit 1; }
+mkdir -p $T && chmod 700 $T
 rsync -a --exclude .git --exclude results --exclude traces --exclude '*.so' $H/ $T/moe-bp/ && cd $T/moe-bp || exit 1
-export HF_HOME=$T/hf MOE_BP_RESULTS=results/h100 PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
-R=$T/moe-bp/results/h100; mkdir -p $R traces
-save() { mkdir -p $H/results/h100 && rsync -a $R/ $H/results/h100/; }      # logs and JSON only; traces stay on /tmp
+[ -z "$SLURM_JOB_ID" ] || export HF_HOME=$T/hf        # node-local; elsewhere the machine's own Hugging Face cache
+export MOE_BP_RESULTS=results/$NAME PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+R=$T/moe-bp/results/$NAME; mkdir -p $R traces
+NGPU=${NGPU:-$(nvidia-smi -L | wc -l)}
+save() { mkdir -p $H/results/$NAME && rsync -a $R/ $H/results/$NAME/; }      # logs and JSON only; traces stay in the work dir
 trap save EXIT TERM
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 
@@ -53,7 +64,7 @@ MODELS=${MODELS:-"olmoe-instruct qwen1.5-moe dsv2-lite-chat qwen3-30b"}
 RATES=${RATES:-0.25}
 REPEATS=${REPEATS:-3}              # avenue runs at the first rate
 REPEATS_REST=${REPEATS_REST:-2}    # later rates of a sweep, and the baselines
-say "node $(hostname)  work dir $T  models: $MODELS  cache rates: $RATES"; nvidia-smi -L
+say "node $(hostname)  work dir $T  results $H/results/$NAME  GPUs $NGPU  models: $MODELS  cache rates: $RATES"; nvidia-smi -L
 
 # ---- models and prompt sources onto /tmp
 if [ "${STAGE:-download}" = push ]; then
@@ -64,16 +75,20 @@ fi
 python -c "import sys; sys.path.insert(0,'eval'); import protocol; [protocol.texts(d) for d in ('sharegpt','chatgpt','alpaca','gsm8k','humaneval')]" \
   > $R/prompts.log 2>&1 || say "FAILED prompt sources (see prompts.log)"
 
-# ---- phase A, not timed: one model per GPU in parallel
-prep() { local g=$1 m=$2
+# ---- phase A, not timed: one model at a time on each GPU, the GPUs in parallel
+prep() { local g=$1 m=$2 short=${ID[$2]##*/}
   if [ "${STAGE:-download}" != push ]; then
     python -c "from huggingface_hub import snapshot_download; snapshot_download('${ID[$m]}')" > $R/download_$m.log 2>&1 || say "FAILED download $m"
   fi
   for s in train promoe; do
+    if [ -s traces/${short}__$s.npz ] && { [ -z "$BASELINES" ] || [ -s traces/hidden/${short}__$s.f16 ]; }; then say "kept trace $m $s"; continue; fi
     CUDA_VISIBLE_DEVICES=$g OMP_NUM_THREADS=24 python collect/collect_traces.py --model $m --set $s ${BASELINES:+--save-hidden} > $R/collect_${m}__$s.log 2>&1 \
       && say "collected $m $s" || say "FAILED collect $m $s"
   done; }
-g=0; for m in $MODELS; do prep $g $m & g=$(( (g + 1) % 4 )); done; wait
+rm -rf $T/claim; mkdir -p $T/claim
+worker() { local m; for m in $(echo $MODELS | tr ' ' '\n' | tac); do     # largest first; mkdir is the claim
+  mkdir $T/claim/$m 2>/dev/null && prep $1 $m; done; }
+for g in $(seq 0 $((NGPU - 1))); do worker $g & done; wait
 for m in $MODELS; do                         # one at a time: the first call compiles the C library
   python predictors/fast.py --model $m --warm train --score promoe --dump > $R/predictions_$m.log 2>&1 \
     && say "predictions $m" || say "FAILED predictions $m (its table rows will be skipped)"
@@ -84,7 +99,7 @@ done; save
 # ---- phase B, timed: strictly one at a time, nothing else running on the node
 first=1
 for r in $RATES; do
-  tag=h100_r$(awk "BEGIN{printf \"%03d\", $r * 1000}")          # 0.25 -> h100_r250
+  tag=${NAME}_r$(awk "BEGIN{printf \"%03d\", $r * 1000}")          # 0.25 -> <NAME>_r250
   [ -n "$first" ] && n=$REPEATS || n=$REPEATS_REST; first=
   for m in $MODELS; do
     log=$R/run_${m}__promoe__av_$tag.log
