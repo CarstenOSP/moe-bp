@@ -1,0 +1,21 @@
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Loading weights:   0%|          | 0/351 [00:00<?, ?it/s]Loading weights:   4%|▍         | 15/351 [00:00<00:04, 82.38it/s]Loading weights:   8%|▊         | 28/351 [00:00<00:03, 88.48it/s]Loading weights:  12%|█▏        | 41/351 [00:00<00:03, 99.37it/s]Loading weights:  19%|█▉        | 66/351 [00:00<00:02, 136.27it/s]Loading weights:  23%|██▎       | 80/351 [00:00<00:02, 114.76it/s]Loading weights:  30%|██▉       | 105/351 [00:00<00:01, 140.26it/s]Loading weights:  34%|███▍      | 120/351 [00:01<00:01, 123.86it/s]Loading weights:  41%|████      | 144/351 [00:01<00:01, 145.56it/s]Loading weights:  46%|████▌     | 160/351 [00:01<00:01, 131.27it/s]Loading weights:  52%|█████▏    | 183/351 [00:01<00:01, 148.95it/s]Loading weights:  57%|█████▋    | 199/351 [00:01<00:01, 133.89it/s]Loading weights:  63%|██████▎   | 222/351 [00:01<00:00, 151.48it/s]Loading weights:  68%|██████▊   | 238/351 [00:01<00:00, 136.80it/s]Loading weights:  74%|███████▍  | 261/351 [00:01<00:00, 150.91it/s]Loading weights:  79%|███████▉  | 277/351 [00:02<00:00, 135.88it/s]Loading weights:  85%|████████▌ | 300/351 [00:02<00:00, 151.29it/s]Loading weights:  90%|█████████ | 316/351 [00:02<00:00, 133.31it/s]Loading weights:  97%|█████████▋| 339/351 [00:02<00:00, 149.72it/s]Loading weights: 100%|██████████| 351/351 [00:02<00:00, 137.45it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+model=deepseek-ai/DeepSeek-V2-Lite-Chat set=promoe suite=av prompts=10 repeats=2 slots=208/1664 (12.5%) non-expert=2.71 GB expert=17.3 MB
+  rep 0 cache only (LRU)          9.47 tok/s  TPOT  105.59 ms  TTFT   959.1 ms  loading 71.0%  hit 0.236  identical=True trace-mismatch=0
+  rep 0 ours: fetch k at d=1     11.46 tok/s  TPOT   87.29 ms  TTFT   920.4 ms  loading 62.6%  hit 0.372  identical=True trace-mismatch=0
+  rep 0 ours: fetch k at d=1 and 8 (frozen design)   10.74 tok/s  TPOT   93.11 ms  TTFT   914.9 ms  loading 64.1%  hit 0.341  identical=True trace-mismatch=0
+  rep 0 ours: k at d=1; d=8 protects only (k)   11.70 tok/s  TPOT   85.46 ms  TTFT   913.5 ms  loading 61.2%  hit 0.389  identical=True trace-mismatch=0
+  rep 0 ours: k at d=1; d=8 and 16 protect only (k)   11.83 tok/s  TPOT   84.54 ms  TTFT   900.2 ms  loading 60.4%  hit 0.398  identical=True trace-mismatch=0
+  rep 0 ours: tapered k/3/2/1, rest of k protected   11.51 tok/s  TPOT   86.89 ms  TTFT   913.3 ms  loading 61.4%  hit 0.394  identical=True trace-mismatch=0
+  rep 0 perfect: k at d=1        11.77 tok/s  TPOT   84.98 ms  TTFT   921.6 ms  loading 61.7%  hit 0.390  identical=True trace-mismatch=0
+  rep 0 perfect: k at d=1 and 8   11.89 tok/s  TPOT   84.13 ms  TTFT   920.0 ms  loading 60.7%  hit 0.399  identical=True trace-mismatch=0
+  rep 1 cache only (LRU)          9.36 tok/s  TPOT  106.88 ms  TTFT   966.0 ms  loading 69.5%  hit 0.236  identical=True trace-mismatch=0
+  rep 1 ours: fetch k at d=1     11.46 tok/s  TPOT   87.28 ms  TTFT   920.8 ms  loading 62.2%  hit 0.375  identical=True trace-mismatch=0
+  rep 1 ours: fetch k at d=1 and 8 (frozen design)   10.75 tok/s  TPOT   93.06 ms  TTFT   914.6 ms  loading 64.1%  hit 0.341  identical=True trace-mismatch=0
+  rep 1 ours: k at d=1; d=8 protects only (k)   11.71 tok/s  TPOT   85.42 ms  TTFT   913.0 ms  loading 61.1%  hit 0.390  identical=True trace-mismatch=0
+  rep 1 ours: k at d=1; d=8 and 16 protect only (k)   11.83 tok/s  TPOT   84.50 ms  TTFT   899.4 ms  loading 60.7%  hit 0.398  identical=True trace-mismatch=0
+  rep 1 ours: tapered k/3/2/1, rest of k protected   11.51 tok/s  TPOT   86.89 ms  TTFT   912.7 ms  loading 61.3%  hit 0.394  identical=True trace-mismatch=0
+  rep 1 perfect: k at d=1        11.77 tok/s  TPOT   84.98 ms  TTFT   922.2 ms  loading 61.3%  hit 0.391  identical=True trace-mismatch=0
+  rep 1 perfect: k at d=1 and 8   11.89 tok/s  TPOT   84.09 ms  TTFT   920.1 ms  loading 60.7%  hit 0.399  identical=True trace-mismatch=0
+saved /export/cportner/avenues/moe-bp/results/a6000/run_DeepSeek-V2-Lite-Chat__promoe__av_a6000_r125.json

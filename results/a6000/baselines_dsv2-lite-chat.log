@@ -1,0 +1,26 @@
+model=deepseek-ai/DeepSeek-V2-Lite-Chat train tokens=46025 sequences=244 layers=26 experts=64 k=6 hidden=2048
+/export/cportner/avenues/moe-bp/baselines/build.py:85: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(epoch=ep + 1, loss=float(loss), train_acc=acc(tr_idx[:4096]), eval_acc=acc(ev_idx), seconds=time.time() - t0))
+    mlp d=1 epoch 1/10 loss 0.1346 train 0.714 eval(10% split) 0.690 2s
+    mlp d=1 epoch 2/10 loss 0.0897 train 0.859 eval(10% split) 0.774 5s
+    mlp d=1 epoch 3/10 loss 0.0718 train 0.909 eval(10% split) 0.785 7s
+    mlp d=1 epoch 4/10 loss 0.0584 train 0.949 eval(10% split) 0.794 9s
+    mlp d=1 epoch 5/10 loss 0.0450 train 0.977 eval(10% split) 0.800 11s
+    mlp d=1 epoch 6/10 loss 0.0271 train 0.992 eval(10% split) 0.806 13s
+    mlp d=1 epoch 7/10 loss 0.0180 train 0.997 eval(10% split) 0.810 15s
+    mlp d=1 epoch 8/10 loss 0.0110 train 0.999 eval(10% split) 0.813 18s
+    mlp d=1 epoch 9/10 loss 0.0093 train 0.999 eval(10% split) 0.814 20s
+    mlp d=1 epoch 10/10 loss 0.0078 train 0.999 eval(10% split) 0.814 22s
+    mlp d=2 epoch 1/10 loss 0.1406 train 0.701 eval(10% split) 0.678 2s
+    mlp d=2 epoch 2/10 loss 0.0976 train 0.843 eval(10% split) 0.754 4s
+    mlp d=2 epoch 3/10 loss 0.0801 train 0.894 eval(10% split) 0.763 6s
+    mlp d=2 epoch 4/10 loss 0.0670 train 0.939 eval(10% split) 0.770 8s
+    mlp d=2 epoch 5/10 loss 0.0517 train 0.972 eval(10% split) 0.775 10s
+    mlp d=2 epoch 6/10 loss 0.0320 train 0.990 eval(10% split) 0.780 13s
+    mlp d=2 epoch 7/10 loss 0.0210 train 0.996 eval(10% split) 0.783 15s
+    mlp d=2 epoch 8/10 loss 0.0132 train 0.998 eval(10% split) 0.785 17s
+    mlp d=2 epoch 9/10 loss 0.0110 train 0.999 eval(10% split) 0.786 19s
+    mlp d=2 epoch 10/10 loss 0.0095 train 0.999 eval(10% split) 0.786 21s
+  promoe        acc@k on layers T>=d  mlp 0.793/0.761/0.000/0.000  eap 0.483/0.471/0.447/0.410  eap_online 0.501/0.495/0.480/0.453  moe_infinity 0.197/0.199/0.203/0.205   (d=1/2/4/8)
+saved /export/cportner/avenues/moe-bp/results/a6000/baselines_DeepSeek-V2-Lite-Chat.json

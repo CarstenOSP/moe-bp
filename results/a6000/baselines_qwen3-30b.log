@@ -1,0 +1,26 @@
+model=Qwen/Qwen3-30B-A3B-Instruct-2507 train tokens=45929 sequences=244 layers=48 experts=128 k=8 hidden=2048
+/export/cportner/avenues/moe-bp/baselines/build.py:85: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(epoch=ep + 1, loss=float(loss), train_acc=acc(tr_idx[:4096]), eval_acc=acc(ev_idx), seconds=time.time() - t0))
+    mlp d=1 epoch 1/10 loss 0.0934 train 0.739 eval(10% split) 0.698 4s
+    mlp d=1 epoch 2/10 loss 0.0490 train 0.892 eval(10% split) 0.800 8s
+    mlp d=1 epoch 3/10 loss 0.0406 train 0.931 eval(10% split) 0.815 12s
+    mlp d=1 epoch 4/10 loss 0.0324 train 0.959 eval(10% split) 0.822 17s
+    mlp d=1 epoch 5/10 loss 0.0245 train 0.979 eval(10% split) 0.827 21s
+    mlp d=1 epoch 6/10 loss 0.0173 train 0.991 eval(10% split) 0.832 25s
+    mlp d=1 epoch 7/10 loss 0.0115 train 0.996 eval(10% split) 0.836 29s
+    mlp d=1 epoch 8/10 loss 0.0084 train 0.997 eval(10% split) 0.838 33s
+    mlp d=1 epoch 9/10 loss 0.0064 train 0.998 eval(10% split) 0.839 37s
+    mlp d=1 epoch 10/10 loss 0.0059 train 0.998 eval(10% split) 0.839 41s
+    mlp d=2 epoch 1/10 loss 0.0950 train 0.731 eval(10% split) 0.690 4s
+    mlp d=2 epoch 2/10 loss 0.0515 train 0.884 eval(10% split) 0.790 8s
+    mlp d=2 epoch 3/10 loss 0.0431 train 0.924 eval(10% split) 0.803 12s
+    mlp d=2 epoch 4/10 loss 0.0349 train 0.954 eval(10% split) 0.810 16s
+    mlp d=2 epoch 5/10 loss 0.0266 train 0.975 eval(10% split) 0.815 20s
+    mlp d=2 epoch 6/10 loss 0.0190 train 0.989 eval(10% split) 0.819 24s
+    mlp d=2 epoch 7/10 loss 0.0128 train 0.995 eval(10% split) 0.822 28s
+    mlp d=2 epoch 8/10 loss 0.0094 train 0.997 eval(10% split) 0.824 32s
+    mlp d=2 epoch 9/10 loss 0.0072 train 0.997 eval(10% split) 0.825 36s
+    mlp d=2 epoch 10/10 loss 0.0066 train 0.997 eval(10% split) 0.825 40s
+  promoe        acc@k on layers T>=d  mlp 0.816/0.800/0.000/0.000  eap 0.518/0.503/0.478/0.464  eap_online 0.618/0.612/0.602/0.586  moe_infinity 0.365/0.368/0.372/0.372   (d=1/2/4/8)
+saved /export/cportner/avenues/moe-bp/results/a6000/baselines_Qwen3-30B-A3B-Instruct-2507.json

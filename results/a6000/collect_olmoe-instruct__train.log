@@ -1,0 +1,30 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:04, 35.22it/s]Loading weights:   9%|▉         | 16/179 [00:00<00:02, 72.21it/s]Loading weights:  21%|██        | 37/179 [00:00<00:01, 126.41it/s]Loading weights:  28%|██▊       | 51/179 [00:00<00:01, 113.92it/s]Loading weights:  39%|███▉      | 70/179 [00:00<00:00, 133.62it/s]Loading weights:  47%|████▋     | 84/179 [00:00<00:00, 117.80it/s]Loading weights:  58%|█████▊    | 103/179 [00:00<00:00, 134.94it/s]Loading weights:  66%|██████▌   | 118/179 [00:01<00:00, 124.06it/s]Loading weights:  76%|███████▌  | 136/179 [00:01<00:00, 138.26it/s]Loading weights:  84%|████████▍ | 151/179 [00:01<00:00, 126.95it/s]Loading weights:  94%|█████████▍| 169/179 [00:01<00:00, 140.46it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 127.55it/s]
+model=allenai/OLMoE-1B-7B-0924-Instruct experts=64 topk=8 moe_layers=16 expert=12.6 MB slots=1024 (100% of experts) non-expert=0.95 GB set=train prompts=244
+  seq 1/244 tokens=164 elapsed=4s (46.2 tok/s) hit=0.94
+  seq 11/244 tokens=2245 elapsed=29s (77.8 tok/s) hit=0.99
+  seq 21/244 tokens=4169 elapsed=54s (77.9 tok/s) hit=1.00
+  seq 31/244 tokens=6457 elapsed=79s (81.9 tok/s) hit=1.00
+  seq 41/244 tokens=8737 elapsed=104s (84.0 tok/s) hit=1.00
+  seq 51/244 tokens=10790 elapsed=129s (83.5 tok/s) hit=1.00
+  seq 61/244 tokens=12426 elapsed=154s (80.4 tok/s) hit=1.00
+  seq 71/244 tokens=14110 elapsed=180s (78.6 tok/s) hit=1.00
+  seq 81/244 tokens=15776 elapsed=205s (77.0 tok/s) hit=1.00
+  seq 91/244 tokens=17443 elapsed=230s (75.9 tok/s) hit=1.00
+  seq 101/244 tokens=18961 elapsed=253s (75.0 tok/s) hit=1.00
+  seq 111/244 tokens=20292 elapsed=274s (73.9 tok/s) hit=1.00
+  seq 121/244 tokens=21563 elapsed=295s (73.0 tok/s) hit=1.00
+  seq 131/244 tokens=22851 elapsed=316s (72.3 tok/s) hit=1.00
+  seq 141/244 tokens=23956 elapsed=332s (72.1 tok/s) hit=1.00
+  seq 151/244 tokens=25333 elapsed=353s (71.7 tok/s) hit=1.00
+  seq 161/244 tokens=27357 elapsed=378s (72.4 tok/s) hit=1.00
+  seq 171/244 tokens=29217 elapsed=399s (73.2 tok/s) hit=1.00
+  seq 181/244 tokens=31156 elapsed=421s (74.0 tok/s) hit=1.00
+  seq 191/244 tokens=32898 elapsed=442s (74.4 tok/s) hit=1.00
+  seq 201/244 tokens=34870 elapsed=464s (75.1 tok/s) hit=1.00
+  seq 211/244 tokens=38225 elapsed=490s (78.1 tok/s) hit=1.00
+  seq 221/244 tokens=40894 elapsed=515s (79.4 tok/s) hit=1.00
+  seq 231/244 tokens=43939 elapsed=540s (81.3 tok/s) hit=1.00
+  seq 241/244 tokens=47030 elapsed=566s (83.1 tok/s) hit=1.00
+  seq 244/244 tokens=47751 elapsed=573s (83.3 tok/s) hit=1.00
+saved /export/cportner/avenues/moe-bp/collect/../traces/OLMoE-1B-7B-0924-Instruct__train.npz tokens=47751 (decode 28728) in 622s; self-check: float16-logit top-k differs from the router's choice on 0/764016 lookups (0.00e+00)

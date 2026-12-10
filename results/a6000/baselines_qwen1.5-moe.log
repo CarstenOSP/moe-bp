@@ -1,0 +1,26 @@
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat train tokens=46746 sequences=244 layers=24 experts=60 k=4 hidden=2048
+/export/cportner/avenues/moe-bp/baselines/build.py:85: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(epoch=ep + 1, loss=float(loss), train_acc=acc(tr_idx[:4096]), eval_acc=acc(ev_idx), seconds=time.time() - t0))
+    mlp d=1 epoch 1/10 loss 0.1215 train 0.653 eval(10% split) 0.631 2s
+    mlp d=1 epoch 2/10 loss 0.0822 train 0.835 eval(10% split) 0.733 4s
+    mlp d=1 epoch 3/10 loss 0.0671 train 0.897 eval(10% split) 0.746 7s
+    mlp d=1 epoch 4/10 loss 0.0538 train 0.940 eval(10% split) 0.752 9s
+    mlp d=1 epoch 5/10 loss 0.0351 train 0.969 eval(10% split) 0.758 11s
+    mlp d=1 epoch 6/10 loss 0.0244 train 0.984 eval(10% split) 0.763 13s
+    mlp d=1 epoch 7/10 loss 0.0160 train 0.990 eval(10% split) 0.768 15s
+    mlp d=1 epoch 8/10 loss 0.0098 train 0.993 eval(10% split) 0.771 17s
+    mlp d=1 epoch 9/10 loss 0.0085 train 0.994 eval(10% split) 0.772 19s
+    mlp d=1 epoch 10/10 loss 0.0075 train 0.994 eval(10% split) 0.773 21s
+    mlp d=2 epoch 1/10 loss 0.1246 train 0.642 eval(10% split) 0.620 2s
+    mlp d=2 epoch 2/10 loss 0.0879 train 0.819 eval(10% split) 0.712 4s
+    mlp d=2 epoch 3/10 loss 0.0728 train 0.884 eval(10% split) 0.722 6s
+    mlp d=2 epoch 4/10 loss 0.0590 train 0.932 eval(10% split) 0.728 8s
+    mlp d=2 epoch 5/10 loss 0.0392 train 0.964 eval(10% split) 0.731 10s
+    mlp d=2 epoch 6/10 loss 0.0280 train 0.981 eval(10% split) 0.737 12s
+    mlp d=2 epoch 7/10 loss 0.0188 train 0.988 eval(10% split) 0.740 14s
+    mlp d=2 epoch 8/10 loss 0.0116 train 0.991 eval(10% split) 0.743 16s
+    mlp d=2 epoch 9/10 loss 0.0100 train 0.992 eval(10% split) 0.745 18s
+    mlp d=2 epoch 10/10 loss 0.0088 train 0.992 eval(10% split) 0.745 20s
+  promoe        acc@k on layers T>=d  mlp 0.741/0.709/0.000/0.000  eap 0.433/0.424/0.410/0.379  eap_online 0.426/0.418/0.406/0.376  moe_infinity 0.101/0.102/0.103/0.105   (d=1/2/4/8)
+saved /export/cportner/avenues/moe-bp/results/a6000/baselines_Qwen1.5-MoE-A2.7B-Chat.json

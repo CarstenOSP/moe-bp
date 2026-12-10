@@ -1,0 +1,23 @@
+model=Qwen/Qwen3-30B-A3B-Instruct-2507 warm=['train'] score=['promoe'] tokens=17641 decode=12181 layers=48 experts=128 k=8 replayed 16 runs in 46s (6.45 us per lookup, predict + update)
+state per lookahead: tables 2.63 MB, early tables 0.21 MB, combiner 0.22 MB
+accuracy = |top-k predicted ∩ true| / k on decode tokens, layers T >= d
+  d |   gate tables t+gate | 2k:   gate t+gate | p75:   gate t+gate | top-1 (a/b):        gate      t+gate
+  1 |  0.885  0.653  0.901 |      0.987  0.993 |         -      -   |              0.722/0.997 0.709/0.999
+  2 |  0.844  0.648  0.870 |      0.974  0.987 |         -      -   |              0.646/0.993 0.646/0.997
+  3 |  0.808  0.643  0.846 |      0.956  0.979 |         -      -   |              0.586/0.982 0.604/0.993
+  4 |  0.781  0.639  0.830 |      0.943  0.973 |         -      -   |              0.541/0.975 0.571/0.991
+  6 |  0.740  0.633  0.806 |      0.917  0.962 |         -      -   |              0.479/0.951 0.522/0.984
+  8 |  0.711  0.628  0.786 |      0.895  0.951 |         -      -   |              0.441/0.934 0.490/0.976
+ 12 |  0.670  0.638  0.638 |      0.862  0.824 |         -      -   |              0.388/0.899 0.254/0.895
+ 16 |  0.603  0.617  0.617 |      0.802  0.802 |         -      -   |              0.316/0.843 0.245/0.880
+accuracy = |top-k predicted ∩ true| / k on decode tokens, all layers (T < d predicted from the previous token)
+  d |   gate tables t+gate | 2k:   gate t+gate | p75:   gate t+gate | top-1 (a/b):        gate      t+gate
+  1 |  0.867  0.647  0.890 |      0.967  0.983 |         -      -   |              0.707/0.976 0.697/0.989
+  2 |  0.809  0.637  0.850 |      0.933  0.969 |         -      -   |              0.619/0.952 0.624/0.981
+  3 |  0.757  0.627  0.818 |      0.897  0.953 |         -      -   |              0.549/0.921 0.573/0.969
+  4 |  0.716  0.620  0.795 |      0.864  0.940 |         -      -   |              0.496/0.894 0.535/0.960
+  6 |  0.648  0.607  0.758 |      0.802  0.917 |         -      -   |              0.419/0.832 0.474/0.944
+  8 |  0.592  0.600  0.732 |      0.746  0.899 |         -      -   |              0.368/0.779 0.437/0.932
+ 12 |  0.503  0.599  0.599 |      0.646  0.782 |         -      -   |              0.291/0.675 0.236/0.858
+ 16 |  0.402  0.574  0.574 |      0.535  0.756 |         -      -   |              0.210/0.562 0.225/0.841
+saved /export/cportner/avenues/moe-bp/predictors/../traces/predictions/Qwen3-30B-A3B-Instruct-2507__promoe__warm.npz

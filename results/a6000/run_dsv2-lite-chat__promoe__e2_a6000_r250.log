@@ -1,0 +1,21 @@
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Loading weights:   0%|          | 0/351 [00:00<?, ?it/s]Loading weights:   4%|▍         | 15/351 [00:00<00:03, 87.71it/s]Loading weights:   8%|▊         | 28/351 [00:00<00:03, 92.24it/s]Loading weights:  12%|█▏        | 41/351 [00:00<00:03, 101.12it/s]Loading weights:  19%|█▉        | 66/351 [00:00<00:02, 138.58it/s]Loading weights:  23%|██▎       | 81/351 [00:00<00:02, 119.63it/s]Loading weights:  30%|██▉       | 105/351 [00:00<00:01, 143.16it/s]Loading weights:  34%|███▍      | 120/351 [00:00<00:01, 124.09it/s]Loading weights:  41%|████      | 144/351 [00:01<00:01, 144.62it/s]Loading weights:  46%|████▌     | 160/351 [00:01<00:01, 129.34it/s]Loading weights:  52%|█████▏    | 183/351 [00:01<00:01, 146.16it/s]Loading weights:  57%|█████▋    | 199/351 [00:01<00:01, 129.97it/s]Loading weights:  63%|██████▎   | 222/351 [00:01<00:00, 145.80it/s]Loading weights:  68%|██████▊   | 238/351 [00:01<00:00, 129.03it/s]Loading weights:  74%|███████▍  | 261/351 [00:01<00:00, 144.71it/s]Loading weights:  79%|███████▉  | 277/351 [00:02<00:00, 128.31it/s]Loading weights:  85%|████████▌ | 300/351 [00:02<00:00, 142.34it/s]Loading weights:  90%|████████▉ | 315/351 [00:02<00:00, 125.03it/s]Loading weights:  97%|█████████▋| 339/351 [00:02<00:00, 143.82it/s]Loading weights: 100%|██████████| 351/351 [00:02<00:00, 134.30it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+model=deepseek-ai/DeepSeek-V2-Lite-Chat set=promoe suite=e2 prompts=10 repeats=2 slots=416/1664 (25.0%) non-expert=2.71 GB expert=17.3 MB
+  rep 0 lru                      12.04 tok/s  TPOT   83.03 ms  TTFT   917.8 ms  loading 65.0%  hit 0.398  identical=True trace-mismatch=0
+  rep 0 fate                     14.14 tok/s  TPOT   70.72 ms  TTFT   890.2 ms  loading 54.8%  hit 0.493  identical=True trace-mismatch=0
+  rep 0 hobbit                   13.71 tok/s  TPOT   72.93 ms  TTFT   869.1 ms  loading 55.5%  hit 0.487  identical=True trace-mismatch=0
+  rep 0 promoe                   14.17 tok/s  TPOT   70.56 ms  TTFT   881.7 ms  loading 55.1%  hit 0.497  identical=True trace-mismatch=0
+  rep 0 ours                     13.21 tok/s  TPOT   75.73 ms  TTFT   842.1 ms  loading 57.1%  hit 0.483  identical=True trace-mismatch=0
+  rep 0 fate-paper               11.98 tok/s  TPOT   83.47 ms  TTFT   720.4 ms  loading 64.7%  hit 0.458  identical=True trace-mismatch=0
+  rep 0 hobbit-paper             11.43 tok/s  TPOT   87.52 ms  TTFT   889.6 ms  loading 65.2%  hit 0.469  identical=True trace-mismatch=0
+  rep 0 promoe-paper             14.73 tok/s  TPOT   67.88 ms  TTFT   715.2 ms  loading 53.6%  hit 0.543  identical=True trace-mismatch=0
+  rep 1 lru                      11.97 tok/s  TPOT   83.51 ms  TTFT   922.9 ms  loading 64.4%  hit 0.398  identical=True trace-mismatch=0
+  rep 1 fate                     14.11 tok/s  TPOT   70.86 ms  TTFT   890.5 ms  loading 54.8%  hit 0.494  identical=True trace-mismatch=0
+  rep 1 hobbit                   13.72 tok/s  TPOT   72.88 ms  TTFT   868.0 ms  loading 55.6%  hit 0.487  identical=True trace-mismatch=0
+  rep 1 promoe                   14.17 tok/s  TPOT   70.55 ms  TTFT   881.6 ms  loading 55.1%  hit 0.498  identical=True trace-mismatch=0
+  rep 1 ours                     13.21 tok/s  TPOT   75.71 ms  TTFT   842.9 ms  loading 57.0%  hit 0.483  identical=True trace-mismatch=0
+  rep 1 fate-paper               11.98 tok/s  TPOT   83.48 ms  TTFT   720.2 ms  loading 64.7%  hit 0.458  identical=True trace-mismatch=0
+  rep 1 hobbit-paper             11.41 tok/s  TPOT   87.63 ms  TTFT   890.3 ms  loading 65.0%  hit 0.469  identical=True trace-mismatch=0
+  rep 1 promoe-paper             14.75 tok/s  TPOT   67.81 ms  TTFT   715.1 ms  loading 53.6%  hit 0.543  identical=True trace-mismatch=0
+saved /export/cportner/avenues/moe-bp/results/a6000/run_DeepSeek-V2-Lite-Chat__promoe__e2_a6000_r250.json

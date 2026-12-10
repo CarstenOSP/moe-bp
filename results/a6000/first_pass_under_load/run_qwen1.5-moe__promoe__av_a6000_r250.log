@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|▏         | 5/387 [00:00<00:13, 27.75it/s]Loading weights:   5%|▌         | 21/387 [00:00<00:04, 77.77it/s]Loading weights:  13%|█▎        | 52/387 [00:00<00:02, 154.05it/s]Loading weights:  18%|█▊        | 70/387 [00:00<00:02, 139.28it/s]Loading weights:  26%|██▌       | 100/387 [00:00<00:01, 178.19it/s]Loading weights:  31%|███       | 120/387 [00:00<00:01, 162.62it/s]Loading weights:  38%|███▊      | 148/387 [00:00<00:01, 188.24it/s]Loading weights:  43%|████▎     | 168/387 [00:01<00:01, 172.04it/s]Loading weights:  51%|█████     | 196/387 [00:01<00:00, 195.17it/s]Loading weights:  56%|█████▌    | 217/387 [00:01<00:00, 179.09it/s]Loading weights:  63%|██████▎   | 244/387 [00:01<00:00, 198.91it/s]Loading weights:  68%|██████▊   | 265/387 [00:01<00:00, 182.42it/s]Loading weights:  75%|███████▌  | 292/387 [00:01<00:00, 201.53it/s]Loading weights:  81%|████████  | 313/387 [00:01<00:00, 185.73it/s]Loading weights:  88%|████████▊ | 340/387 [00:01<00:00, 205.28it/s]Loading weights:  94%|█████████▎| 362/387 [00:02<00:00, 190.70it/s]Loading weights: 100%|██████████| 387/387 [00:02<00:00, 180.25it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat set=promoe suite=av prompts=10 repeats=3 slots=360/1440 (25.0%) non-expert=3.72 GB expert=17.3 MB
+  rep 0 cache only (LRU)         13.17 tok/s  TPOT   75.91 ms  TTFT   958.3 ms  loading 53.8%  hit 0.282  identical=True trace-mismatch=0
+  rep 0 ours: fetch k at d=1     11.83 tok/s  TPOT   84.56 ms  TTFT  1065.3 ms  loading  9.1%  hit 0.603  identical=True trace-mismatch=0
+  rep 0 ours: fetch k at d=1 and 8 (frozen design)   11.16 tok/s  TPOT   89.59 ms  TTFT  1023.7 ms  loading 16.6%  hit 0.555  identical=True trace-mismatch=0
+  rep 0 ours: k at d=1; d=8 protects only (k)   16.26 tok/s  TPOT   61.49 ms  TTFT   969.9 ms  loading 32.0%  hit 0.486  identical=True trace-mismatch=0
+  rep 0 ours: k at d=1; d=8 and 16 protect only (k)   17.03 tok/s  TPOT   58.72 ms  TTFT   948.8 ms  loading 35.5%  hit 0.468  identical=True trace-mismatch=0
+  rep 0 ours: tapered k/2/1/1, rest of k protected   16.61 tok/s  TPOT   60.19 ms  TTFT   952.3 ms  loading 38.4%  hit 0.483  identical=True trace-mismatch=0
+  rep 0 perfect: k at d=1        18.79 tok/s  TPOT   53.21 ms  TTFT   960.7 ms  loading 34.7%  hit 0.492  identical=True trace-mismatch=0
+  rep 0 perfect: k at d=1 and 8   19.93 tok/s  TPOT   50.19 ms  TTFT   957.0 ms  loading 30.3%  hit 0.551  identical=True trace-mismatch=0
+  rep 1 cache only (LRU)         13.20 tok/s  TPOT   75.75 ms  TTFT  1009.6 ms  loading 57.2%  hit 0.282  identical=True trace-mismatch=0
+  rep 1 ours: fetch k at d=1     17.01 tok/s  TPOT   58.78 ms  TTFT   961.6 ms  loading 39.7%  hit 0.447  identical=True trace-mismatch=0
+  rep 1 ours: fetch k at d=1 and 8 (frozen design)   15.13 tok/s  TPOT   66.11 ms  TTFT   951.5 ms  loading 44.7%  hit 0.415  identical=True trace-mismatch=0
+  rep 1 ours: k at d=1; d=8 protects only (k)   17.11 tok/s  TPOT   58.44 ms  TTFT   953.5 ms  loading 38.4%  hit 0.455  identical=True trace-mismatch=0
+  rep 1 ours: k at d=1; d=8 and 16 protect only (k)   17.25 tok/s  TPOT   57.96 ms  TTFT   943.4 ms  loading 38.6%  hit 0.461  identical=True trace-mismatch=0
+  rep 1 ours: tapered k/2/1/1, rest of k protected   16.71 tok/s  TPOT   59.85 ms  TTFT   953.2 ms  loading 39.5%  hit 0.478  identical=True trace-mismatch=0
+  rep 1 perfect: k at d=1        18.81 tok/s  TPOT   53.17 ms  TTFT   960.5 ms  loading 35.6%  hit 0.492  identical=True trace-mismatch=0
+  rep 1 perfect: k at d=1 and 8   19.97 tok/s  TPOT   50.07 ms  TTFT   958.2 ms  loading 31.0%  hit 0.548  identical=True trace-mismatch=0
+  rep 2 cache only (LRU)         13.36 tok/s  TPOT   74.87 ms  TTFT  1007.2 ms  loading 57.7%  hit 0.282  identical=True trace-mismatch=0
+  rep 2 ours: fetch k at d=1     17.06 tok/s  TPOT   58.63 ms  TTFT   961.7 ms  loading 40.0%  hit 0.446  identical=True trace-mismatch=0
+  rep 2 ours: fetch k at d=1 and 8 (frozen design)   15.06 tok/s  TPOT   66.41 ms  TTFT   953.1 ms  loading 44.0%  hit 0.419  identical=True trace-mismatch=0
+  rep 2 ours: k at d=1; d=8 protects only (k)   17.05 tok/s  TPOT   58.66 ms  TTFT   954.5 ms  loading 37.5%  hit 0.457  identical=True trace-mismatch=0
+  rep 2 ours: k at d=1; d=8 and 16 protect only (k)   17.07 tok/s  TPOT   58.58 ms  TTFT   945.6 ms  loading 36.4%  hit 0.466  identical=True trace-mismatch=0
+  rep 2 ours: tapered k/2/1/1, rest of k protected   16.65 tok/s  TPOT   60.07 ms  TTFT   953.3 ms  loading 38.8%  hit 0.480  identical=True trace-mismatch=0
+  rep 2 perfect: k at d=1        18.77 tok/s  TPOT   53.26 ms  TTFT   962.3 ms  loading 34.8%  hit 0.493  identical=True trace-mismatch=0
+  rep 2 perfect: k at d=1 and 8   19.96 tok/s  TPOT   50.10 ms  TTFT   957.2 ms  loading 31.2%  hit 0.549  identical=True trace-mismatch=0
+saved /export/cportner/avenues/moe-bp/results/a6000/run_Qwen1.5-MoE-A2.7B-Chat__promoe__av_a6000_r250.json

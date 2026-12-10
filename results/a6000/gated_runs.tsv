@@ -1,0 +1,13 @@
+11:37:08	av	qwen1.5-moe	0.125	2	6	18
+11:57:27	av	qwen3-30b	0.25	3	1	40
+12:15:21	e2	dsv2-lite-chat	0.25	2	0	0
+12:19:52	av	olmoe-instruct	0.5	2	0	0
+12:27:53	av	qwen1.5-moe	0.5	2	0	0
+12:36:55	av	dsv2-lite-chat	0.5	2	0	0
+12:52:27	av	dsv2-lite-chat	0.125	2	0	0
+13:01:14	av	olmoe-instruct	0.125	2	0	0
+13:13:00	av	qwen1.5-moe	0.125	2	0	0
+13:30:48	av	qwen3-30b	0.25	3	0	0
+13:40:23	av2	olmoe-instruct	0.25	2	0	0
+13:45:54	av2	qwen1.5-moe	0.25	2	0	0
+13:52:55	av2	dsv2-lite-chat	0.25	2	0	64

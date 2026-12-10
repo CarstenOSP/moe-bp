@@ -1,0 +1,20 @@
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|▏         | 5/387 [00:00<00:12, 31.53it/s]Loading weights:   5%|▌         | 21/387 [00:00<00:04, 78.07it/s]Loading weights:  10%|▉         | 37/387 [00:00<00:03, 103.10it/s]Loading weights:  18%|█▊        | 68/387 [00:00<00:01, 161.46it/s]Loading weights:  22%|██▏       | 85/387 [00:00<00:02, 140.55it/s]Loading weights:  30%|██▉       | 116/387 [00:00<00:01, 176.79it/s]Loading weights:  35%|███▍      | 135/387 [00:00<00:01, 157.02it/s]Loading weights:  42%|████▏     | 164/387 [00:01<00:01, 181.61it/s]Loading weights:  47%|████▋     | 183/387 [00:01<00:01, 161.40it/s]Loading weights:  55%|█████▍    | 212/387 [00:01<00:00, 185.95it/s]Loading weights:  60%|█████▉    | 232/387 [00:01<00:00, 168.70it/s]Loading weights:  67%|██████▋   | 260/387 [00:01<00:00, 190.12it/s]Loading weights:  72%|███████▏  | 280/387 [00:01<00:00, 168.50it/s]Loading weights:  80%|███████▉  | 308/387 [00:01<00:00, 186.33it/s]Loading weights:  85%|████████▍ | 328/387 [00:02<00:00, 168.57it/s]Loading weights:  92%|█████████▏| 356/387 [00:02<00:00, 190.47it/s]Loading weights:  97%|█████████▋| 376/387 [00:02<00:00, 173.64it/s]Loading weights: 100%|██████████| 387/387 [00:02<00:00, 168.84it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat set=promoe suite=e2 prompts=10 repeats=2 slots=360/1440 (25.0%) non-expert=3.72 GB expert=17.3 MB
+  rep 0 lru                      15.64 tok/s  TPOT   63.94 ms  TTFT   923.4 ms  loading 65.0%  hit 0.282  identical=True trace-mismatch=0
+  rep 0 fate                     18.75 tok/s  TPOT   53.32 ms  TTFT   892.8 ms  loading 53.3%  hit 0.302  identical=True trace-mismatch=0
+  rep 0 hobbit                   18.39 tok/s  TPOT   54.39 ms  TTFT   869.8 ms  loading 54.1%  hit 0.313  identical=True trace-mismatch=0
+  rep 0 promoe                   19.02 tok/s  TPOT   52.57 ms  TTFT   884.2 ms  loading 53.6%  hit 0.308  identical=True trace-mismatch=0
+  rep 0 ours                     17.61 tok/s  TPOT   56.78 ms  TTFT   852.6 ms  loading 55.7%  hit 0.335  identical=True trace-mismatch=0
+  rep 0 fate-paper               14.39 tok/s  TPOT   69.50 ms  TTFT   730.7 ms  loading 67.6%  hit 0.354  identical=True trace-mismatch=0
+  rep 0 hobbit-paper             14.93 tok/s  TPOT   66.96 ms  TTFT   884.1 ms  loading 65.8%  hit 0.393  identical=True trace-mismatch=0
+  rep 0 promoe-paper             19.54 tok/s  TPOT   51.17 ms  TTFT   735.8 ms  loading 52.4%  hit 0.361  identical=True trace-mismatch=0
+  rep 1 lru                      15.68 tok/s  TPOT   63.78 ms  TTFT   921.4 ms  loading 65.2%  hit 0.282  identical=True trace-mismatch=0
+  rep 1 fate                     18.83 tok/s  TPOT   53.10 ms  TTFT   892.6 ms  loading 53.3%  hit 0.298  identical=True trace-mismatch=0
+  rep 1 hobbit                   18.51 tok/s  TPOT   54.04 ms  TTFT   869.8 ms  loading 54.2%  hit 0.306  identical=True trace-mismatch=0
+  rep 1 promoe                   19.02 tok/s  TPOT   52.58 ms  TTFT   884.8 ms  loading 53.6%  hit 0.308  identical=True trace-mismatch=0
+  rep 1 ours                     17.59 tok/s  TPOT   56.84 ms  TTFT   853.1 ms  loading 55.7%  hit 0.336  identical=True trace-mismatch=0
+  rep 1 fate-paper               14.39 tok/s  TPOT   69.47 ms  TTFT   730.6 ms  loading 67.7%  hit 0.354  identical=True trace-mismatch=0
+  rep 1 hobbit-paper             14.93 tok/s  TPOT   66.99 ms  TTFT   884.8 ms  loading 65.8%  hit 0.393  identical=True trace-mismatch=0
+  rep 1 promoe-paper             19.56 tok/s  TPOT   51.11 ms  TTFT   736.3 ms  loading 52.5%  hit 0.359  identical=True trace-mismatch=0
+saved /export/cportner/avenues/moe-bp/results/a6000/run_Qwen1.5-MoE-A2.7B-Chat__promoe__e2_a6000_r250.json

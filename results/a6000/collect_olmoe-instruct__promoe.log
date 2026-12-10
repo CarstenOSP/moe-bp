@@ -1,0 +1,15 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:04, 37.08it/s]Loading weights:   9%|▉         | 16/179 [00:00<00:02, 71.26it/s]Loading weights:  21%|██        | 37/179 [00:00<00:01, 121.07it/s]Loading weights:  28%|██▊       | 50/179 [00:00<00:01, 102.81it/s]Loading weights:  39%|███▉      | 70/179 [00:00<00:00, 125.92it/s]Loading weights:  47%|████▋     | 84/179 [00:00<00:00, 112.03it/s]Loading weights:  58%|█████▊    | 103/179 [00:00<00:00, 128.68it/s]Loading weights:  65%|██████▌   | 117/179 [00:01<00:00, 119.09it/s]Loading weights:  76%|███████▌  | 136/179 [00:01<00:00, 133.12it/s]Loading weights:  84%|████████▍ | 150/179 [00:01<00:00, 117.15it/s]Loading weights:  94%|█████████▍| 169/179 [00:01<00:00, 132.01it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 120.86it/s]
+model=allenai/OLMoE-1B-7B-0924-Instruct experts=64 topk=8 moe_layers=16 expert=12.6 MB slots=1024 (100% of experts) non-expert=0.95 GB set=promoe prompts=100
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  seq 1/100 tokens=154 elapsed=4s (43.6 tok/s) hit=0.94
+  seq 11/100 tokens=2690 elapsed=28s (95.4 tok/s) hit=0.99
+  seq 21/100 tokens=5086 elapsed=53s (95.2 tok/s) hit=1.00
+  seq 31/100 tokens=7323 elapsed=78s (93.3 tok/s) hit=1.00
+  seq 41/100 tokens=9206 elapsed=104s (88.9 tok/s) hit=1.00
+  seq 51/100 tokens=11039 elapsed=129s (85.7 tok/s) hit=1.00
+  seq 61/100 tokens=12501 elapsed=152s (82.2 tok/s) hit=1.00
+  seq 71/100 tokens=14172 elapsed=177s (80.1 tok/s) hit=1.00
+  seq 81/100 tokens=15739 elapsed=202s (78.0 tok/s) hit=1.00
+  seq 91/100 tokens=17276 elapsed=227s (76.2 tok/s) hit=1.00
+  seq 100/100 tokens=18747 elapsed=249s (75.2 tok/s) hit=1.00
+saved /export/cportner/avenues/moe-bp/collect/../traces/OLMoE-1B-7B-0924-Instruct__promoe.npz tokens=18747 (decode 12524) in 268s; self-check: float16-logit top-k differs from the router's choice on 0/299952 lookups (0.00e+00)

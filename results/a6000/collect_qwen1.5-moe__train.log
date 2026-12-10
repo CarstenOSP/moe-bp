@@ -1,0 +1,30 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/387 [00:00<?, ?it/s]Loading weights:   1%|▏         | 5/387 [00:00<00:14, 26.82it/s]Loading weights:   5%|▌         | 21/387 [00:00<00:05, 69.75it/s]Loading weights:  10%|▉         | 37/387 [00:00<00:03, 96.31it/s]Loading weights:  14%|█▎        | 53/387 [00:00<00:02, 115.23it/s]Loading weights:  18%|█▊        | 69/387 [00:00<00:02, 128.42it/s]Loading weights:  22%|██▏       | 85/387 [00:00<00:02, 137.82it/s]Loading weights:  26%|██▌       | 101/387 [00:00<00:02, 142.73it/s]Loading weights:  30%|███       | 117/387 [00:00<00:01, 146.67it/s]Loading weights:  34%|███▍      | 133/387 [00:01<00:01, 149.00it/s]Loading weights:  39%|███▊      | 149/387 [00:01<00:01, 151.37it/s]Loading weights:  43%|████▎     | 165/387 [00:01<00:01, 152.42it/s]Loading weights:  47%|████▋     | 181/387 [00:01<00:01, 153.58it/s]Loading weights:  51%|█████     | 197/387 [00:01<00:01, 154.91it/s]Loading weights:  55%|█████▌    | 213/387 [00:01<00:01, 155.35it/s]Loading weights:  59%|█████▉    | 229/387 [00:01<00:01, 156.53it/s]Loading weights:  67%|██████▋   | 260/387 [00:01<00:00, 188.32it/s]Loading weights:  72%|███████▏  | 279/387 [00:01<00:00, 156.94it/s]Loading weights:  80%|███████▉  | 308/387 [00:02<00:00, 180.35it/s]Loading weights:  84%|████████▍ | 327/387 [00:02<00:00, 157.24it/s]Loading weights:  92%|█████████▏| 356/387 [00:02<00:00, 181.57it/s]Loading weights:  97%|█████████▋| 375/387 [00:02<00:00, 160.36it/s]Loading weights: 100%|██████████| 387/387 [00:02<00:00, 152.67it/s]
+model=Qwen/Qwen1.5-MoE-A2.7B-Chat experts=60 topk=4 moe_layers=24 expert=17.3 MB slots=1440 (100% of experts) non-expert=3.72 GB set=train prompts=244
+  seq 1/244 tokens=169 elapsed=6s (27.8 tok/s) hit=0.89
+  seq 11/244 tokens=2139 elapsed=46s (46.7 tok/s) hit=0.99
+  seq 21/244 tokens=4039 elapsed=85s (47.4 tok/s) hit=0.99
+  seq 31/244 tokens=6275 elapsed=125s (50.3 tok/s) hit=1.00
+  seq 41/244 tokens=8548 elapsed=165s (51.9 tok/s) hit=1.00
+  seq 51/244 tokens=10537 elapsed=203s (51.8 tok/s) hit=1.00
+  seq 61/244 tokens=12063 elapsed=240s (50.2 tok/s) hit=1.00
+  seq 71/244 tokens=13719 elapsed=279s (49.1 tok/s) hit=1.00
+  seq 81/244 tokens=15362 elapsed=318s (48.3 tok/s) hit=1.00
+  seq 91/244 tokens=17010 elapsed=357s (47.7 tok/s) hit=1.00
+  seq 101/244 tokens=18559 elapsed=394s (47.1 tok/s) hit=1.00
+  seq 111/244 tokens=19356 elapsed=410s (47.2 tok/s) hit=1.00
+  seq 121/244 tokens=20376 elapsed=434s (46.9 tok/s) hit=1.00
+  seq 131/244 tokens=21547 elapsed=461s (46.7 tok/s) hit=1.00
+  seq 141/244 tokens=22456 elapsed=480s (46.8 tok/s) hit=1.00
+  seq 151/244 tokens=23681 elapsed=507s (46.7 tok/s) hit=1.00
+  seq 161/244 tokens=25833 elapsed=545s (47.4 tok/s) hit=1.00
+  seq 171/244 tokens=27958 elapsed=582s (48.0 tok/s) hit=1.00
+  seq 181/244 tokens=30089 elapsed=622s (48.4 tok/s) hit=1.00
+  seq 191/244 tokens=32081 elapsed=660s (48.6 tok/s) hit=1.00
+  seq 201/244 tokens=34316 elapsed=701s (48.9 tok/s) hit=1.00
+  seq 211/244 tokens=37705 elapsed=740s (50.9 tok/s) hit=1.00
+  seq 221/244 tokens=40133 elapsed=775s (51.8 tok/s) hit=1.00
+  seq 231/244 tokens=43140 elapsed=813s (53.1 tok/s) hit=1.00
+  seq 241/244 tokens=46020 elapsed=846s (54.4 tok/s) hit=1.00
+  seq 244/244 tokens=46746 elapsed=858s (54.5 tok/s) hit=1.00
+saved /export/cportner/avenues/moe-bp/collect/../traces/Qwen1.5-MoE-A2.7B-Chat__train.npz tokens=46746 (decode 26482) in 951s; self-check: float16-logit top-k differs from the router's choice on 0/1121904 lookups (0.00e+00)

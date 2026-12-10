@@ -1,0 +1,16 @@
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Loading weights:   0%|          | 0/351 [00:00<?, ?it/s]Loading weights:   4%|▍         | 15/351 [00:00<00:03, 108.85it/s]Loading weights:   8%|▊         | 28/351 [00:00<00:02, 109.60it/s]Loading weights:  12%|█▏        | 41/351 [00:00<00:02, 108.13it/s]Loading weights:  19%|█▉        | 66/351 [00:00<00:01, 147.64it/s]Loading weights:  23%|██▎       | 81/351 [00:00<00:02, 125.33it/s]Loading weights:  30%|██▉       | 105/351 [00:00<00:01, 156.24it/s]Loading weights:  35%|███▍      | 122/351 [00:00<00:01, 143.54it/s]Loading weights:  41%|████      | 144/351 [00:00<00:01, 163.36it/s]Loading weights:  46%|████▌     | 162/351 [00:01<00:01, 153.28it/s]Loading weights:  52%|█████▏    | 183/351 [00:01<00:00, 168.14it/s]Loading weights:  57%|█████▋    | 201/351 [00:01<00:00, 155.53it/s]Loading weights:  63%|██████▎   | 222/351 [00:01<00:00, 169.37it/s]Loading weights:  68%|██████▊   | 240/351 [00:01<00:00, 157.48it/s]Loading weights:  75%|███████▍  | 262/351 [00:01<00:00, 152.05it/s]Loading weights:  82%|████████▏ | 288/351 [00:01<00:00, 157.70it/s]Loading weights:  89%|████████▉ | 314/351 [00:02<00:00, 161.54it/s]Loading weights:  97%|█████████▋| 340/351 [00:02<00:00, 164.16it/s]Loading weights: 100%|██████████| 351/351 [00:02<00:00, 157.99it/s]
+model=deepseek-ai/DeepSeek-V2-Lite-Chat experts=64 topk=6 moe_layers=26 expert=17.3 MB slots=1664 (100% of experts) non-expert=2.71 GB set=promoe prompts=100
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  seq 1/100 tokens=149 elapsed=6s (26.5 tok/s) hit=0.92
+  seq 11/100 tokens=2651 elapsed=48s (55.6 tok/s) hit=0.99
+  seq 21/100 tokens=4926 elapsed=86s (57.1 tok/s) hit=1.00
+  seq 31/100 tokens=7099 elapsed=128s (55.3 tok/s) hit=1.00
+  seq 41/100 tokens=8936 elapsed=197s (45.3 tok/s) hit=1.00
+  seq 51/100 tokens=10702 elapsed=263s (40.6 tok/s) hit=1.00
+  seq 61/100 tokens=12104 elapsed=320s (37.8 tok/s) hit=1.00
+  seq 71/100 tokens=13615 elapsed=378s (36.1 tok/s) hit=1.00
+  seq 81/100 tokens=15156 elapsed=441s (34.4 tok/s) hit=1.00
+  seq 91/100 tokens=16640 elapsed=504s (33.0 tok/s) hit=1.00
+  seq 100/100 tokens=18013 elapsed=557s (32.4 tok/s) hit=1.00
+saved /export/cportner/avenues/moe-bp/collect/../traces/DeepSeek-V2-Lite-Chat__promoe.npz tokens=18013 (decode 12269) in 587s; self-check: float16-logit top-k differs from the router's choice on 674/468338 lookups (1.44e-03)
