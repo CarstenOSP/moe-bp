@@ -72,7 +72,8 @@ class Runtime:
         self.thread = threading.Thread(target=self._copy_loop, daemon=True); self.thread.start()
 
     # ---- configuration
-    def configure(self, caps="max", policy="lru", nchunks=1, clear_stale=True, fixed=(), predictor=None, reorder=True, preload=(), caps_ram=None):
+    def configure(self, caps="max", policy="lru", nchunks=1, clear_stale=True, fixed=(), predictor=None, reorder=True, preload=(), caps_ram=None,
+                  fetch_n=None, protect_n=None):
         """Fresh engine (cold cache). caps: int = one global pool, list = per-layer pools, "max" = every slot, one pool.
         caps_ram (two-tier mode, after enable_ssd): size of the RAM cache in experts; None = experts come from host RAM."""
         with self.cv:
@@ -85,7 +86,7 @@ class Runtime:
                 assert self.ssd is not None and caps_ram <= self.ssd["slots"], "call enable_ssd() with enough RAM slots first"
                 self.ram = Engine(self.L, self.E, self.k, int(caps_ram), streams=self.ssd["streams"])
             if caps == "max": caps = self.max_slots - len(fixed)
-            eng = Engine(self.L, self.E, self.k, caps, policy=policy, nchunks=nchunks, clear_stale=clear_stale, fixed=fixed)
+            eng = Engine(self.L, self.E, self.k, caps, policy=policy, nchunks=nchunks, clear_stale=clear_stale, fixed=fixed, fetch_n=fetch_n, protect_n=protect_n)
             assert eng.n_slots <= self.max_slots, f"{eng.n_slots} slots requested, {self.max_slots} allocated"
             self.eng = eng; self.pred = predictor; self.reorder = reorder
             self.stall = 0.0; self.copy_s = 0.0; self.copy_bytes = 0

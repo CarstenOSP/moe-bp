@@ -47,7 +47,7 @@ def main():
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--out", default=protocol.RESULTS)
     args = ap.parse_args()
-    spec = protocol.MODELS[args.model]; short = spec["id"].split("/")[-1]
+    spec = protocol.spec(args.model); short = spec["id"].split("/")[-1]
     set_name = args.set or ("dev-gsm8k" if spec["role"] == "dev" else "hobbit")
     z = np.load(os.path.join(ROOT, "traces", f"{short}__{set_name}.npz")); meta = json.loads(str(z["meta"])); seqs = meta["seqs"]
     model, tok, info = models.load(spec["id"], args.device)

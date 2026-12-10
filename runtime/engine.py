@@ -23,6 +23,11 @@ Mechanisms (all optional, see the constructor):
                are dropped (ProMoE's early preemption).
   done()       the caller reports each expert of the current layer as it finishes computing; its slot can then
                be reused, so caches smaller than k experts work (the layer runs its experts as they arrive).
+  fetch_n /    per-lead use of a prediction (both None = every predicted expert is fetched, the study's rule).
+  protect_n    For a prediction made d layers ahead, the first fetch_n[d] experts of the ranked list are fetched
+               (a lead that is not listed: all of them) and the following ones up to rank protect_n[d] are only
+               protected: if such an expert is already resident it is marked as wanted and is not evicted until
+               its layer has run. Protection moves nothing over the link.
 """
 from collections import OrderedDict, deque
 import numpy as np
@@ -142,8 +147,11 @@ class Req:
 
 
 class Engine:
-    def __init__(self, L, E, k, caps, policy="lru", nchunks=1, clear_stale=True, fixed=(), preload=(), streams=1):
+    def __init__(self, L, E, k, caps, policy="lru", nchunks=1, clear_stale=True, fixed=(), preload=(), streams=1, fetch_n=None, protect_n=None):
         self.L, self.E, self.k, self.nchunks, self.clear_stale = L, E, k, nchunks, clear_stale
+        self.per_lead = fetch_n is not None or protect_n is not None
+        self.fetch_n = {int(d): int(n) for d, n in (fetch_n or {}).items()}      # lead -> experts fetched (keys may be JSON strings)
+        self.protect_n = {int(d): int(n) for d, n in (protect_n or {}).items()}  # lead -> ranks protected
         self.streams = streams                          # transfers in flight at once (1 for the GPU link; >1 for parallel SSD reads)
         self.flying = set(); self.pinned = set()        # requests in flight (streams > 1); keys that must not be evicted right now
         self.per_layer = not isinstance(caps, (int, np.integer))
@@ -179,7 +187,20 @@ class Engine:
         if pos % self.L == 0: self.tok_in_seq += 1
 
     def prefetch(self, keys, want):
-        """Predictions for position `want`: request every expert that is neither resident nor requested."""
+        """Predictions for position `want`: request every expert that is neither resident nor requested.
+        With per-lead counts only the first fetch_n[d] are requested and the next ones are protected."""
+        if self.per_lead:
+            d = want - self.pos
+            nf = self.fetch_n.get(d, len(keys)); npr = max(nf, self.protect_n.get(d, 0))
+            rest = keys[nf:npr]
+            if nf: self._prefetch(keys[:nf], want)
+            for key in rest:
+                key = int(key)
+                if key in self.slot and key not in self.fixed: self.pool(key).use(key, want, predicted=True)
+            return
+        self._prefetch(keys, want)
+
+    def _prefetch(self, keys, want):
         ps = self.predicted.setdefault(want, set())
         for key in keys:
             key = int(key)

@@ -98,7 +98,7 @@ def main():
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--out", default=protocol.RESULTS)
     args = ap.parse_args()
-    spec = protocol.MODELS[args.model]; short = spec["id"].split("/")[-1]
+    spec = protocol.spec(args.model); short = spec["id"].split("/")[-1]
     tmp = os.path.join(ROOT, "traces", f"selfcheck_ref_{short}.npz")
     if args.phase == "reference":
         reference(args, spec, tmp); return

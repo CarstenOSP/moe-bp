@@ -45,7 +45,7 @@ def main():
     ap.add_argument("--model", default="ds-moe-16b"); ap.add_argument("--set", default="promoe")
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--profile", default=None, help="profile JSON to use when the model has none in the results directory"); ap.add_argument("--tag", default="warm", help="dump tag of the table predictor (e.g. r20 = 2^20-row tables)"); ap.add_argument("--limit-seqs", type=int, default=None)
     args = ap.parse_args()
-    short = protocol.MODELS[args.model]["id"].split("/")[-1]
+    short = protocol.spec(args.model)["id"].split("/")[-1]
     G = sim.load_unit(short, args.set, tags=tuple(dict.fromkeys((args.tag, "warm", "baselines"))), limit_seqs=args.limit_seqs)
     if G["profile"] is None and args.profile: G["profile"] = json.load(open(args.profile))
     L, E, k = G["L"], G["E"], G["k"]; pr = G["profile"]; base = sim.base_cfg()

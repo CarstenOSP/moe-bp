@@ -6,6 +6,9 @@ A configuration is a plain dict:
   policy      lru | arc | hobbit          nchunks 1 | 3        reorder True | False        clear_stale True | False
   fixed       experts resident from the start and never evicted (Static)
   pred        None, or dict(kind="dump" | "perfect" | "gate_inline" | "tables_inline", tag=..., array=..., horizons=[...], m=k | "p75")
+  fetch       optional {lead: n}: only the first n experts of a prediction made `lead` layers ahead are fetched
+  protect     optional {lead: n}: the following ones up to rank n are only protected from eviction if resident
+              (runtime/engine.py fetch_n / protect_n; suite "av". Without them every predicted expert is fetched.)
 
 Naming of the systems:
   on-demand    no reuse: k slots, every layer loads its experts (the upper bound on loading)
@@ -95,6 +98,21 @@ def suite(name, L, E, k, total, freq=None, far=8):
         add("gate-inline", pred=dict(kind="gate_inline", horizons=[1]))
         add("ours-dump", pred=dump("tables", [1, far], "cold"))
         add("ours-inline", pred=dict(kind="tables_inline", horizons=[1, far]))
+    if name == "av":                                    # other uses of a far prediction (analysis/avenues.py), for a real run
+        h = max(1, k // 2); t = max(1, k // 3)
+
+        def av(nm, kind, fetch, protect=None):
+            hs = sorted(set(fetch) | set(protect or {}))
+            pred = dict(kind="perfect", horizons=hs) if kind == "perfect" else dump("tables", hs, m=16)
+            add(nm, pred=pred, fetch=dict(fetch), protect=dict(protect or {}))
+        add("cache only (LRU)")
+        av("ours: fetch k at d=1", "tables", {1: k})
+        av("ours: fetch k at d=1 and 8 (frozen design)", "tables", {1: k, 8: k})
+        av("ours: k at d=1; d=8 protects only (k)", "tables", {1: k, 8: 0}, {8: k})
+        av("ours: k at d=1; d=8 and 16 protect only (k)", "tables", {1: k, 8: 0, 16: 0}, {8: k, 16: k})
+        av(f"ours: tapered k/{h}/{t}/1, rest of k protected", "tables", {1: k, 2: h, 4: t, 8: 1}, {2: k, 4: k, 8: k})
+        av("perfect: k at d=1", "perfect", {1: k})
+        av("perfect: k at d=1 and 8", "perfect", {1: k, 8: k})
     if name == "smoke":
         add("on-demand", caps=k, nchunks=1); add("lru"); add("ours", pred=dump("tables", [1, far])); add("perfect", pred=dict(kind="perfect", horizons=[1]))
     assert C, name

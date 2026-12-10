@@ -36,7 +36,19 @@ MODELS = {
     "dsv2-lite-chat": dict(id="deepseek-ai/DeepSeek-V2-Lite-Chat", role="core", chat=True, papers="ProMoE"),
     "mixtral":        dict(id="mistralai/Mixtral-8x7B-Instruct-v0.1", role="core", chat=True, papers="HOBBIT, ProMoE"),
 }
-BY_ID = {v["id"]: dict(v, name=k) for k, v in MODELS.items()}
+# Models outside the frozen protocol: the real-run check of analysis/avenues.py on other hardware
+# (docs/zaratan_avenues_plan.md). Kept apart from MODELS so the protocol's tables and reports do not pick them up;
+# spec() resolves both. They are run like core models (chat template, train + test sets).
+EXTRA_MODELS = {
+    "olmoe-instruct": dict(id="allenai/OLMoE-1B-7B-0924-Instruct", role="core", chat=True),
+    "qwen3-30b":      dict(id="Qwen/Qwen3-30B-A3B-Instruct-2507", role="core", chat=True),
+}
+BY_ID = {v["id"]: dict(v, name=k) for k, v in {**MODELS, **EXTRA_MODELS}.items()}
+
+
+def spec(name):
+    """The entry of a model name, protocol or extra."""
+    return MODELS[name] if name in MODELS else EXTRA_MODELS[name]
 
 DATASETS = {
     "wikitext":  ("Salesforce/wikitext", "wikitext-103-raw-v1/test-00000-of-00001.parquet"),

@@ -63,7 +63,7 @@ def main():
     ap.add_argument("--out", default=protocol.RESULTS)
     args = ap.parse_args()
 
-    spec = protocol.MODELS[args.model]; short = spec["id"].split("/")[-1]
+    spec = protocol.spec(args.model); short = spec["id"].split("/")[-1]
     z = np.load(os.path.join(ROOT, "traces", f"{short}__{args.set}.npz"))
     meta = json.loads(str(z["meta"])); seqs = meta["seqs"]
     rows = trace_rows(z)
@@ -113,7 +113,8 @@ def main():
                     pred = DumpPredictor(d[pc["array"]], d["horizons"].tolist(), pc["horizons"], pc["m"] or k, rows, L, E, k)
                 elif pc["kind"] == "gate_inline": pred = GateInline(rt, p=max(pc["horizons"]))
                 elif pc["kind"] == "tables_inline": pred = TablesInline(rt, pc["horizons"])
-            rt.configure(caps=c["caps"], policy=c["policy"], nchunks=c["nchunks"], clear_stale=c["clear_stale"], fixed=c.get("fixed", ()), predictor=pred, reorder=c["reorder"])
+            rt.configure(caps=c["caps"], policy=c["policy"], nchunks=c["nchunks"], clear_stale=c["clear_stale"], fixed=c.get("fixed", ()), predictor=pred, reorder=c["reorder"],
+                         fetch_n=c.get("fetch"), protect_n=c.get("protect"))
             per = []
             for j, i in enumerate([warm] + order):
                 r = seqs[i]; cap = min(r["n_decode"] + 1, args.out_cap or (1 << 30))

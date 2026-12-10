@@ -33,7 +33,7 @@ import metrics, protocol, fast  # noqa: E402
 
 
 def hidden(model, set_name, N, L, h):
-    path = os.path.join(ROOT, "traces", "hidden", f"{protocol.MODELS[model]['id'].split('/')[-1]}__{set_name}.f16")
+    path = os.path.join(ROOT, "traces", "hidden", f"{protocol.spec(model)['id'].split('/')[-1]}__{set_name}.f16")
     return np.memmap(path, dtype=np.float16, mode="r", shape=(N, L, h))
 
 

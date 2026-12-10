@@ -84,8 +84,8 @@ def main():
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
-    spec = protocol.MODELS.get(args.model) or protocol.BY_ID[args.model]
-    name = args.model if args.model in protocol.MODELS else spec["name"]
+    spec = protocol.spec(args.model) if args.model in {**protocol.MODELS, **protocol.EXTRA_MODELS} else protocol.BY_ID[args.model]
+    name = args.model if args.model in {**protocol.MODELS, **protocol.EXTRA_MODELS} else spec["name"]
     if not protocol.records(args.set, name):
         print(f"set {args.set} is not collected for {name} (eval/protocol.py SCALE)"); return
     model, tok, info = models.load(spec["id"], args.device)

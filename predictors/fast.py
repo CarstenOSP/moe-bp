@@ -89,7 +89,7 @@ def gate_dump(tr, horizons, m, L, E):
 
 
 def trace_path(model, set_name):
-    return os.path.join(ROOT, "traces", f"{protocol.MODELS[model]['id'].split('/')[-1]}__{set_name}.npz")
+    return os.path.join(ROOT, "traces", f"{protocol.spec(model)['id'].split('/')[-1]}__{set_name}.npz")
 
 
 def main():

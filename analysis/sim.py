@@ -49,7 +49,7 @@ def simulate(cfg):
     reorder = cfg.get("reorder", True)
     pred_ms = cfg.get("pred_ms", 0.0)
     eng = Engine(L, E, k, cfg["caps"], policy=cfg.get("policy", "lru"), nchunks=nch, clear_stale=cfg.get("clear_stale", True),
-                 fixed=cfg.get("fixed", ()), preload=cfg.get("preload", ()))
+                 fixed=cfg.get("fixed", ()), preload=cfg.get("preload", ()), fetch_n=cfg.get("fetch_n"), protect_n=cfg.get("protect_n"))
     N = min(len(tk), cfg.get("limit") or len(tk))
     st = dict(clock=0.0, fin=None, stall=0.0)
 
@@ -223,6 +223,7 @@ def from_run_config(c, base):
     elif pc["kind"] == "dump": cfg.update(pred=f"{pc['tag']}/{pc['array']}", horizons=pc["horizons"], m=pc.get("m") or G["k"])
     elif pc["kind"] == "gate_inline": cfg.update(pred="warm/gate", horizons=list(range(1, max(pc["horizons"]) + 1)), m=G["k"])
     elif pc["kind"] == "tables_inline": cfg.update(pred="cold/tables", horizons=pc["horizons"], m=G["k"])
+    if "fetch" in c or "protect" in c: cfg.update(fetch_n=c.get("fetch") or {}, protect_n=c.get("protect") or {})   # per-lead counts (suite "av")
     return cfg
 
 
