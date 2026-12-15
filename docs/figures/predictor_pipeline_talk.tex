@@ -1,0 +1,29 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\pagestyle{empty}
+\begin{document}
+% docs/sections/full_predictor.tex, figure "The default configuration for one prediction", with two changes for the talk:
+% the gate is called "Heuristic" and the prefetch set is the top k.
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=5pt, font=\small},
+    lab/.style={font=\footnotesize, align=center},
+    >={Stealth[length=2mm]}, node distance=7mm and 9mm]
+  \node[box] (heur) {Heuristic\\$h = W_T\,x_{T-d}$};
+  \node[box, right=of heur] (comb) {Combiner\\$s_e = w_{T,e}^\top x_e + b_{T,e}$};
+  \node[box, right=of comb] (out) {Prefetch set\\top $k$};
+  \node[box, below=10mm of heur] (votes) {Vote tables\\7 tables, one counter per expert};
+  \node[box, below=10mm of out] (truth) {Layer $T$ runs:\\true set $S_T$};
+  \draw[->] (heur) -- (comb);
+  \draw[->] (comb) -- (out);
+  \draw[->] (votes.east) -| (comb.south);
+  \draw[->] (out) -- (truth);
+  \draw[->, dashed] (truth.south) -- ++(0,-5mm) -| node[lab, pos=0.25, below] {updates} (votes.south);
+  \draw[->, dashed] (truth.north west) -- (comb.south east);
+\end{tikzpicture}
+\end{document}
