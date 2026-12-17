@@ -77,13 +77,13 @@ def gate_dump(tr, horizons, m, L, E):
     """The cross-layer gate alone (Fate / HOBBIT): top-m of layer T-d's router input through layer T's router."""
     N = len(tr["token_id"])
     P = np.full((N, L, len(horizons), m), 255, dtype=np.uint8)
-    xf = tr.get("xlayer_full"); xi = tr["xlayer"]
+    xf = tr.get("xlayer_full"); xi = tr.get("xlayer")              # both are missing in the slim traces: no gate predictions then
     for hi, d in enumerate(horizons):
         if d >= L: continue
         if xf is not None and d <= xf.shape[2]:
             v = xf[:, :L - d, d - 1, :].astype(np.float32)
             P[:, d:, hi, :] = np.argsort(-v, axis=-1, kind="stable")[..., :m]
-        elif d <= xi.shape[2]:
+        elif xi is not None and d <= xi.shape[2]:
             w = min(m, xi.shape[3]); P[:, d:, hi, :w] = xi[:, :L - d, d - 1, :w]
     return P
 
