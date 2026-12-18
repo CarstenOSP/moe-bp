@@ -1,0 +1,1268 @@
+{
+ "model": "allenai/OLMoE-1B-7B-0924-Instruct",
+ "set": "promoe",
+ "suite": "leads",
+ "args": {
+  "model": "olmoe-instruct",
+  "set": "promoe",
+  "suite": "leads",
+  "rate": 0.5,
+  "stride": 5,
+  "limit": 20,
+  "out_cap": 48,
+  "repeats": 1,
+  "tag": "a6000_r500"
+ },
+ "env": {
+  "gpu": "NVIDIA RTX A6000",
+  "cpu": "Intel(R) Xeon(R) Gold 6418H",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.22.2"
+ },
+ "L": 16,
+ "E": 64,
+ "k": 8,
+ "slots": 512,
+ "expert_mb": 12.582912,
+ "results": {
+  "cache only (LRU)": {
+   "config": {
+    "nchunks": 3,
+    "name": "cache only (LRU)",
+    "caps": 512,
+    "pred": null
+   },
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "sharegpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.4377659959718585,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 5,
+       "dataset": "sharegpt",
+       "n_prompt": 37,
+       "n_decode": 47,
+       "decode_s": 1.3864361550658941,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 10,
+       "dataset": "sharegpt",
+       "n_prompt": 90,
+       "n_decode": 47,
+       "decode_s": 1.5738416323438287,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 15,
+       "dataset": "sharegpt",
+       "n_prompt": 465,
+       "n_decode": 47,
+       "decode_s": 1.407285749912262,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 20,
+       "dataset": "sharegpt",
+       "n_prompt": 30,
+       "n_decode": 47,
+       "decode_s": 1.236493019387126,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 25,
+       "dataset": "sharegpt",
+       "n_prompt": 226,
+       "n_decode": 47,
+       "decode_s": 1.1737727718427777,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 30,
+       "dataset": "sharegpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.402066184207797,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 35,
+       "dataset": "sharegpt",
+       "n_prompt": 43,
+       "n_decode": 47,
+       "decode_s": 1.1803109673783183,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 40,
+       "dataset": "sharegpt",
+       "n_prompt": 24,
+       "n_decode": 47,
+       "decode_s": 1.2881404422223568,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 45,
+       "dataset": "sharegpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.4059959314763546,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 50,
+       "dataset": "chatgpt",
+       "n_prompt": 72,
+       "n_decode": 47,
+       "decode_s": 1.339222390204668,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 55,
+       "dataset": "chatgpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.4310384765267372,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 60,
+       "dataset": "chatgpt",
+       "n_prompt": 17,
+       "n_decode": 47,
+       "decode_s": 1.2680773818865418,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 65,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.6555244820192456,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 70,
+       "dataset": "chatgpt",
+       "n_prompt": 32,
+       "n_decode": 47,
+       "decode_s": 1.3915462512522936,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 75,
+       "dataset": "chatgpt",
+       "n_prompt": 34,
+       "n_decode": 47,
+       "decode_s": 1.249240780249238,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 80,
+       "dataset": "chatgpt",
+       "n_prompt": 33,
+       "n_decode": 47,
+       "decode_s": 1.2765376660972834,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 85,
+       "dataset": "chatgpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.4141936004161835,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 90,
+       "dataset": "chatgpt",
+       "n_prompt": 22,
+       "n_decode": 47,
+       "decode_s": 1.3222579471766949,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 95,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.4297297382727265,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ]
+    }
+   ]
+  },
+  "ours: fetch k at d=1": {
+   "config": {
+    "nchunks": 3,
+    "name": "ours: fetch k at d=1",
+    "caps": 512,
+    "pred": {
+     "kind": "file",
+     "tag": "warm",
+     "array": "tables",
+     "leads": [
+      1
+     ],
+     "m": 16
+    },
+    "fetch": {
+     "1": 8
+    },
+    "protect": {}
+   },
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "sharegpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.2112179761752486,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 5,
+       "dataset": "sharegpt",
+       "n_prompt": 37,
+       "n_decode": 47,
+       "decode_s": 1.137672744691372,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 10,
+       "dataset": "sharegpt",
+       "n_prompt": 90,
+       "n_decode": 47,
+       "decode_s": 1.2683689426630735,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 15,
+       "dataset": "sharegpt",
+       "n_prompt": 465,
+       "n_decode": 47,
+       "decode_s": 1.2283307202160358,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 20,
+       "dataset": "sharegpt",
+       "n_prompt": 30,
+       "n_decode": 47,
+       "decode_s": 1.0535334637388587,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 25,
+       "dataset": "sharegpt",
+       "n_prompt": 226,
+       "n_decode": 47,
+       "decode_s": 1.0344962254166603,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 30,
+       "dataset": "sharegpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.182278704829514,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 35,
+       "dataset": "sharegpt",
+       "n_prompt": 43,
+       "n_decode": 47,
+       "decode_s": 1.0216915514320135,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 40,
+       "dataset": "sharegpt",
+       "n_prompt": 24,
+       "n_decode": 47,
+       "decode_s": 1.078909351490438,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 45,
+       "dataset": "sharegpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.1522237919270992,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 50,
+       "dataset": "chatgpt",
+       "n_prompt": 72,
+       "n_decode": 47,
+       "decode_s": 1.1487598698586226,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 55,
+       "dataset": "chatgpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.1959113040938973,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 60,
+       "dataset": "chatgpt",
+       "n_prompt": 17,
+       "n_decode": 47,
+       "decode_s": 1.110628961585462,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 65,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.3854464432224631,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 70,
+       "dataset": "chatgpt",
+       "n_prompt": 32,
+       "n_decode": 47,
+       "decode_s": 1.1701986230909824,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 75,
+       "dataset": "chatgpt",
+       "n_prompt": 34,
+       "n_decode": 47,
+       "decode_s": 1.0897700563073158,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 80,
+       "dataset": "chatgpt",
+       "n_prompt": 33,
+       "n_decode": 47,
+       "decode_s": 1.1327271834015846,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 85,
+       "dataset": "chatgpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.1840118980035186,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 90,
+       "dataset": "chatgpt",
+       "n_prompt": 22,
+       "n_decode": 47,
+       "decode_s": 1.1212648814544082,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 95,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.1963266292586923,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ]
+    }
+   ]
+  },
+  "ours: fetch k at d=1 and 8": {
+   "config": {
+    "nchunks": 3,
+    "name": "ours: fetch k at d=1 and 8",
+    "caps": 512,
+    "pred": {
+     "kind": "file",
+     "tag": "warm",
+     "array": "tables",
+     "leads": [
+      1,
+      8
+     ],
+     "m": 16
+    },
+    "fetch": {
+     "1": 8,
+     "8": 8
+    },
+    "protect": {}
+   },
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "sharegpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.221827463246882,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 5,
+       "dataset": "sharegpt",
+       "n_prompt": 37,
+       "n_decode": 47,
+       "decode_s": 1.1403055489063263,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 10,
+       "dataset": "sharegpt",
+       "n_prompt": 90,
+       "n_decode": 47,
+       "decode_s": 1.2953569376841187,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 15,
+       "dataset": "sharegpt",
+       "n_prompt": 465,
+       "n_decode": 47,
+       "decode_s": 1.2466736044734716,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 20,
+       "dataset": "sharegpt",
+       "n_prompt": 30,
+       "n_decode": 47,
+       "decode_s": 1.068791339173913,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 25,
+       "dataset": "sharegpt",
+       "n_prompt": 226,
+       "n_decode": 47,
+       "decode_s": 1.023313325829804,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 30,
+       "dataset": "sharegpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.2443140661343932,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 35,
+       "dataset": "sharegpt",
+       "n_prompt": 43,
+       "n_decode": 47,
+       "decode_s": 1.0334802195429802,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 40,
+       "dataset": "sharegpt",
+       "n_prompt": 24,
+       "n_decode": 47,
+       "decode_s": 1.1137624457478523,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 45,
+       "dataset": "sharegpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.1689780345186591,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 50,
+       "dataset": "chatgpt",
+       "n_prompt": 72,
+       "n_decode": 47,
+       "decode_s": 1.17354697547853,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 55,
+       "dataset": "chatgpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.2659939397126436,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 60,
+       "dataset": "chatgpt",
+       "n_prompt": 17,
+       "n_decode": 47,
+       "decode_s": 1.1377609018236399,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 65,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.394547521136701,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 70,
+       "dataset": "chatgpt",
+       "n_prompt": 32,
+       "n_decode": 47,
+       "decode_s": 1.1991177573800087,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 75,
+       "dataset": "chatgpt",
+       "n_prompt": 34,
+       "n_decode": 47,
+       "decode_s": 1.088770012371242,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 80,
+       "dataset": "chatgpt",
+       "n_prompt": 33,
+       "n_decode": 47,
+       "decode_s": 1.1347361812368035,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 85,
+       "dataset": "chatgpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.2049372624605894,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 90,
+       "dataset": "chatgpt",
+       "n_prompt": 22,
+       "n_decode": 47,
+       "decode_s": 1.1282097334042192,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 95,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.2762793730944395,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ]
+    }
+   ]
+  },
+  "ours: k at d=1; d=8 protects only (k)": {
+   "config": {
+    "nchunks": 3,
+    "name": "ours: k at d=1; d=8 protects only (k)",
+    "caps": 512,
+    "pred": {
+     "kind": "file",
+     "tag": "warm",
+     "array": "tables",
+     "leads": [
+      1,
+      8
+     ],
+     "m": 16
+    },
+    "fetch": {
+     "1": 8,
+     "8": 0
+    },
+    "protect": {
+     "8": 8
+    }
+   },
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "sharegpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.1603871816769242,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 5,
+       "dataset": "sharegpt",
+       "n_prompt": 37,
+       "n_decode": 47,
+       "decode_s": 1.1076960507780313,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 10,
+       "dataset": "sharegpt",
+       "n_prompt": 90,
+       "n_decode": 47,
+       "decode_s": 1.2352419663220644,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 15,
+       "dataset": "sharegpt",
+       "n_prompt": 465,
+       "n_decode": 47,
+       "decode_s": 1.1945379208773375,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 20,
+       "dataset": "sharegpt",
+       "n_prompt": 30,
+       "n_decode": 47,
+       "decode_s": 1.0437236428260803,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 25,
+       "dataset": "sharegpt",
+       "n_prompt": 226,
+       "n_decode": 47,
+       "decode_s": 1.022806540131569,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 30,
+       "dataset": "sharegpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.1583416517823935,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 35,
+       "dataset": "sharegpt",
+       "n_prompt": 43,
+       "n_decode": 47,
+       "decode_s": 1.0078769316896796,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 40,
+       "dataset": "sharegpt",
+       "n_prompt": 24,
+       "n_decode": 47,
+       "decode_s": 1.0714661115780473,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 45,
+       "dataset": "sharegpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.1244978802278638,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 50,
+       "dataset": "chatgpt",
+       "n_prompt": 72,
+       "n_decode": 47,
+       "decode_s": 1.1324856719002128,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 55,
+       "dataset": "chatgpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.1680535450577736,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 60,
+       "dataset": "chatgpt",
+       "n_prompt": 17,
+       "n_decode": 47,
+       "decode_s": 1.082082225009799,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 65,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.3276202334091067,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 70,
+       "dataset": "chatgpt",
+       "n_prompt": 32,
+       "n_decode": 47,
+       "decode_s": 1.1385609805583954,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 75,
+       "dataset": "chatgpt",
+       "n_prompt": 34,
+       "n_decode": 47,
+       "decode_s": 1.0548574514687061,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 80,
+       "dataset": "chatgpt",
+       "n_prompt": 33,
+       "n_decode": 47,
+       "decode_s": 1.0931706437841058,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 85,
+       "dataset": "chatgpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.1585449045524001,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 90,
+       "dataset": "chatgpt",
+       "n_prompt": 22,
+       "n_decode": 47,
+       "decode_s": 1.093131609261036,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 95,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.184761711396277,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ]
+    }
+   ]
+  },
+  "ours: tapered k/4/2/1, rest of k protected": {
+   "config": {
+    "nchunks": 3,
+    "name": "ours: tapered k/4/2/1, rest of k protected",
+    "caps": 512,
+    "pred": {
+     "kind": "file",
+     "tag": "warm",
+     "array": "tables",
+     "leads": [
+      1,
+      2,
+      4,
+      8
+     ],
+     "m": 16
+    },
+    "fetch": {
+     "1": 8,
+     "2": 4,
+     "4": 2,
+     "8": 1
+    },
+    "protect": {
+     "2": 8,
+     "4": 8,
+     "8": 8
+    }
+   },
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "sharegpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.1694051586091518,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 5,
+       "dataset": "sharegpt",
+       "n_prompt": 37,
+       "n_decode": 47,
+       "decode_s": 1.1089221518486738,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 10,
+       "dataset": "sharegpt",
+       "n_prompt": 90,
+       "n_decode": 47,
+       "decode_s": 1.226468208245933,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 15,
+       "dataset": "sharegpt",
+       "n_prompt": 465,
+       "n_decode": 47,
+       "decode_s": 1.1865053251385689,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 20,
+       "dataset": "sharegpt",
+       "n_prompt": 30,
+       "n_decode": 47,
+       "decode_s": 1.027539893053472,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 25,
+       "dataset": "sharegpt",
+       "n_prompt": 226,
+       "n_decode": 47,
+       "decode_s": 1.0149103831499815,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 30,
+       "dataset": "sharegpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.1585387121886015,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 35,
+       "dataset": "sharegpt",
+       "n_prompt": 43,
+       "n_decode": 47,
+       "decode_s": 0.9990550242364407,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 40,
+       "dataset": "sharegpt",
+       "n_prompt": 24,
+       "n_decode": 47,
+       "decode_s": 1.0713801002129912,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 45,
+       "dataset": "sharegpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.1210662266239524,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 50,
+       "dataset": "chatgpt",
+       "n_prompt": 72,
+       "n_decode": 47,
+       "decode_s": 1.1207944508641958,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 55,
+       "dataset": "chatgpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 1.1647803205996752,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 60,
+       "dataset": "chatgpt",
+       "n_prompt": 17,
+       "n_decode": 47,
+       "decode_s": 1.0777577022090554,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 65,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.3191958675161004,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 70,
+       "dataset": "chatgpt",
+       "n_prompt": 32,
+       "n_decode": 47,
+       "decode_s": 1.136507228948176,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 75,
+       "dataset": "chatgpt",
+       "n_prompt": 34,
+       "n_decode": 47,
+       "decode_s": 1.0410620290786028,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 80,
+       "dataset": "chatgpt",
+       "n_prompt": 33,
+       "n_decode": 47,
+       "decode_s": 1.0887955706566572,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 85,
+       "dataset": "chatgpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 1.1476796371862292,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 90,
+       "dataset": "chatgpt",
+       "n_prompt": 22,
+       "n_decode": 47,
+       "decode_s": 1.0886067152023315,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 95,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.2019794853404164,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ]
+    }
+   ]
+  },
+  "perfect: k at d=1 and 8": {
+   "config": {
+    "nchunks": 3,
+    "name": "perfect: k at d=1 and 8",
+    "caps": 512,
+    "pred": {
+     "kind": "perfect",
+     "leads": [
+      1,
+      8
+     ]
+    },
+    "fetch": {
+     "1": 8,
+     "8": 8
+    },
+    "protect": {}
+   },
+   "repeats": [
+    {
+     "prompts": [
+      {
+       "seq": 0,
+       "dataset": "sharegpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 0.9432592308148742,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 5,
+       "dataset": "sharegpt",
+       "n_prompt": 37,
+       "n_decode": 47,
+       "decode_s": 0.9206638680770993,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 10,
+       "dataset": "sharegpt",
+       "n_prompt": 90,
+       "n_decode": 47,
+       "decode_s": 1.0220881756395102,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 15,
+       "dataset": "sharegpt",
+       "n_prompt": 465,
+       "n_decode": 47,
+       "decode_s": 0.9693739963695407,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 20,
+       "dataset": "sharegpt",
+       "n_prompt": 30,
+       "n_decode": 47,
+       "decode_s": 0.8463866664096713,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 25,
+       "dataset": "sharegpt",
+       "n_prompt": 226,
+       "n_decode": 47,
+       "decode_s": 0.8573897304013371,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 30,
+       "dataset": "sharegpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 0.9497705101966858,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 35,
+       "dataset": "sharegpt",
+       "n_prompt": 43,
+       "n_decode": 47,
+       "decode_s": 0.8519558031111956,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 40,
+       "dataset": "sharegpt",
+       "n_prompt": 24,
+       "n_decode": 47,
+       "decode_s": 0.8851072816178203,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 45,
+       "dataset": "sharegpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 0.9342080056667328,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 50,
+       "dataset": "chatgpt",
+       "n_prompt": 72,
+       "n_decode": 47,
+       "decode_s": 0.925235578790307,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 55,
+       "dataset": "chatgpt",
+       "n_prompt": 21,
+       "n_decode": 47,
+       "decode_s": 0.9645682377740741,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 60,
+       "dataset": "chatgpt",
+       "n_prompt": 17,
+       "n_decode": 47,
+       "decode_s": 0.8956064796075225,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 65,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 1.1024805353954434,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 70,
+       "dataset": "chatgpt",
+       "n_prompt": 32,
+       "n_decode": 47,
+       "decode_s": 0.9635652108117938,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 75,
+       "dataset": "chatgpt",
+       "n_prompt": 34,
+       "n_decode": 47,
+       "decode_s": 0.8662806684151292,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 80,
+       "dataset": "chatgpt",
+       "n_prompt": 33,
+       "n_decode": 47,
+       "decode_s": 0.861453696154058,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 85,
+       "dataset": "chatgpt",
+       "n_prompt": 27,
+       "n_decode": 47,
+       "decode_s": 0.9416899252682924,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 90,
+       "dataset": "chatgpt",
+       "n_prompt": 22,
+       "n_decode": 47,
+       "decode_s": 0.9042103448882699,
+       "mismatch": 0,
+       "same_as_first_config": true
+      },
+      {
+       "seq": 95,
+       "dataset": "chatgpt",
+       "n_prompt": 26,
+       "n_decode": 47,
+       "decode_s": 0.9764658669009805,
+       "mismatch": 0,
+       "same_as_first_config": true
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

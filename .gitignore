@@ -1,0 +1,10 @@
+# recorded traces, router inputs and prediction files (written by the pipeline)
+traces/
+
+# build products
+__pycache__/
+*.pyc
+predictors/*.so
+
+# results of your own runs (the paper's results are in results/a6000)
+results/run/
